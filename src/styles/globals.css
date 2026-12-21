@@ -256,44 +256,6 @@ html {
   to { background-position: 0 64px; }
 }
 
-/* Wireframe cubes built from six CSS planes */
-.kf-cube-wrap {
-  width: var(--s);
-  height: var(--s);
-  perspective: 800px;
-  animation: kf-float 7s ease-in-out infinite;
-}
-.kf-cube-slow { animation-duration: 9s; animation-delay: -2s; }
-.kf-cube {
-  position: relative;
-  width: 100%;
-  height: 100%;
-  transform-style: preserve-3d;
-  animation: kf-spin 18s linear infinite;
-}
-.kf-cube-slow .kf-cube { animation-duration: 26s; animation-direction: reverse; }
-.kf-cube span {
-  position: absolute;
-  inset: 0;
-  border: 1px solid rgba(232, 193, 13, 0.55);
-  background: linear-gradient(135deg, rgba(232, 193, 13, 0.08), transparent 70%);
-  box-shadow: inset 0 0 24px rgba(232, 193, 13, 0.12);
-}
-.kf-cube span:nth-child(1) { transform: translateZ(calc(var(--s) / 2)); }
-.kf-cube span:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
-.kf-cube span:nth-child(3) { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
-.kf-cube span:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
-.kf-cube span:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
-.kf-cube span:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
-@keyframes kf-spin {
-  from { transform: rotateX(-24deg) rotateY(0deg); }
-  to { transform: rotateX(-24deg) rotateY(360deg); }
-}
-@keyframes kf-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-22px); }
-}
-
 /* Spinning 3D gold rings (CTA band) */
 .kf-ring {
   position: absolute;
@@ -332,7 +294,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kf-grid-floor, .kf-cube, .kf-cube-wrap, .kf-ring, .kf-grain::after { animation: none !important; }
+  .kf-grid-floor, .kf-ring, .kf-grain::after { animation: none !important; }
   html { scroll-behavior: auto; }
 }
 
