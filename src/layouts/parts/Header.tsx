@@ -1,4 +1,5 @@
 import { useState, useEffect } from 'react';
+import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
 import { Link, useLocation } from 'react-router';
 import { Menu, X } from 'lucide-react';
 import { site } from '@/content';
@@ -7,7 +8,15 @@ import { mediaUrl } from '@/lib/media';
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [hidden, setHidden] = useState(false);
   const location = useLocation();
+  const { scrollY } = useScroll();
+
+  // Slide the bar away while scrolling down, bring it back on any scroll up.
+  useMotionValueEvent(scrollY, 'change', (y) => {
+    const prev = scrollY.getPrevious() ?? 0;
+    setHidden(y > prev && y > 220 && !menuOpen);
+  });
 
   useEffect(() => {
     const handleScroll = () => setScrolled(window.scrollY > 40);
@@ -23,10 +32,13 @@ export default function Header() {
     ['relative text-xs font-semibold tracking-widest uppercase transition-colors duration-200 group', scrolled ? 'text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]' : 'text-white/90 hover:text-white'].join(' ');
 
   return (
-    <header
+    <motion.header
+      initial={{ y: -100, opacity: 0 }}
+      animate={{ y: hidden ? '-110%' : 0, opacity: 1 }}
+      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className={[
-        'fixed top-0 left-0 right-0 z-50 transition-all duration-500',
-        scrolled ? 'bg-[hsl(var(--background))] shadow-md' : 'bg-transparent',
+        'fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500',
+        scrolled ? 'bg-[hsl(var(--background))]/85 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)]' : 'bg-transparent',
       ].join(' ')}
     >
       <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
@@ -68,8 +80,15 @@ export default function Header() {
       </div>
 
       {/* Mobile menu */}
+      <AnimatePresence>
       {menuOpen && (
-        <div className="lg:hidden bg-[hsl(var(--background))] border-t border-[hsl(var(--border))] px-6 py-6 flex flex-col gap-5">
+        <motion.div
+          initial={{ opacity: 0, rotateX: -25, y: -12 }}
+          animate={{ opacity: 1, rotateX: 0, y: 0 }}
+          exit={{ opacity: 0, rotateX: -20, y: -8 }}
+          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
+          style={{ transformOrigin: '50% 0%', transformPerspective: 900 }}
+          className="lg:hidden bg-[hsl(var(--background))] border-t border-[hsl(var(--border))] px-6 py-6 flex flex-col gap-5">
           <Link to="/" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[0].label}</Link>
           <Link to="/about" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[1].label}</Link>
           <Link to="/services" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[2].label}</Link>
@@ -84,9 +103,10 @@ export default function Header() {
           >
             WhatsApp Enquiry
           </a>
-        </div>
+        </motion.div>
       )}
-    </header>
+      </AnimatePresence>
+    </motion.header>
   );
 }
 

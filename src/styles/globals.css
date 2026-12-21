@@ -238,3 +238,118 @@
 html {
   scroll-behavior: smooth;
 }
+
+/* ───────────── Motion system ───────────── */
+
+/* Receding 3D perspective grid used behind inner-page heroes */
+.kf-grid-floor {
+  background-image:
+    linear-gradient(to right, rgba(232, 193, 13, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(232, 193, 13, 0.22) 1px, transparent 1px);
+  background-size: 64px 64px;
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 45%, transparent 85%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 45%, transparent 85%);
+  animation: kf-grid-run 3.5s linear infinite;
+}
+@keyframes kf-grid-run {
+  from { background-position: 0 0; }
+  to { background-position: 0 64px; }
+}
+
+/* Wireframe cubes built from six CSS planes */
+.kf-cube-wrap {
+  width: var(--s);
+  height: var(--s);
+  perspective: 800px;
+  animation: kf-float 7s ease-in-out infinite;
+}
+.kf-cube-slow { animation-duration: 9s; animation-delay: -2s; }
+.kf-cube {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  transform-style: preserve-3d;
+  animation: kf-spin 18s linear infinite;
+}
+.kf-cube-slow .kf-cube { animation-duration: 26s; animation-direction: reverse; }
+.kf-cube span {
+  position: absolute;
+  inset: 0;
+  border: 1px solid rgba(232, 193, 13, 0.55);
+  background: linear-gradient(135deg, rgba(232, 193, 13, 0.08), transparent 70%);
+  box-shadow: inset 0 0 24px rgba(232, 193, 13, 0.12);
+}
+.kf-cube span:nth-child(1) { transform: translateZ(calc(var(--s) / 2)); }
+.kf-cube span:nth-child(2) { transform: rotateY(180deg) translateZ(calc(var(--s) / 2)); }
+.kf-cube span:nth-child(3) { transform: rotateY(90deg) translateZ(calc(var(--s) / 2)); }
+.kf-cube span:nth-child(4) { transform: rotateY(-90deg) translateZ(calc(var(--s) / 2)); }
+.kf-cube span:nth-child(5) { transform: rotateX(90deg) translateZ(calc(var(--s) / 2)); }
+.kf-cube span:nth-child(6) { transform: rotateX(-90deg) translateZ(calc(var(--s) / 2)); }
+@keyframes kf-spin {
+  from { transform: rotateX(-24deg) rotateY(0deg); }
+  to { transform: rotateX(-24deg) rotateY(360deg); }
+}
+@keyframes kf-float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-22px); }
+}
+
+/* Spinning 3D gold rings (CTA band) */
+.kf-ring {
+  position: absolute;
+  border-radius: 9999px;
+  border: 1px solid rgba(232, 193, 13, 0.35);
+  transform-style: preserve-3d;
+}
+.kf-ring-a { animation: kf-ring-a 16s linear infinite; }
+.kf-ring-b { animation: kf-ring-b 22s linear infinite; }
+.kf-ring-c { animation: kf-ring-c 28s linear infinite; }
+@keyframes kf-ring-a { from { transform: rotateX(70deg) rotateZ(0); } to { transform: rotateX(70deg) rotateZ(360deg); } }
+@keyframes kf-ring-b { from { transform: rotateY(65deg) rotateZ(0); } to { transform: rotateY(65deg) rotateZ(-360deg); } }
+@keyframes kf-ring-c { from { transform: rotateX(40deg) rotateY(40deg) rotateZ(0); } to { transform: rotateX(40deg) rotateY(40deg) rotateZ(360deg); } }
+
+/* Film grain overlay */
+.kf-grain::after {
+  content: '';
+  position: absolute;
+  inset: -50%;
+  pointer-events: none;
+  opacity: 0.07;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  animation: kf-grain 1.2s steps(6) infinite;
+}
+@keyframes kf-grain {
+  0% { transform: translate(0, 0); }
+  20% { transform: translate(-4%, 3%); }
+  40% { transform: translate(3%, -5%); }
+  60% { transform: translate(-6%, -2%); }
+  80% { transform: translate(5%, 4%); }
+  100% { transform: translate(0, 0); }
+}
+
+/* Lenis */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kf-grid-floor, .kf-cube, .kf-cube-wrap, .kf-ring, .kf-grain::after { animation: none !important; }
+  html { scroll-behavior: auto; }
+}
+
+/* Animated gold foil on headline words */
+.kf-gold-text .will-change-transform {
+  background: linear-gradient(100deg, #b8860b 0%, #f5df1f 30%, #fff6c2 45%, #e8c10d 60%, #b8860b 100%);
+  background-size: 250% 100%;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: kf-foil 6s ease-in-out infinite;
+}
+@keyframes kf-foil {
+  0%, 100% { background-position: 100% 0; }
+  50% { background-position: 0% 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .kf-gold-text .will-change-transform { animation: none; }
+}
