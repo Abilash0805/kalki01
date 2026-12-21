@@ -17,7 +17,7 @@ export default function Reveal3D({ children, className, offset = 0, axis = 'x' }
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start 1.05', 'start 0.55'] });
-  const p = useSpring(useTransform(scrollYProgress, [offset * 0.35, 1], [0, 1]), { stiffness: 120, damping: 24, mass: 0.4 });
+  const p = useSpring(useTransform(scrollYProgress, [offset * 0.35, 1], [0, 1]), { stiffness: 90, damping: 26, mass: 0.5 });
   const rot = useTransform(p, [0, 1], [axis === 'x' ? 38 : -30, 0]);
   const y = useTransform(p, [0, 1], [110, 0]);
   const z = useTransform(p, [0, 1], [-220, 0]);

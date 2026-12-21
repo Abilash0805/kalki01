@@ -35,7 +35,7 @@ function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const p = useSpring(scrollYProgress, { stiffness: 110, damping: 26, mass: 0.35 });
+  const p = useSpring(scrollYProgress, { stiffness: 80, damping: 30, mass: 0.5 });
 
   const frameScale = useTransform(p, [0, 1], [1, reduce ? 1 : 0.82]);
   const frameRotateX = useTransform(p, [0, 1], [0, reduce ? 0 : 16]);
@@ -45,7 +45,6 @@ function Hero() {
   const copyY = useTransform(p, [0, 1], [0, reduce ? 0 : -160]);
   const copyZ = useTransform(p, [0, 1], [0, reduce ? 0 : 260]);
   const copyOpacity = useTransform(p, [0, 0.55], [1, 0]);
-  const copyBlur = useTransform(p, [0, 0.55], ['blur(0px)', reduce ? 'blur(0px)' : 'blur(10px)']);
   const veil = useTransform(p, [0, 1], [0.15, 0.55]);
 
   // Pointer parallax
@@ -77,7 +76,7 @@ function Hero() {
             className="absolute inset-0 w-full h-full object-cover"
             style={{ scale: imgScale, x: imgX, y: imgY }}
             initial={{ filter: 'brightness(0.3) blur(12px)' }}
-            animate={{ filter: 'brightness(1) blur(0px)' }}
+            animate={{ filter: 'brightness(1) blur(0px)', transitionEnd: { filter: 'none' } }}
             transition={{ duration: 1.8, ease: EASE }}
             fetchPriority="high"
             loading="eager"
@@ -90,7 +89,7 @@ function Hero() {
 
           <div className="relative z-10 h-full flex flex-col justify-end" style={{ perspective: 1000 }}>
             <motion.div
-              style={{ y: copyY, z: copyZ, opacity: copyOpacity, filter: copyBlur, rotateX: copyTiltX, rotateY: copyTiltY }}
+              style={{ y: copyY, z: copyZ, opacity: copyOpacity, rotateX: copyTiltX, rotateY: copyTiltY }}
               className="max-w-7xl mx-auto px-6 md:px-10 pb-10 md:pb-24 pt-28 md:pt-40 w-full"
             >
               <div className="max-w-4xl">
@@ -191,15 +190,15 @@ function StackCard({ svc, index, total, progress }: { svc: (typeof home.services
   const targetScale = 1 - (total - index - 1) * 0.06;
   const scale = useTransform(progress, [start, 1], [1, reduce ? 1 : targetScale]);
   const rotateX = useTransform(progress, [start, Math.min(1, start + 1 / total), 1], [0, reduce ? 0 : -6, reduce ? 0 : -10]);
-  const brightness = useTransform(progress, [start, 1], [1, index === total - 1 ? 1 : 0.55]);
-  const filter = useTransform(brightness, (b) => `brightness(${b})`);
+  // Darken with an overlay's opacity (compositor-only) rather than a CSS filter.
+  const shade = useTransform(progress, [start, 1], [0, index === total - 1 ? 0 : 0.45]);
 
   const [intro, ...bullets] = svc.description.split('\n');
 
   return (
     <div ref={cardRef} className="sticky top-[12vh] md:top-[14vh] h-[78vh] md:h-[72vh] flex items-start justify-center" style={{ perspective: 1600 }}>
       <motion.article
-        style={{ scale, rotateX, filter, top: `${index * 22}px`, transformOrigin: '50% 0%' }}
+        style={{ scale, rotateX, top: `${index * 22}px`, transformOrigin: '50% 0%' }}
         className="relative w-full h-full grid grid-cols-1 md:grid-cols-[1.15fr_1fr] overflow-hidden bg-[hsl(var(--footer-bg))] text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.55)] border border-white/10 will-change-transform"
       >
         <div className="relative overflow-hidden h-[26vh] md:h-full">
@@ -231,6 +230,7 @@ function StackCard({ svc, index, total, progress }: { svc: (typeof home.services
             <ArrowUpRight size={16} className="transition-transform duration-500 group-hover:rotate-45" />
           </Link>
         </div>
+        <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-black z-10" style={{ opacity: shade }} />
       </motion.article>
     </div>
   );
@@ -311,7 +311,7 @@ function ProjectsCoverflow() {
   const ref = useRef<HTMLElement>(null);
   const items = projects.items;
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 90, damping: 24, mass: 0.4 });
+  const smooth = useSpring(scrollYProgress, { stiffness: 70, damping: 28, mass: 0.5 });
   const pos = useTransform(smooth, [0.05, 0.95], [0, items.length - 1], { clamp: true });
   const counter = useTransform(pos, (v) => `0${Math.round(v) + 1}`);
   const bar = useTransform(smooth, [0.05, 0.95], [0, 1]);
