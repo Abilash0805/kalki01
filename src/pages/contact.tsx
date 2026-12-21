@@ -9,6 +9,16 @@ const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.12 } }
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 
+/** Accepts a Formspree form ID or its full endpoint URL; returns the bare ID, or null. */
+function getFormspreeFormId(raw: string | undefined): string | null {
+  const value = (raw ?? '').trim().replace(/^['"]|['"]$/g, '').replace(/\/+$/, '');
+  if (!value) return null;
+  const id = value.includes('/') ? value.slice(value.lastIndexOf('/') + 1) : value;
+  if (/^[A-Za-z0-9]+$/.test(id)) return id;
+  console.error('[contact] VITE_FORMSPREE_FORM_ID is not a valid Formspree form ID:', raw);
+  return null;
+}
+
 function EnquiryForm() {
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMsg, setErrorMsg] = useState('');
@@ -30,26 +40,34 @@ function EnquiryForm() {
     try {
       // Enquiries are sent to Formspree (https://formspree.io), which emails them
       // to the address set on the Formspree form. Configure with
-      // VITE_FORMSPREE_FORM_ID (the part after /f/ in the form's endpoint).
+      // VITE_FORMSPREE_FORM_ID: the form ID (e.g. xyzabcde) or the whole
+      // endpoint (https://formspree.io/f/xyzabcde) both work.
       // Without it, the visitor's email app opens with the enquiry pre-filled.
-      const formId: string | undefined = import.meta.env.VITE_FORMSPREE_FORM_ID?.trim();
+      const formId = getFormspreeFormId(import.meta.env.VITE_FORMSPREE_FORM_ID);
       const subject = 'Property Enquiry — Kalki Foundations';
       if (formId) {
-        const res = await fetch(`https://formspree.io/f/${encodeURIComponent(formId)}`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: subject,
-            name,
-            email,
-            phone,
-            message: message || 'New property enquiry',
-          }),
-        });
+        let res: Response;
+        try {
+          res = await fetch(`https://formspree.io/f/${formId}`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({
+              _subject: subject,
+              name,
+              email,
+              phone,
+              message: message || 'New property enquiry',
+            }),
+          });
+        } catch {
+          // Network failure, offline, or the request was blocked (e.g. by an ad blocker).
+          throw new Error(`We couldn't send your enquiry right now. Please try again, or email us at ${site.email} or call ${site.phone_mobile}.`);
+        }
         if (!res.ok) {
           const json: { errors?: { message?: string }[]; error?: string } = await res.json().catch(() => ({}));
           const detail = json.errors?.map((e) => e.message).filter(Boolean).join(' ') || json.error;
-          throw new Error(detail || 'Something went wrong. Please try again.');
+          console.error('[contact] Formspree rejected the submission', res.status, json);
+          throw new Error(detail || `We couldn't send your enquiry right now. Please email us at ${site.email}.`);
         }
       } else {
         const body = `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\n\n${message}`;
