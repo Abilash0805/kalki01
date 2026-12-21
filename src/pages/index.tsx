@@ -86,24 +86,28 @@ function Hero() {
           <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25 pointer-events-none" />
           <motion.div className="absolute inset-0 bg-black pointer-events-none" style={{ opacity: veil }} />
           <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_100%,rgba(232,193,13,0.22),transparent_55%)] pointer-events-none" />
+          {/* Darkens the strip behind the header so the logo and menu stay legible */}
+          <div aria-hidden className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/75 via-black/35 to-transparent pointer-events-none" />
 
-          <div className="relative z-10 h-full flex flex-col justify-end" style={{ perspective: 1000 }}>
+          <div className="relative z-10 h-full" style={{ perspective: 1000 }}>
+            {/* Copy sits in the space below the fixed header (h-24 / md:h-28) and is
+                sized against viewport height, so it never runs up under the menu. */}
             <motion.div
               style={{ y: copyY, z: copyZ, opacity: copyOpacity, rotateX: copyTiltX, rotateY: copyTiltY }}
-              className="max-w-7xl mx-auto px-6 md:px-10 pb-10 md:pb-24 pt-28 md:pt-40 w-full"
+              className="max-w-7xl mx-auto h-full px-6 md:px-10 pt-24 md:pt-28 pb-6 md:pb-8 w-full flex flex-col"
             >
-              <div className="max-w-4xl">
+              <div className="flex-1 min-h-0 flex flex-col justify-center max-w-4xl py-[2vh]">
                 <motion.p
                   initial={{ opacity: 0, letterSpacing: '1em' }}
                   animate={{ opacity: 1, letterSpacing: '0.35em' }}
                   transition={{ duration: 1.4, delay: 0.2, ease: EASE }}
-                  className="text-[10px] md:text-xs uppercase font-bold mb-5 md:mb-6 flex items-center gap-3"
+                  className="text-[10px] md:text-xs uppercase font-bold mb-[2.5vh] flex items-center gap-3"
                   style={{ color: '#e8c10d' }}
                 >
                   <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, delay: 0.5, ease: EASE }} className="inline-block w-12 h-px bg-[#e8c10d] origin-left" />
                   Chennai's Trusted Real Estate Partner
                 </motion.p>
-                <h1 className="font-heading text-[2.6rem] sm:text-6xl md:text-7xl lg:text-8xl font-bold text-white leading-[0.98] tracking-tight mb-5 md:mb-8 uppercase">
+                <h1 className="font-heading text-[clamp(2.3rem,min(7vw,8.5vh),6.25rem)] font-bold text-white leading-[1] tracking-tight mb-[3vh] uppercase">
                   <SplitText text={home.hero.headline} delay={0.35} />
                   <SplitText text={home.hero.headline2} delay={0.6} className="kf-gold-text" />
                 </h1>
@@ -112,7 +116,7 @@ function Hero() {
                   initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
                   animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
                   transition={{ duration: 1.1, delay: 1, ease: EASE }}
-                  className="text-white/75 text-base md:text-xl leading-relaxed max-w-2xl mb-7 md:mb-10"
+                  className="text-white/75 text-[clamp(0.95rem,min(1.5vw,2.2vh),1.2rem)] leading-relaxed max-w-xl mb-[4vh]"
                 >
                   {home.hero.subheadline}
                 </motion.p>
@@ -138,15 +142,15 @@ function Hero() {
                 </motion.div>
               </div>
 
-              <div className="mt-8 md:mt-16 flex flex-wrap items-end justify-between gap-8">
-                <div className="grid grid-cols-2 md:flex md:flex-wrap gap-x-10 gap-y-4">
+              <div className="shrink-0 border-t border-white/15 pt-5 md:pt-6 flex items-end justify-between gap-8 [@media(max-height:620px)]:hidden">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-x-10 md:gap-x-14 gap-y-4">
                   {home.hero.trust_stats.map((s, i) => (
                     <motion.div
                       key={s.id}
                       initial={{ opacity: 0, y: 30, rotateX: -60 }}
                       animate={{ opacity: 1, y: 0, rotateX: 0 }}
                       transition={{ duration: 0.9, delay: 1.35 + i * 0.1, ease: EASE }}
-                      className="flex flex-col border-l border-[hsl(var(--primary))]/60 pl-4"
+                      className="flex flex-col"
                     >
                       <span style={{ whiteSpace: 'pre-line' }} className="font-heading text-base md:text-xl font-bold text-[hsl(var(--primary))] uppercase">{s.value}</span>
                       <span style={{ whiteSpace: 'pre-line' }} className="text-white/55 text-[10px] md:text-xs tracking-widest uppercase mt-0.5">{s.label}</span>
@@ -160,7 +164,7 @@ function Hero() {
                   className="hidden md:flex items-center gap-3 text-white/50 text-[10px] tracking-[0.4em] uppercase"
                 >
                   <span>Scroll</span>
-                  <span className="relative block h-12 w-px bg-white/20 overflow-hidden">
+                  <span className="relative block h-10 w-px bg-white/20 overflow-hidden">
                     <motion.span
                       className="absolute left-0 top-0 w-px h-1/2 bg-[#e8c10d]"
                       animate={{ y: ['-100%', '200%'] }}
