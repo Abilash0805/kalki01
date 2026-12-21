@@ -1,6 +1,10 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
+import PageHero from '@/components/motion/PageHero';
+import Reveal3D from '@/components/motion/Reveal3D';
+import TiltCard from '@/components/motion/TiltCard';
+import Magnetic from '@/components/motion/Magnetic';
 import { about } from '@/content';
 import { mediaUrl } from '@/lib/media';
 
@@ -20,15 +24,7 @@ export default function AboutPage() {
 
       <main>
         {/* Hero */}
-        <section className="bg-[hsl(var(--footer-bg))] pt-36 pb-20">
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <motion.div initial="hidden" animate="visible" variants={stagger}>
-              <motion.p variants={fadeUp} className="text-[hsl(var(--primary))] text-xs tracking-[0.35em] uppercase font-bold mb-4">Who We Are</motion.p>
-              <motion.h1 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-5xl md:text-6xl font-bold text-white uppercase leading-tight mb-4">{about.hero.heading}</motion.h1>
-              <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/65 text-xl max-w-2xl leading-relaxed">{about.hero.subheading}</motion.p>
-            </motion.div>
-          </div>
-        </section>
+        <PageHero eyebrow="Who We Are" heading={about.hero.heading} subheading={about.hero.subheading} />
 
         {/* Intro */}
         <section className="bg-[hsl(var(--background))] py-24 md:py-32">
@@ -41,9 +37,31 @@ export default function AboutPage() {
                 <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-[hsl(var(--muted-foreground))] text-base leading-relaxed mb-5">{about.intro.body2}</motion.p>
                 <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-[hsl(var(--muted-foreground))] text-base leading-relaxed">{about.intro.body3}</motion.p>
               </motion.div>
-              <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.65, ease: 'easeOut' as const }}>
-                <img src={mediaUrl('pages/about/team')} alt="Kalki Foundations team" className="w-full h-80 object-cover" loading="lazy" width={700} height={500} />
-              </motion.div>
+              <Reveal3D axis="y">
+                <TiltCard max={6}>
+                  <motion.div
+                    initial={{ clipPath: 'inset(100% 0% 0% 0%)' }}
+                    whileInView={{ clipPath: 'inset(0% 0% 0% 0%)' }}
+                    viewport={{ once: true, margin: '-80px' }}
+                    transition={{ duration: 1.3, ease: [0.76, 0, 0.24, 1] }}
+                    className="relative overflow-hidden"
+                  >
+                    <motion.img
+                      src={mediaUrl('pages/about/team')}
+                      alt="Kalki Foundations team"
+                      initial={{ scale: 1.4 }}
+                      whileInView={{ scale: 1 }}
+                      viewport={{ once: true, margin: '-80px' }}
+                      transition={{ duration: 1.6, ease: [0.16, 1, 0.3, 1] }}
+                      className="w-full h-96 object-cover"
+                      loading="lazy"
+                      width={700}
+                      height={500}
+                    />
+                  </motion.div>
+                  <div aria-hidden className="absolute -bottom-5 -right-5 w-full h-full border border-[hsl(var(--primary))] -z-10" />
+                </TiltCard>
+              </Reveal3D>
             </div>
           </div>
         </section>
@@ -55,15 +73,20 @@ export default function AboutPage() {
               <motion.p variants={fadeUp} className="text-[hsl(var(--primary))] text-xs tracking-[0.35em] uppercase font-bold mb-3">What We Stand For</motion.p>
               <motion.h2 variants={fadeUp} className="font-heading text-4xl md:text-5xl font-bold text-[hsl(var(--foreground))] uppercase leading-tight">Our Core Values</motion.h2>
             </motion.div>
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-60px' }} variants={stagger} className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              {about.values.map((v) => (
-                <motion.div key={v.id} variants={fadeUp} className="bg-[hsl(var(--background))] p-8 border border-[hsl(var(--border))]">
-                  <div className="w-8 h-0.5 bg-[hsl(var(--primary))] mb-5" />
-                  <h3 style={{ whiteSpace: 'pre-line' }} className="font-heading text-base font-bold text-[hsl(var(--foreground))] uppercase mb-3">{v.title}</h3>
-                  <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed">{v.detail}</p>
-                </motion.div>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {about.values.map((v, i) => (
+                <Reveal3D key={v.id} offset={(i % 3) * 0.5}>
+                  <TiltCard className="group bg-[hsl(var(--background))] p-9 border border-[hsl(var(--border))] overflow-hidden transition-colors duration-500 hover:border-[hsl(var(--primary))]">
+                    <span aria-hidden className="absolute -right-2 -top-6 font-heading text-[8rem] font-bold leading-none text-[hsl(var(--primary))]/10 select-none">0{i + 1}</span>
+                    <div className="relative" style={{ transform: 'translateZ(50px)' }}>
+                      <div className="w-8 h-0.5 bg-[hsl(var(--primary))] mb-5 transition-all duration-700 group-hover:w-20" />
+                      <h3 style={{ whiteSpace: 'pre-line' }} className="font-heading text-base font-bold text-[hsl(var(--foreground))] uppercase mb-3">{v.title}</h3>
+                      <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed">{v.detail}</p>
+                    </div>
+                  </TiltCard>
+                </Reveal3D>
               ))}
-            </motion.div>
+            </div>
           </div>
         </section>
 
@@ -75,9 +98,11 @@ export default function AboutPage() {
               <motion.h2 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold text-white uppercase leading-tight mb-8">{about.mission.heading}</motion.h2>
               <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/65 text-xl leading-relaxed mb-10">{about.mission.body}</motion.p>
               <motion.div variants={fadeUp}>
+                <Magnetic>
                 <Link to="/contact" className="inline-block px-8 py-3.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase hover:bg-[hsl(var(--primary))]/90 transition-colors">
                   Contact Us Today
                 </Link>
+                </Magnetic>
               </motion.div>
             </motion.div>
           </div>
