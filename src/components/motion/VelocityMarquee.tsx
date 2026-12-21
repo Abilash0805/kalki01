@@ -24,7 +24,7 @@ export default function VelocityMarquee({ items, baseVelocity = -2.5, className 
   const { scrollY } = useScroll();
   const velocity = useSpring(useVelocity(scrollY), { damping: 50, stiffness: 400 });
   const factor = useTransform(velocity, [-2000, 0, 2000], [-5, 0, 5], { clamp: false });
-  const skewX = useTransform(velocity, [-2500, 0, 2500], [12, 0, -12]);
+  const skewX = useTransform(velocity, [-2500, 0, 2500], [6, 0, -6]);
   const x = useTransform(baseX, (v) => `${wrap(-25, -50, v)}%`);
   const dir = useRef(1);
 
@@ -43,7 +43,7 @@ export default function VelocityMarquee({ items, baseVelocity = -2.5, className 
       {items.map((t, i) => (
         <span key={i} className="flex items-center">
           <span className="px-6 md:px-10">{t}</span>
-          <span className="text-[hsl(var(--primary))] text-[0.5em]">✦</span>
+          <span className="text-[hsl(var(--primary))] text-[0.6em]">✦</span>
         </span>
       ))}
     </>
