@@ -37,17 +37,17 @@ export default function Header() {
       animate={{ y: hidden ? '-110%' : 0, opacity: 1 }}
       transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
       className={[
-        'fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow,backdrop-filter] duration-500',
-        scrolled ? 'bg-[hsl(var(--background))]/85 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)]' : 'bg-transparent',
+        'fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow] duration-500',
+        scrolled ? 'bg-[hsl(var(--background))]/95 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)]' : 'bg-transparent',
       ].join(' ')}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-20 md:h-24">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-24 md:h-28">
         {/* Logo */}
         <Link to="/" className="flex items-center shrink min-w-0">
           <img
             src={mediaUrl('logo/horizontal')}
             alt="Kalki Foundations"
-            className="block h-auto max-h-14 md:max-h-20 w-auto max-w-[260px] object-contain"
+            className="block h-auto max-h-[4.5rem] md:max-h-24 w-auto max-w-[320px] object-contain"
           />
         </Link>
 
