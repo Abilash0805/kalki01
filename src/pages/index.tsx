@@ -208,7 +208,6 @@ function StackCard({ svc, index, total, progress }: { svc: (typeof home.services
         <div className="relative overflow-hidden h-[26vh] md:h-full">
           <motion.img src={mediaUrl(svc.image_slot)} alt={svc.title} style={{ scale: imgScale }} className="absolute inset-0 w-full h-full object-cover" loading="lazy" width={900} height={700} />
           <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/40" />
-          <span className="absolute top-6 left-6 font-heading text-7xl md:text-9xl font-bold text-white/15 leading-none select-none">0{index + 1}</span>
         </div>
         <div className="relative flex flex-col justify-center p-6 md:p-14">
           <span className="text-[10px] tracking-[0.4em] uppercase text-[hsl(var(--primary))] font-bold mb-2 md:mb-4">0{index + 1} / 0{total}</span>
@@ -266,82 +265,53 @@ function ServicesStack() {
   );
 }
 
-/* ─────────────────── PROJECTS: 3D COVERFLOW ───────────────────
-   Vertical scroll drives a carousel of project cards around a curved 3D track. */
-function CoverCard({ prj, index, pos }: { prj: (typeof projects.items)[number]; index: number; pos: MotionValue<number> }) {
-  const d = useTransform(pos, (v) => index - v);
-  const x = useTransform(d, (v) => `${v * 78}%`);
-  const rotateY = useTransform(d, (v) => Math.max(-55, Math.min(55, v * -42)));
-  const z = useTransform(d, (v) => -Math.abs(v) * 320);
-  const opacity = useTransform(d, (v) => Math.max(0, 1 - Math.abs(v) * 0.45));
-  const scale = useTransform(d, (v) => 1 - Math.min(0.2, Math.abs(v) * 0.12));
-  const imgX = useTransform(d, (v) => `${v * -4}%`);
-
+/* ─────────────────── PROJECTS: FEATURED LAUNCHES ───────────────────
+   Clean three-up grid: each card swings in from depth as it scrolls into view
+   and tilts toward the pointer. Posters are shown uncluttered, details below. */
+function ProjectsShowcase() {
   return (
-    <div className="absolute inset-0 flex items-center justify-center pointer-events-none" style={{ perspective: 1400 }}>
-    <motion.div
-      style={{ x, rotateY, z, opacity, scale, transformStyle: 'preserve-3d' }}
-      className="pointer-events-auto w-[min(78vw,46vh,500px)] h-[min(104vw,62vh,660px)] will-change-transform"
-    >
-      <Link to="/projects" className="group block relative h-full w-full overflow-hidden bg-black shadow-[0_50px_100px_-30px_rgba(0,0,0,0.85)] border border-white/10">
-        <motion.img
-          src={mediaUrl(prj.image_slot)}
-          alt={prj.name}
-          style={{ x: imgX, scale: 1.08 }}
-          className="absolute inset-0 w-full h-full object-cover transition-[filter] duration-700 group-hover:brightness-110"
-          loading="lazy"
-          width={700}
-          height={900}
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
-        <div className="absolute top-5 left-5 flex gap-2">
-          <span className="bg-[hsl(var(--primary))] text-[#222] text-[10px] tracking-widest uppercase px-3 py-1 font-bold">{prj.type}</span>
-          <span className="bg-black/50 backdrop-blur text-white/90 text-[10px] tracking-widest uppercase px-3 py-1 font-bold border border-white/20">{prj.status}</span>
-        </div>
-        <div className="absolute bottom-0 left-0 right-0 p-7 md:p-9">
-          <p className="text-[hsl(var(--primary))] text-xs font-semibold tracking-[0.25em] uppercase mb-3">{prj.location}</p>
-          <h3 className="font-heading text-2xl md:text-4xl font-bold text-white uppercase leading-tight mb-5">{prj.name}</h3>
-          <span className="inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-white/80 group-hover:text-[hsl(var(--primary))] transition-colors">
-            Explore Project <ArrowUpRight size={16} className="transition-transform duration-500 group-hover:rotate-45" />
-          </span>
-        </div>
-      </Link>
-    </motion.div>
-    </div>
-  );
-}
-
-function ProjectsCoverflow() {
-  const ref = useRef<HTMLElement>(null);
-  const items = projects.items;
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const smooth = useSpring(scrollYProgress, { stiffness: 70, damping: 28, mass: 0.5 });
-  const pos = useTransform(smooth, [0.05, 0.95], [0, items.length - 1], { clamp: true });
-  const counter = useTransform(pos, (v) => `0${Math.round(v) + 1}`);
-  const bar = useTransform(smooth, [0.05, 0.95], [0, 1]);
-
-  return (
-    <section ref={ref} className="relative bg-[hsl(var(--footer-bg))]" style={{ height: `${items.length * 90 + 60}vh` }}>
-      <div className="sticky top-0 h-screen overflow-hidden">
-        <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,rgba(232,193,13,0.14),transparent_60%)]" />
-        <div aria-hidden className="absolute inset-0" style={{ perspective: 700 }}>
-          <div className="absolute left-[-50%] right-[-50%] top-[62%] h-[120%] kf-grid-floor opacity-60" style={{ transform: 'rotateX(70deg)', transformOrigin: '50% 0%' }} />
+    <section className="relative bg-[hsl(var(--footer-bg))] py-28 md:py-36 overflow-hidden">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,193,13,0.12),transparent_60%)]" />
+      <div className="relative max-w-7xl mx-auto px-6 md:px-10">
+        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-16">
+          <SectionHeading eyebrow="Featured Projects" heading="Current Launches" subheading={projects.hero.subheading.replace(/^"|"$/g, '')} dark />
+          <Magnetic>
+            <Link to="/projects" className="group relative inline-flex overflow-hidden px-8 py-4 border border-[hsl(var(--primary))] text-[hsl(var(--primary))] font-bold text-xs tracking-widest uppercase shrink-0">
+              <span className="absolute inset-0 bg-[hsl(var(--primary))] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+              <span className="relative group-hover:text-[hsl(var(--primary-foreground))] transition-colors duration-500">View All Projects</span>
+            </Link>
+          </Magnetic>
         </div>
 
-        <div className="relative z-10 max-w-7xl mx-auto px-6 md:px-10 pt-24 md:pt-28 flex items-end justify-between gap-6">
-          <SectionHeading eyebrow="Featured Projects" heading="Current Launches" dark />
-          <div className="hidden md:flex items-center gap-4 text-white/50 text-xs tracking-[0.3em] font-bold pb-6">
-            <motion.span className="text-[hsl(var(--primary))] font-heading text-3xl tabular-nums">{counter}</motion.span>
-            <span className="relative block w-32 h-px bg-white/15 overflow-hidden">
-              <motion.span className="absolute inset-0 bg-[hsl(var(--primary))] origin-left" style={{ scaleX: bar }} />
-            </span>
-            <span>0{items.length}</span>
-          </div>
-        </div>
-
-        <div className="absolute inset-x-0 bottom-0 top-[18vh] md:top-[16vh]">
-          {items.map((prj, i) => (
-            <CoverCard key={prj.id} prj={prj} index={i} pos={pos} />
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+          {projects.items.map((prj, i) => (
+            <Reveal3D key={prj.id} offset={(i % 3) * 0.5}>
+              <TiltCard max={6} className="group h-full">
+                <Link to="/projects" className="flex flex-col h-full bg-white/[0.03] border border-white/10 hover:border-[hsl(var(--primary))]/70 transition-colors duration-500 overflow-hidden">
+                  <div className="relative aspect-[4/5] overflow-hidden bg-black">
+                    <img
+                      src={mediaUrl(prj.image_slot)}
+                      alt={prj.name}
+                      className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
+                      loading="lazy"
+                      width={600}
+                      height={750}
+                    />
+                    <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
+                  </div>
+                  <div className="flex flex-col flex-1 p-6 md:p-7" style={{ transform: 'translateZ(30px)' }}>
+                    <p className="text-[hsl(var(--primary))] text-[11px] font-semibold tracking-[0.25em] uppercase mb-2">{prj.location}</p>
+                    <h3 className="font-heading text-xl md:text-2xl font-bold text-white uppercase leading-tight mb-5">{prj.name}</h3>
+                    <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-4">
+                      <span className="text-[10px] tracking-widest uppercase text-white/50 font-semibold">{prj.status}</span>
+                      <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/80 group-hover:text-[hsl(var(--primary))] transition-colors">
+                        Explore <ArrowUpRight size={15} className="transition-transform duration-500 group-hover:rotate-45" />
+                      </span>
+                    </div>
+                  </div>
+                </Link>
+              </TiltCard>
+            </Reveal3D>
           ))}
         </div>
       </div>
@@ -382,22 +352,9 @@ function WhyUs() {
 
 /* ───────────────────────── CTA ───────────────────────── */
 function Cta() {
-  const ref = useRef<HTMLElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const ringsRotate = useTransform(scrollYProgress, [0, 1], [-30, 30]);
-  const ringsScale = useTransform(scrollYProgress, [0, 0.5, 1], [0.7, 1, 1.15]);
-
   return (
-    <section ref={ref} className="relative bg-[hsl(var(--footer-bg))] py-24 md:py-36 overflow-hidden">
-      <motion.div aria-hidden className="absolute right-[-10%] top-1/2 -translate-y-1/2 w-[720px] h-[720px] pointer-events-none hidden md:block" style={{ perspective: 1000, rotate: ringsRotate, scale: ringsScale }}>
-        <div className="absolute inset-0" style={{ transformStyle: 'preserve-3d' }}>
-          <div className="kf-ring kf-ring-a inset-0" />
-          <div className="kf-ring kf-ring-b inset-[12%]" />
-          <div className="kf-ring kf-ring-c inset-[24%] border-[rgba(245,223,31,0.5)]" />
-          <div className="absolute inset-[42%] rounded-full bg-[radial-gradient(circle,rgba(232,193,13,0.45),transparent_70%)] blur-2xl" />
-        </div>
-      </motion.div>
-
+    <section className="relative bg-[hsl(var(--footer-bg))] py-24 md:py-36 overflow-hidden border-t border-white/5">
+      <div aria-hidden className="absolute -right-40 top-1/2 -translate-y-1/2 w-[640px] h-[640px] rounded-full bg-[radial-gradient(circle,rgba(232,193,13,0.14),transparent_65%)] pointer-events-none" />
       <div className="relative max-w-7xl mx-auto px-6 md:px-10">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
           <div>
@@ -458,7 +415,7 @@ function Cta() {
 }
 
 export default function HomePage() {
-  const ribbon = home.hero.trust_stats.map((s) => `${s.value} ${s.label}`);
+  const ribbon = [...home.hero.trust_stats.map((s) => `${s.value} ${s.label}`), 'Building Trust, Creating Legacy'];
 
   return (
     <>
@@ -473,13 +430,12 @@ export default function HomePage() {
       <main>
         <Hero />
 
-        <div className="relative bg-[hsl(var(--footer-bg))] py-8 md:py-10 overflow-hidden border-y border-white/10">
-          <VelocityMarquee items={ribbon} className="font-heading text-4xl md:text-6xl font-bold uppercase text-transparent [-webkit-text-stroke:1px_rgba(232,193,13,0.7)]" />
-          <VelocityMarquee items={['Building Trust', 'Creating Legacy', 'Chennai', 'DTCP Approved', 'RERA Registered']} baseVelocity={2} className="mt-3 font-heading text-2xl md:text-3xl font-bold uppercase text-white/80" />
+        <div className="relative bg-[hsl(var(--footer-bg))] py-5 md:py-6 overflow-hidden border-y border-white/10">
+          <VelocityMarquee items={ribbon} baseVelocity={-1.2} className="font-heading text-xl md:text-2xl font-semibold uppercase tracking-[0.12em] text-white/75" />
         </div>
 
         <ServicesStack />
-        <ProjectsCoverflow />
+        <ProjectsShowcase />
         <WhyUs />
         <Cta />
       </main>
