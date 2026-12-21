@@ -1,7 +1,7 @@
 /**
  * Image slots -> files in /public/images (formerly served by Airo at /airo-assets/images/<slot>).
  * The original slot registry (with alternatives) is kept in airo-media.json; extra
- * candidate images are in /public/media-library.
+ * candidate images are in /media-library (repo root, not deployed).
  */
 export const mediaSlots: Record<string, string> = {
   'logo/favicon': '/images/logo/favicon.png',

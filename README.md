@@ -17,7 +17,7 @@ npm run build    # static site in dist/
 | Pages | `src/pages/*.tsx` (`/`, `/about`, `/services`, `/projects`, `/why-us`, `/contact`) |
 | Header / footer | `src/layouts/parts/` |
 | Image slots → files | `src/lib/media.ts`, files in `public/images/` |
-| Other candidate images from the Airo media library | `public/media-library/` |
+| Other candidate images from the Airo media library (not deployed) | `media-library/` |
 | Original Airo media registry (for reference) | `airo-media.json` |
 | Theme colours, fonts | `src/styles/globals.css`, `tailwind.config.js` |
 
@@ -38,8 +38,16 @@ Formspree adds its own filtering.
 
 If `VITE_FORMSPREE_FORM_ID` is not set, submitting the form opens the visitor's email app instead.
 
-## Deploying
+## Deploying to Vercel
 
-`dist/` is a static single-page app. Configure your host to serve `index.html`
-for unknown paths (SPA fallback), e.g. Netlify `_redirects`: `/* /index.html 200`,
-or Vercel/Cloudflare Pages, which handle it automatically for SPAs.
+`vercel.json` already sets the Vite build, the `dist` output, the rewrite that makes
+`/about`, `/contact` etc. work on reload, and long caching for built assets.
+
+1. vercel.com → **Add New… → Project** → import the `abilash85/Kalki` GitHub repo
+   (pick the branch you deploy from as the Production Branch, or merge this branch into `main` first).
+2. Leave the detected settings (Framework: Vite). Under **Environment Variables** add
+   `VITE_FORMSPREE_FORM_ID` = your Formspree form ID.
+3. **Deploy.** Every later push redeploys automatically. After changing an env var, redeploy so it's baked in.
+4. **Domain:** Project → Settings → Domains → add your domain and set the DNS records Vercel shows
+   at your registrar (GoDaddy, if the domain is there).
+5. Add the final domain to the Formspree form's allowed domains.
