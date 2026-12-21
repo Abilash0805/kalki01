@@ -52,7 +52,7 @@ export default function Header() {
         </Link>
 
         {/* Desktop Nav */}
-        <nav aria-label="Main navigation" className="hidden lg:flex items-center gap-7">
+        <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-7 whitespace-nowrap">
           <Link to="/" className={linkClass(scrolled)}><span>{site.nav[0].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
           <Link to="/about" className={linkClass(scrolled)}><span>{site.nav[1].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
           <Link to="/services" className={linkClass(scrolled)}><span>{site.nav[2].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
@@ -71,7 +71,7 @@ export default function Header() {
 
         {/* Mobile toggle */}
         <button
-          className={['lg:hidden p-2 transition-colors', scrolled ? 'text-[hsl(var(--foreground))]' : 'text-white'].join(' ')}
+          className={['xl:hidden p-2 transition-colors', scrolled ? 'text-[hsl(var(--foreground))]' : 'text-white'].join(' ')}
           onClick={() => setMenuOpen((v) => !v)}
           aria-label={menuOpen ? 'Close menu' : 'Open menu'}
         >
@@ -88,7 +88,7 @@ export default function Header() {
           exit={{ opacity: 0, rotateX: -20, y: -8 }}
           transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
           style={{ transformOrigin: '50% 0%', transformPerspective: 900 }}
-          className="lg:hidden bg-[hsl(var(--background))] border-t border-[hsl(var(--border))] px-6 py-6 flex flex-col gap-5">
+          className="xl:hidden bg-[hsl(var(--background))] border-t border-[hsl(var(--border))] px-6 py-6 flex flex-col gap-5">
           <Link to="/" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[0].label}</Link>
           <Link to="/about" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[1].label}</Link>
           <Link to="/services" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[2].label}</Link>

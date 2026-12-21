@@ -1,6 +1,7 @@
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useRef } from 'react';
 import SplitText from './SplitText';
+import ConstructionScene from './ConstructionScene';
 
 interface PageHeroProps {
   eyebrow: string;
@@ -9,8 +10,8 @@ interface PageHeroProps {
   headingClassName?: string;
 }
 
-/** Dark inner-page hero with a receding 3D perspective grid, floating wireframe
- *  cubes and a scroll-driven fly-through as the visitor scrolls past. */
+/** Dark inner-page hero with a receding 3D perspective grid, a blueprint-style
+ *  animated construction scene and a scroll-driven fly-through as the visitor scrolls past. */
 export default function PageHero({ eyebrow, heading, subheading, headingClassName }: PageHeroProps) {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
@@ -19,7 +20,7 @@ export default function PageHero({ eyebrow, heading, subheading, headingClassNam
   const contentOpacity = useTransform(scrollYProgress, [0, 0.8], [1, 0]);
   const gridRotate = useTransform(scrollYProgress, [0, 1], [62, reduce ? 62 : 80]);
   const gridY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -80]);
-  const cubesY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -220]);
+  const sceneY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -220]);
 
   return (
     <section ref={ref} className="relative overflow-hidden bg-[hsl(var(--footer-bg))] pt-40 pb-28 md:pt-48 md:pb-36">
@@ -33,17 +34,19 @@ export default function PageHero({ eyebrow, heading, subheading, headingClassNam
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,193,13,0.16),transparent_60%)]" />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-40 bg-gradient-to-t from-[hsl(var(--footer-bg))] to-transparent" />
 
-      {/* Floating wireframe cubes */}
-      <motion.div aria-hidden style={{ y: cubesY }} className="absolute inset-0 pointer-events-none hidden md:block">
-        <div className="kf-cube-wrap absolute right-[12%] top-[28%]" style={{ ['--s' as string]: '110px' }}>
-          <div className="kf-cube">{Array.from({ length: 6 }, (_, i) => <span key={i} />)}</div>
-        </div>
-        <div className="kf-cube-wrap absolute right-[30%] top-[62%] kf-cube-slow" style={{ ['--s' as string]: '54px' }}>
-          <div className="kf-cube">{Array.from({ length: 6 }, (_, i) => <span key={i} />)}</div>
+      {/* Animated construction scene (tower crane placing a beam on a rising building) */}
+      <motion.div aria-hidden style={{ y: sceneY }} className="absolute inset-0 pointer-events-none hidden lg:block">
+        {/* Aligned to the same content column as the header and copy */}
+        <div className="relative max-w-7xl h-full mx-auto px-6 md:px-10">
+          <div className="absolute right-6 md:right-10 bottom-[8%] h-[min(60%,440px)] max-w-[36%] aspect-[420/380]">
+            <div aria-hidden className="absolute inset-[-10%] bg-[radial-gradient(ellipse_at_60%_60%,rgba(232,193,13,0.12),transparent_65%)]" />
+            <ConstructionScene className="relative w-full h-full" />
+          </div>
         </div>
       </motion.div>
 
       <motion.div style={{ y: contentY, opacity: contentOpacity }} className="relative max-w-7xl mx-auto px-6 md:px-10">
+        <div className="lg:max-w-[58%]">
         <motion.p
           initial={{ opacity: 0, letterSpacing: '0.9em' }}
           animate={{ opacity: 1, letterSpacing: '0.35em' }}
@@ -65,6 +68,7 @@ export default function PageHero({ eyebrow, heading, subheading, headingClassNam
         >
           {subheading}
         </motion.p>
+        </div>
       </motion.div>
     </section>
   );
