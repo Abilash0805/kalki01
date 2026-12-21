@@ -60,7 +60,7 @@ export default function Preloader() {
             <motion.img
               src={mediaUrl('logo/horizontal')}
               alt=""
-              className="max-h-14 md:max-h-16 w-auto"
+              className="max-h-24 md:max-h-28 w-auto"
               initial={{ opacity: 0, y: 30, rotateX: -70, filter: 'blur(8px)' }}
               animate={{ opacity: 1, y: 0, rotateX: 0, filter: 'blur(0px)' }}
               transition={{ duration: 1, ease: [0.16, 1, 0.3, 1] }}
