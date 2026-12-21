@@ -12,7 +12,7 @@ export default function Footer() {
           <img
             src={mediaUrl('logo/horizontal')}
             alt="Kalki Foundations"
-            className="block h-auto max-h-10 w-auto max-w-[180px] object-contain mb-4" />
+            className="block h-auto max-h-16 md:max-h-20 w-auto max-w-[260px] object-contain mb-5" />
           
           <p style={{ whiteSpace: 'pre-line' }} className="text-sm leading-relaxed text-white/60">{site.description}</p>
         </div>
