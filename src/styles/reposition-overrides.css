@@ -1,0 +1,11 @@
+/* Image positioning overrides carried over from the Airo editor */
+
+img[src$="/images/logo/horizontal.png"] {
+  object-fit: contain !important;
+  object-position: 50% 50% !important;
+}
+
+img[src$="/images/pages/services/residential-plots.jpg"] {
+  object-fit: cover !important;
+  object-position: 50% 50% !important;
+}
