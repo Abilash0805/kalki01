@@ -1,6 +1,10 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
+import PageHero from '@/components/motion/PageHero';
+import Reveal3D from '@/components/motion/Reveal3D';
+import TiltCard from '@/components/motion/TiltCard';
+import Magnetic from '@/components/motion/Magnetic';
 import { services, site } from '@/content';
 import { mediaUrl } from '@/lib/media';
 
@@ -20,41 +24,31 @@ export default function ServicesPage() {
 
       <main>
         {/* Hero */}
-        <section className="bg-[hsl(var(--footer-bg))] pt-36 pb-20">
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <motion.div initial="hidden" animate="visible" variants={stagger}>
-              <motion.p variants={fadeUp} className="text-[hsl(var(--primary))] text-xs tracking-[0.35em] uppercase font-bold mb-4">What We Offer</motion.p>
-              <motion.h1 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-5xl md:text-6xl font-bold text-white uppercase leading-tight mb-4">{services.hero.heading}</motion.h1>
-              <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/65 text-xl max-w-2xl leading-relaxed">{services.hero.subheading}</motion.p>
-            </motion.div>
-          </div>
-        </section>
+        <PageHero eyebrow="What We Offer" heading={services.hero.heading} subheading={services.hero.subheading} />
 
         {/* Services Grid */}
         <section className="bg-[hsl(var(--background))] py-24 md:py-32">
           <div className="max-w-7xl mx-auto px-6 md:px-10">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
               {services.items.map((svc, i) => (
-                <motion.div
-                  key={svc.id}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  transition={{ duration: 0.65, delay: (i % 2) * 0.1, ease: 'easeOut' as const }}
-                  className="group overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--card))]"
-                >
-                  <div className="overflow-hidden h-56">
-                    <img src={mediaUrl(svc.image_slot)} alt={svc.title} className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-105" loading="lazy" width={700} height={450} />
-                  </div>
-                  <div className="p-8">
-                    <div className="w-8 h-0.5 bg-[hsl(var(--primary))] mb-5" />
-                    <h2 style={{ whiteSpace: 'pre-line' }} className="font-heading text-xl font-bold text-[hsl(var(--foreground))] uppercase mb-3">{svc.title}</h2>
-                    <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed mb-6">{svc.description}</p>
-                    <Link to="/contact" className="inline-block px-6 py-2.5 border border-[hsl(var(--primary))] text-[hsl(var(--primary))] font-bold text-xs tracking-widest uppercase hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition-all duration-200">
-                      Enquire Now
-                    </Link>
-                  </div>
-                </motion.div>
+                <Reveal3D key={svc.id} offset={(i % 2) * 0.5} axis={i % 2 ? 'y' : 'x'}>
+                  <TiltCard max={6} className="group overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--card))] transition-colors duration-500 hover:border-[hsl(var(--primary))]">
+                    <div className="relative overflow-hidden h-64">
+                      <img src={mediaUrl(svc.image_slot)} alt={svc.title} className="w-full h-full object-cover scale-110 transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-100" loading="lazy" width={700} height={450} />
+                      <div className="absolute inset-0 bg-gradient-to-t from-black/50 to-transparent" />
+                      <span className="absolute bottom-4 left-6 font-heading text-6xl font-bold text-white/25 leading-none">{String(i + 1).padStart(2, '0')}</span>
+                    </div>
+                    <div className="p-8" style={{ transform: 'translateZ(40px)' }}>
+                      <div className="w-8 h-0.5 bg-[hsl(var(--primary))] mb-5 transition-all duration-700 group-hover:w-20" />
+                      <h2 style={{ whiteSpace: 'pre-line' }} className="font-heading text-xl font-bold text-[hsl(var(--foreground))] uppercase mb-3">{svc.title}</h2>
+                      <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed mb-6">{svc.description}</p>
+                      <Link to="/contact" className="group/btn relative inline-flex overflow-hidden px-6 py-2.5 border border-[hsl(var(--primary))] text-[hsl(var(--primary))] font-bold text-xs tracking-widest uppercase">
+                        <span className="absolute inset-0 bg-[hsl(var(--primary))] translate-y-full group-hover/btn:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
+                        <span className="relative group-hover/btn:text-[hsl(var(--primary-foreground))] transition-colors duration-500">Enquire Now</span>
+                      </Link>
+                    </div>
+                  </TiltCard>
+                </Reveal3D>
               ))}
             </div>
           </div>
@@ -67,9 +61,11 @@ export default function ServicesPage() {
               <motion.h2 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold text-white uppercase leading-tight mb-4">{services.cta.heading}</motion.h2>
               <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/60 text-lg mb-8">{services.cta.subheading}</motion.p>
               <motion.div variants={fadeUp} className="flex flex-wrap gap-4 justify-center">
+                <Magnetic>
                 <Link to="/contact" className="px-8 py-3.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase hover:bg-[hsl(var(--primary))]/90 transition-colors">
                   Contact Us
                 </Link>
+                </Magnetic>
                 <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="px-8 py-3.5 border border-white/40 text-white font-bold text-xs tracking-widest uppercase hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))] transition-colors">
                   WhatsApp Enquiry
                 </a>
