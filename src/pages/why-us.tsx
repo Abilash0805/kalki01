@@ -1,6 +1,10 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { Link } from 'react-router';
 import { motion } from 'motion/react';
+import PageHero from '@/components/motion/PageHero';
+import Reveal3D from '@/components/motion/Reveal3D';
+import TiltCard from '@/components/motion/TiltCard';
+import Magnetic from '@/components/motion/Magnetic';
 import { Shield, Heart, Star, CheckCircle, Users, Handshake } from 'lucide-react';
 import { whyus, site } from '@/content';
 
@@ -22,15 +26,7 @@ export default function WhyUsPage() {
 
       <main>
         {/* Hero */}
-        <section className="bg-[hsl(var(--footer-bg))] pt-36 pb-20">
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <motion.div initial="hidden" animate="visible" variants={stagger}>
-              <motion.p variants={fadeUp} className="text-[hsl(var(--primary))] text-xs tracking-[0.35em] uppercase font-bold mb-4">Our Commitment</motion.p>
-              <motion.h1 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-5xl md:text-6xl font-bold text-white uppercase leading-tight mb-4">{whyus.hero.heading}</motion.h1>
-              <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/65 text-xl max-w-2xl leading-relaxed">{whyus.hero.subheading}</motion.p>
-            </motion.div>
-          </div>
-        </section>
+        <PageHero eyebrow="Our Commitment" heading={whyus.hero.heading} subheading={whyus.hero.subheading} />
 
         {/* Intro */}
         <section className="bg-[hsl(var(--background))] py-16">
@@ -46,18 +42,17 @@ export default function WhyUsPage() {
           <div className="max-w-7xl mx-auto px-6 md:px-10">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {whyus.reasons.map((r, i) => (
-                <motion.div
-                  key={r.id}
-                  initial={{ opacity: 0, y: 28 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true, margin: '-60px' }}
-                  transition={{ duration: 0.65, delay: (i % 3) * 0.1, ease: 'easeOut' as const }}
-                  className="bg-[hsl(var(--background))] p-8 border border-[hsl(var(--border))]"
-                >
-                  <div className="text-[hsl(var(--primary))] mb-5">{icons[i]}</div>
-                  <h2 style={{ whiteSpace: 'pre-line' }} className="font-heading text-lg font-bold text-[hsl(var(--foreground))] uppercase mb-3">{r.title}</h2>
-                  <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed">{r.detail}</p>
-                </motion.div>
+                <Reveal3D key={r.id} offset={(i % 3) * 0.5}>
+                  <TiltCard className="group bg-[hsl(var(--background))] p-9 border border-[hsl(var(--border))] overflow-hidden transition-colors duration-500 hover:border-[hsl(var(--primary))]">
+                    <span aria-hidden className="absolute -right-2 -top-6 font-heading text-[8rem] font-bold leading-none text-[hsl(var(--primary))]/10 select-none">0{i + 1}</span>
+                    <div className="relative" style={{ transform: 'translateZ(50px)' }}>
+                      <div className="w-16 h-16 mb-6 flex items-center justify-center rounded-full border border-[hsl(var(--primary))]/40 text-[hsl(var(--primary))] transition-all duration-700 group-hover:bg-[hsl(var(--primary))] group-hover:text-[hsl(var(--primary-foreground))] group-hover:[transform:rotateY(180deg)]">{icons[i]}</div>
+                      <h2 style={{ whiteSpace: 'pre-line' }} className="font-heading text-lg font-bold text-[hsl(var(--foreground))] uppercase mb-3">{r.title}</h2>
+                      <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed">{r.detail}</p>
+                      <span className="block mt-6 h-px w-10 bg-[hsl(var(--primary))] transition-all duration-700 group-hover:w-full" />
+                    </div>
+                  </TiltCard>
+                </Reveal3D>
               ))}
             </div>
           </div>
@@ -70,9 +65,11 @@ export default function WhyUsPage() {
               <motion.h2 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold text-white uppercase leading-tight mb-4">{whyus.cta.heading}</motion.h2>
               <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/60 text-lg mb-8">{whyus.cta.subheading}</motion.p>
               <motion.div variants={fadeUp} className="flex flex-wrap gap-4 justify-center">
+                <Magnetic>
                 <Link to="/contact" className="px-8 py-3.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase hover:bg-[hsl(var(--primary))]/90 transition-colors">
                   Contact Us
                 </Link>
+                </Magnetic>
                 <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="px-8 py-3.5 border border-white/40 text-white font-bold text-xs tracking-widest uppercase hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))] transition-colors">
                   WhatsApp Us
                 </a>

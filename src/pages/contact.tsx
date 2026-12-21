@@ -1,5 +1,6 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
 import { motion } from 'motion/react';
+import PageHero from '@/components/motion/PageHero';
 import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { contact, site } from '@/content';
@@ -134,15 +135,7 @@ export default function ContactPage() {
 
       <main>
         {/* Hero */}
-        <section className="bg-[hsl(var(--footer-bg))] pt-36 pb-20">
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <motion.div initial="hidden" animate="visible" variants={stagger}>
-              <motion.p variants={fadeUp} className="text-[hsl(var(--primary))] text-xs tracking-[0.35em] uppercase font-bold mb-4">Reach Out</motion.p>
-              <motion.h1 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-4xl md:text-5xl font-bold text-white uppercase leading-tight mb-4">{contact.hero.heading}</motion.h1>
-              <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/65 text-xl max-w-2xl leading-relaxed">{contact.hero.subheading}</motion.p>
-            </motion.div>
-          </div>
-        </section>
+        <PageHero eyebrow="Reach Out" heading={contact.hero.heading} subheading={contact.hero.subheading} headingClassName="font-heading text-4xl md:text-6xl font-bold text-white uppercase leading-[1.05] mb-6 max-w-5xl" />
 
         {/* Contact + Form */}
         <section className="bg-[hsl(var(--background))] py-24 md:py-32">
