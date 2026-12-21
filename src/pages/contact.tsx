@@ -28,21 +28,28 @@ function EnquiryForm() {
     setErrorMsg('');
 
     try {
-      // The Airo version posted to GoDaddy's Inbox backend (/api/contact/enquiry).
-      // Standalone: set VITE_CONTACT_ENDPOINT to any JSON form endpoint
-      // (Formspree, Web3Forms, your own API...). Without it, the visitor's
-      // email app opens with the enquiry pre-filled.
-      const endpoint: string | undefined = import.meta.env.VITE_CONTACT_ENDPOINT;
+      // Enquiries are sent to Formspree (https://formspree.io), which emails them
+      // to the address set on the Formspree form. Configure with
+      // VITE_FORMSPREE_FORM_ID (the part after /f/ in the form's endpoint).
+      // Without it, the visitor's email app opens with the enquiry pre-filled.
+      const formId: string | undefined = import.meta.env.VITE_FORMSPREE_FORM_ID?.trim();
       const subject = 'Property Enquiry — Kalki Foundations';
-      if (endpoint) {
-        const res = await fetch(endpoint, {
+      if (formId) {
+        const res = await fetch(`https://formspree.io/f/${encodeURIComponent(formId)}`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
-          body: JSON.stringify({ _subject: subject, name, email, phone, message: message || 'New property enquiry' }),
+          body: JSON.stringify({
+            _subject: subject,
+            name,
+            email,
+            phone,
+            message: message || 'New property enquiry',
+          }),
         });
         if (!res.ok) {
-          const json = await res.json().catch(() => ({}));
-          throw new Error(json.error || json.message || 'Something went wrong.');
+          const json: { errors?: { message?: string }[]; error?: string } = await res.json().catch(() => ({}));
+          const detail = json.errors?.map((e) => e.message).filter(Boolean).join(' ') || json.error;
+          throw new Error(detail || 'Something went wrong. Please try again.');
         }
       } else {
         const body = `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\n\n${message}`;

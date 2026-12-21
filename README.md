@@ -21,11 +21,22 @@ npm run build    # static site in dist/
 | Original Airo media registry (for reference) | `airo-media.json` |
 | Theme colours, fonts | `src/styles/globals.css`, `tailwind.config.js` |
 
-## Contact form
+## Contact form (Formspree)
 
-The Airo version posted to GoDaddy's Inbox backend. Here, set `VITE_CONTACT_ENDPOINT`
-(see `.env.example`) to any JSON form endpoint, such as Formspree. If it is not set, submitting the
-form opens the visitor's email app addressed to the site email.
+Enquiries from `/contact` are sent through [Formspree](https://formspree.io), which emails them to you.
+
+1. Sign up at formspree.io and create a form. Set its email to the inbox that should get enquiries
+   (e.g. kalkifoundationssales@gmail.com) and confirm that address when Formspree emails you.
+2. Copy the form ID, the part after `/f/` in its endpoint (`https://formspree.io/f/xyzabcde` → `xyzabcde`).
+3. Put it in `.env` (copy `.env.example`) for local runs, and add `VITE_FORMSPREE_FORM_ID` as an
+   environment variable in your host's build settings (Netlify, Vercel, …). It's baked in at build time.
+4. In Formspree's form settings, add your live domain under allowed domains.
+
+The email arrives with the subject "Property Enquiry — Kalki Foundations" and the name, email, phone
+and message. Replying to it replies to the visitor. Spam: the form keeps its hidden honeypot field, and
+Formspree adds its own filtering.
+
+If `VITE_FORMSPREE_FORM_ID` is not set, submitting the form opens the visitor's email app instead.
 
 ## Deploying
 
