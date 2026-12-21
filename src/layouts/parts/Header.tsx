@@ -41,13 +41,13 @@ export default function Header() {
         scrolled ? 'bg-[hsl(var(--background))]/85 backdrop-blur-xl shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)]' : 'bg-transparent',
       ].join(' ')}
     >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-20">
+      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-20 md:h-24">
         {/* Logo */}
         <Link to="/" className="flex items-center shrink min-w-0">
           <img
             src={mediaUrl('logo/horizontal')}
             alt="Kalki Foundations"
-            className="block h-auto max-h-10 md:max-h-12 w-auto max-w-[200px] object-contain"
+            className="block h-auto max-h-14 md:max-h-20 w-auto max-w-[260px] object-contain"
           />
         </Link>
 
