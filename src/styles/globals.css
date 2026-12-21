@@ -256,20 +256,6 @@ html {
   to { background-position: 0 64px; }
 }
 
-/* Spinning 3D gold rings (CTA band) */
-.kf-ring {
-  position: absolute;
-  border-radius: 9999px;
-  border: 1px solid rgba(232, 193, 13, 0.35);
-  transform-style: preserve-3d;
-}
-.kf-ring-a { animation: kf-ring-a 16s linear infinite; }
-.kf-ring-b { animation: kf-ring-b 22s linear infinite; }
-.kf-ring-c { animation: kf-ring-c 28s linear infinite; }
-@keyframes kf-ring-a { from { transform: rotateX(70deg) rotateZ(0); } to { transform: rotateX(70deg) rotateZ(360deg); } }
-@keyframes kf-ring-b { from { transform: rotateY(65deg) rotateZ(0); } to { transform: rotateY(65deg) rotateZ(-360deg); } }
-@keyframes kf-ring-c { from { transform: rotateX(40deg) rotateY(40deg) rotateZ(0); } to { transform: rotateX(40deg) rotateY(40deg) rotateZ(360deg); } }
-
 /* Film grain overlay */
 .kf-grain::after {
   content: '';
@@ -294,7 +280,7 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kf-grid-floor, .kf-ring, .kf-grain::after { animation: none !important; }
+  .kf-grid-floor, .kf-grain::after { animation: none !important; }
   html { scroll-behavior: auto; }
 }
 
