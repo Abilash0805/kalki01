@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation } from 'react-router';
 import Lenis from 'lenis';
+import { cancelFrame, frame, type FrameData } from 'motion/react';
 
 let lenisInstance: Lenis | null = null;
 
@@ -13,16 +14,16 @@ export default function SmoothScroll() {
     const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduce) return;
     document.documentElement.style.scrollBehavior = 'auto';
-    const lenis = new Lenis({ duration: 1.15, easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)), smoothWheel: true });
+    // Lerp-based inertia: every wheel tick glides toward its target instead of
+    // running a fixed-length tween, which removes the stop-start feel.
+    const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.9, touchMultiplier: 1.4, smoothWheel: true });
     lenisInstance = lenis;
-    let raf = 0;
-    const loop = (time: number) => {
-      lenis.raf(time);
-      raf = requestAnimationFrame(loop);
-    };
-    raf = requestAnimationFrame(loop);
+    // Drive Lenis from motion's own frame loop so scroll position and every
+    // scroll-linked animation update in the same frame (no one-frame lag/jitter).
+    const update = (data: FrameData) => lenis.raf(data.timestamp);
+    frame.update(update, true);
     return () => {
-      cancelAnimationFrame(raf);
+      cancelFrame(update);
       lenis.destroy();
       lenisInstance = null;
       document.documentElement.style.scrollBehavior = '';

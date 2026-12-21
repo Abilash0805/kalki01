@@ -41,7 +41,7 @@ export default function CursorFollower() {
     <>
       <motion.div
         aria-hidden
-        className="pointer-events-none fixed top-0 left-0 z-[90] rounded-full border border-[#e8c10d] mix-blend-difference"
+        className="pointer-events-none fixed top-0 left-0 z-[90] rounded-full border border-[#e8c10d]"
         style={{ x: sx, y: sy, translateX: '-50%', translateY: '-50%' }}
         animate={{ width: hovering ? 64 : 34, height: hovering ? 64 : 34, scale: down ? 0.8 : 1, backgroundColor: hovering ? 'rgba(232,193,13,0.18)' : 'rgba(232,193,13,0)' }}
         transition={{ type: 'spring', stiffness: 300, damping: 22 }}
