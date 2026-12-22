@@ -1,6 +1,6 @@
 import '@fontsource-variable/archivo/wdth.css';
 import { StrictMode } from 'react';
-import { createRoot, hydrateRoot } from 'react-dom/client';
+import { createRoot } from 'react-dom/client';
 import { HelmetProvider } from '@dr.pogodin/react-helmet';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import App from './App';
@@ -31,12 +31,5 @@ const providers = (
 
 const tree = <StrictMode>{providers}</StrictMode>;
 
-// SSR markup is detected via a child element inside the #app root. hydrateRoot
-// reattaches to the server-rendered tree; createRoot mounts fresh for dev/
-// pre-SSR fallback.
-if (rootElement.firstElementChild) {
-  hydrateRoot(rootElement, tree);
-} else {
-  createRoot(rootElement).render(tree);
-}
-
+// The HTML from the build (scripts/prerender.mjs) is for crawlers and the first paint; React replaces it.
+createRoot(rootElement).render(tree);

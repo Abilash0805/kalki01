@@ -1,4 +1,3 @@
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { ArrowUpRight } from 'lucide-react';
 import { Link } from 'react-router';
 import CtaBand from '@/components/CtaBand';
@@ -11,13 +10,6 @@ import { cn } from '@/lib/utils';
 export default function ServicesPage() {
   return (
     <>
-      <Helmet>
-        <title>Our Services — Kalki Foundations | Residential Plots, Construction, Land Development Chennai</title>
-        <meta name="description" content="Kalki Foundations offers residential plots, CMDA/DTCP approved plots, residential construction, land development, joint ventures and real estate consultation in Chennai." />
-        <meta property="og:title" content="Our Services — Kalki Foundations" />
-        <meta property="og:description" content="Comprehensive real estate and construction services in Chennai — plots, construction, land development and more." />
-        <meta property="og:type" content="website" />
-      </Helmet>
       <main>
         <PageHero heading={services.hero.heading} subheading={services.hero.subheading} scene="villa" />
         <div className="kf-gutter kf-section grid gap-20 md:gap-32">

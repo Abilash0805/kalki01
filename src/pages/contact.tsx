@@ -1,4 +1,3 @@
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
@@ -132,13 +131,6 @@ export default function ContactPage() {
   const big = 'kf-link kf-h3 text-ink tabular-nums';
   return (
     <>
-      <Helmet>
-        <title>Contact Us — Kalki Foundations | Chennai Real Estate Enquiry</title>
-        <meta name="description" content="Contact Kalki Foundations for property enquiries in Chennai. Call +91 9566363601 or 044 2238 1138. Email: kalkifoundationssales@gmail.com. Located in Gowrivakkam, Chennai." />
-        <meta property="og:title" content="Contact Kalki Foundations" />
-        <meta property="og:description" content="Get in touch with Kalki Foundations for real estate enquiries in Chennai. Call, WhatsApp or email us." />
-        <meta property="og:type" content="website" />
-      </Helmet>
 
       <main>
         <PageHero heading={contact.hero.heading} subheading={contact.hero.subheading} scene="pin" />

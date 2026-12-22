@@ -1,0 +1,208 @@
+/**
+ * What search engines and AI assistants read about the site: titles, descriptions,
+ * structured data, robots.txt, sitemap.xml and llms.txt. Nothing here is drawn on the
+ * page. Facts come from src/content, so they always match what visitors see.
+ */
+import sameAs from '@/config/same-as.json';
+import { SITE_URL } from '@/config/site-url';
+import { about, home, projects, services, site, whyus } from '@/content';
+
+export const url = (path: string) => `${SITE_URL}${path === '/' ? '/' : path}`;
+const id = (name: string) => `${SITE_URL}/#${name}`;
+
+export interface PageSeo {
+  path: string;
+  name: string;
+  title: string;
+  description: string;
+}
+
+export const pages: PageSeo[] = [
+  {
+    path: '/',
+    name: 'Home',
+    title: 'Construction Company in Chennai, Tamil Nadu | Kalki Foundations',
+    description: `Kalki Foundations is a construction and real estate company in Chennai, Tamil Nadu: house construction, villas, apartments and CMDA/DTCP approved plots. Call ${site.phone_mobile}.`,
+  },
+  {
+    path: '/about',
+    name: 'About Us',
+    title: 'About Kalki Foundations | Builders & Developers in Chennai',
+    description: 'Kalki Foundations is a Chennai-based builder and property developer creating residential plots, independent villas, apartments and homes with transparent dealings.',
+  },
+  {
+    path: '/services',
+    name: 'Our Services',
+    title: 'House Construction, Plots & Joint Ventures in Chennai | Kalki Foundations',
+    description: 'House construction from foundation to finishing, CMDA/DTCP approved plots, land development, joint ventures and property consultation in Chennai, Tamil Nadu.',
+  },
+  {
+    path: '/projects',
+    name: 'Our Projects',
+    title: 'Plots for Sale in Padappai, Chrompet & Guduvanchery | Kalki Foundations',
+    description: 'Residential plots in Chennai: Sri Ram Garden in Padappai, Kothari Nagar in Hasthinapuram, Chrompet, and Kalki Avenue II in Guduvanchery. See approval and RERA details.',
+  },
+  {
+    path: '/why-us',
+    name: 'Why Choose Us',
+    title: 'Why Choose Kalki Foundations | Trusted Builders in Chennai',
+    description: 'No hidden charges, clear documents, quality construction and guidance from site selection to handover. Why home buyers in Chennai choose Kalki Foundations.',
+  },
+  {
+    path: '/contact',
+    name: 'Contact Us',
+    title: 'Contact Kalki Foundations | Builders in Gowrivakkam, Chennai',
+    description: `Talk to Kalki Foundations about plots, villas or building a house in Chennai. Call ${site.phone_mobile} or ${site.phone_landline}, WhatsApp us, or visit our Gowrivakkam office.`,
+  },
+];
+
+export const notFound: PageSeo = { path: '/404', name: 'Page not found', title: 'Page not found | Kalki Foundations', description: 'This page does not exist.' };
+
+export const findPage = (pathname: string) => pages.find((p) => p.path === (pathname.replace(/\/+$/, '') || '/')) ?? notFound;
+
+const areas = ['Chennai', 'Tambaram', 'Gowrivakkam', 'Sembakkam', 'Chrompet', 'Hasthinapuram', 'Padappai', 'Guduvanchery'];
+const intl = (phone: string) => `+91${phone.replace(/\D/g, '').replace(/^(91(?=\d{10})|0)/, '')}`;
+
+const business = {
+  '@type': ['GeneralContractor', 'RealEstateAgent'],
+  '@id': id('business'),
+  name: site.name,
+  url: url('/'),
+  description: about.intro.body1,
+  slogan: 'Building Trust, Creating Legacy',
+  logo: `${SITE_URL}/images/logo/favicon.png`,
+  image: `${SITE_URL}/og-image.jpg`,
+  telephone: [intl(site.phone_mobile), intl(site.phone_landline)],
+  email: site.email,
+  address: {
+    '@type': 'PostalAddress',
+    streetAddress: `${site.address_line1} ${site.address_line2} ${site.address_line3}`.replace(/,\s*$/, ''),
+    addressLocality: 'Chennai',
+    addressRegion: 'Tamil Nadu',
+    postalCode: '600073',
+    addressCountry: 'IN',
+  },
+  geo: { '@type': 'GeoCoordinates', latitude: Number(site.maps_lat), longitude: Number(site.maps_lng) },
+  hasMap: site.maps_url,
+  areaServed: [...areas.map((name) => ({ '@type': 'Place', name: name === 'Chennai' ? name : `${name}, Chennai` })), { '@type': 'State', name: 'Tamil Nadu' }],
+  contactPoint: { '@type': 'ContactPoint', contactType: 'sales', telephone: intl(site.phone_mobile), email: site.email, areaServed: 'IN' },
+  makesOffer: services.items.map((s) => ({ '@type': 'Offer', itemOffered: { '@id': `${url('/services')}#${s.id}` } })),
+  ...(profiles().length ? { sameAs: profiles() } : {}),
+};
+
+/** Social and directory profiles listed in src/config/same-as.json. */
+function profiles(): string[] {
+  const list = Array.isArray(sameAs) ? sameAs : Object.values(sameAs).flat();
+  return (list as unknown[]).filter((u): u is string => typeof u === 'string' && u.startsWith('http'));
+}
+
+const serviceNodes = services.items.map((s) => ({
+  '@type': 'Service',
+  '@id': `${url('/services')}#${s.id}`,
+  name: s.title,
+  serviceType: s.title,
+  description: s.description,
+  url: url('/services'),
+  provider: { '@id': id('business') },
+  areaServed: { '@type': 'City', name: 'Chennai' },
+}));
+
+const projectList = {
+  '@type': 'ItemList',
+  '@id': `${url('/projects')}#list`,
+  name: projects.hero.heading,
+  itemListElement: projects.items.map((p, i) => ({
+    '@type': 'ListItem',
+    position: i + 1,
+    item: {
+      '@type': 'Residence',
+      '@id': `${url('/projects')}#${p.id}`,
+      name: p.name,
+      description: p.description,
+      address: { '@type': 'PostalAddress', addressLocality: p.location.replace(/, Chennai$/, ''), addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
+      additionalProperty: factsOf(p).map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
+    },
+  })),
+};
+
+/** Schema.org description of a page and the business behind it. */
+export function jsonLd(page: PageSeo): object {
+  const type = page.path === '/about' ? 'AboutPage' : page.path === '/contact' ? 'ContactPage' : page.path === '/projects' ? 'CollectionPage' : 'WebPage';
+  const crumbs = [pages[0], ...(page.path === '/' ? [] : [page])];
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      business,
+      { '@type': 'WebSite', '@id': id('website'), url: url('/'), name: site.name, inLanguage: 'en-IN', publisher: { '@id': id('business') } },
+      {
+        '@type': type,
+        '@id': `${url(page.path)}#page`,
+        url: url(page.path),
+        name: page.title,
+        description: page.description,
+        inLanguage: 'en-IN',
+        isPartOf: { '@id': id('website') },
+        about: { '@id': id('business') },
+        ...(page.path === '/projects' ? { mainEntity: { '@id': projectList['@id'] } } : {}),
+        ...(page.path === '/' ? {} : { breadcrumb: { '@id': `${url(page.path)}#breadcrumb` } }),
+      },
+      ...(page.path === '/' ? [] : [{
+        '@type': 'BreadcrumbList',
+        '@id': `${url(page.path)}#breadcrumb`,
+        itemListElement: crumbs.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name, item: url(c.path) })),
+      }]),
+      ...(page.path === '/' || page.path === '/services' ? serviceNodes : []),
+      ...(page.path === '/projects' ? [projectList] : []),
+    ],
+  };
+}
+
+export const robotsTxt = () => `# Everyone is welcome, including AI assistants (ChatGPT, Claude, Perplexity, Gemini, Copilot).
+User-agent: *
+Allow: /
+
+Sitemap: ${SITE_URL}/sitemap.xml
+`;
+
+export const sitemapXml = () => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+${pages.map((p) => `  <url><loc>${url(p.path)}</loc></url>`).join('\n')}
+</urlset>
+`;
+
+/** Plain-text summary for AI assistants (https://llmstxt.org). */
+export const llmsTxt = () => `# ${site.name}
+
+> ${about.intro.body1} Based in Gowrivakkam, Chennai, Tamil Nadu, India.
+
+## Contact
+- Phone: ${site.phone_mobile}, ${site.phone_landline}
+- WhatsApp: ${site.whatsapp}
+- Email: ${site.email}
+- Office: ${site.address_line1} ${site.address_line2} ${site.address_line3} ${site.address_line4}
+- Map: ${site.maps_url}
+
+## Pages
+${pages.map((p) => `- [${p.name}](${url(p.path)}): ${p.description}`).join('\n')}
+
+## Services
+${services.items.map((s) => `- ${s.title}: ${s.description}`).join('\n')}
+
+## Homes offered
+${home.services.items.map((s) => `- ${s.title}: ${s.description.split('\n').join('; ')}`).join('\n')}
+
+## Current projects
+${projects.items.map((p) => `### ${p.name}, ${p.location}
+${p.description}
+${factsOf(p).map(([k, v]) => `- ${k}: ${v}`).join('\n')}`).join('\n\n')}
+
+Prices and current availability: contact ${site.name} directly.
+
+## Why customers choose ${site.name}
+${whyus.reasons.map((r) => `- ${r.title}: ${r.detail}`).join('\n')}
+`;
+
+/** Status, approval numbers and other listed facts of a project. */
+function factsOf(p: (typeof projects)['items'][number]): [string, string][] {
+  return [['Type', p.type], ['Status', p.status], ...p.facts.map((f): [string, string] => [f.label, f.value]), ...(p.nearby.length ? [['Nearby', p.nearby.join(', ')] as [string, string]] : [])];
+}
