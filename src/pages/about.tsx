@@ -18,7 +18,7 @@ export default function AboutPage() {
         <meta property="og:type" content="website" />
       </Helmet>
       <main>
-        <PageHero heading={about.hero.heading} subheading={about.hero.subheading} />
+        <PageHero heading={about.hero.heading} subheading={about.hero.subheading} scene="tower" />
 
         <section className="kf-gutter kf-section grid gap-12 lg:grid-cols-2 lg:gap-20 items-center">
           <ParallaxImage src={mediaUrl('pages/about/team')} alt="Three colleagues reviewing plans together at a table" className="aspect-[4/3] lg:aspect-[5/6]" imgClassName="object-[60%_50%]" />
@@ -32,7 +32,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="bg-pine text-white">
+        <section className="bg-umber text-white">
           <div className="kf-gutter kf-section">
             <h2 className="kf-h3 text-gold mb-7">{about.mission.heading}</h2>
             <ScrollWords text={mission} className="text-[clamp(1.6rem,3.7vw,3.4rem)] leading-[1.18] tracking-[-0.03em] font-medium max-w-[21em]" />

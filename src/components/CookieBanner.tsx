@@ -82,7 +82,7 @@ export default function CookieBanner() {
 
   return (
     <div
-      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-50 bg-pine rounded-3xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]"
+      className="fixed bottom-4 left-4 right-4 md:left-auto md:right-6 md:bottom-6 md:max-w-md z-50 bg-umber rounded-3xl shadow-[0_20px_60px_-20px_rgba(0,0,0,0.6)]"
       role="alertdialog"
       aria-live="polite"
       aria-label="Cookie consent banner"

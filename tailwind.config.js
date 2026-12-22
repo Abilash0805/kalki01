@@ -16,9 +16,9 @@ export default {
   	},
   	extend: {
   		colors: {
-  			ink: '#0f1f19',
-  			pine: '#0f2f26',
-  			mist: '#eef2ec',
+  			ink: '#1c1612',
+  			umber: '#1d1815',
+  			cream: '#faf4e0',
   			gold: '#e3b234',
   			ochre: '#8a5f00',
   			border: 'hsl(var(--border))',

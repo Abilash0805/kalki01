@@ -2,7 +2,7 @@ import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { mediaUrl } from '@/lib/media';
-import type { PlotScene } from './PlotScene';
+import type { PlotScene } from '@/components/three/PlotScene';
 
 const steps = [
   { title: 'The land', text: 'Every project starts with site assessment and planning, in locations chosen for accessibility, infrastructure and future value.' },
@@ -11,7 +11,8 @@ const steps = [
   { title: 'The home', text: 'Dependable service from your first enquiry to the final handover.' },
 ];
 /** Scroll progress at which each step's part of the model is finished. */
-const marks = [0.06, 0.44, 0.69, 1];
+const marks = [0.06, 0.44, 0.69, 1.45];
+const END = 1.45; // matches PlotScene: past 1, night falls and the camera goes to the door
 const stepAt = (p: number) => (p < 0.15 ? 0 : p < 0.45 ? 1 : p < 0.7 ? 2 : 3);
 
 /** Pinned section in which scrolling turns bare land into a finished layout, in 3D. */
@@ -26,14 +27,17 @@ export default function LandToHome() {
   const [ready, setReady] = useState(false);
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
 
-  // Hold the finished model for the last stretch before the section releases.
-  const toModel = (v: number) => Math.min(1, v / 0.94);
+  const [night, setNight] = useState(false);
+
+  // Hold the open door for the last stretch before the section releases.
+  const toModel = (v: number) => Math.min(END, (v / 0.96) * END);
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
     if (reduce) return;
     const p = toModel(v);
     scene.current?.setProgress(p);
     setStep(stepAt(p));
+    setNight(p > 1.06);
   });
 
   useEffect(() => {
@@ -46,10 +50,10 @@ export default function LandToHome() {
     const start = () => {
       if (started) return;
       started = true;
-      import('./PlotScene')
+      import('@/components/three/PlotScene')
         .then(({ createPlotScene }) => {
           if (disposed) return;
-          scene.current = createPlotScene(cv, fo, reduce ? 1 : toModel(scrollYProgress.get()));
+          scene.current = createPlotScene(cv, fo, reduce ? 1 : toModel(scrollYProgress.get()), !!reduce);
           setReady(true);
         })
         .catch(() => !disposed && setFailed(true)); // no WebGL: the photo below stands in
@@ -75,11 +79,11 @@ export default function LandToHome() {
     const el = section.current;
     if (!el || reduce) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * marks[i] * 0.94, behavior: 'smooth' });
+    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * (marks[i] / END) * 0.96, behavior: 'smooth' });
   };
 
   return (
-    <section ref={section} className={cn('relative bg-mist', !reduce && 'h-[420vh]')}>
+    <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#17120e]' : 'bg-cream', !reduce && 'h-[620vh]')}>
       <div className={cn('grid grid-rows-[minmax(0,1fr)_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', reduce ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
         {failed ? (
           <img src={mediaUrl('pages/home/hero-small')} alt="Aerial view of a residential layout" className="absolute right-0 top-0 h-1/2 w-full lg:h-full lg:w-3/5 object-cover" />
@@ -91,18 +95,20 @@ export default function LandToHome() {
             className={cn('absolute inset-0 h-full w-full transition-opacity duration-700', ready ? 'opacity-100' : 'opacity-0')}
           />
         )}
-        <div className="relative z-10 order-2 lg:order-none flex flex-col justify-center kf-gutter lg:!pr-0 pb-8 lg:py-28">
-          <h2 className="kf-h2 text-ink mb-5 lg:mb-10">From bare land to&nbsp;your front door</h2>
-          <ol className="lg:border-t border-ink/15">
+        {/* Keeps the words readable once the street fills the screen */}
+        <div aria-hidden className={cn('absolute inset-0 transition-opacity duration-1000 bg-[linear-gradient(to_top,#17120e_18%,rgba(23,18,14,0.85)_32%,transparent_52%)] lg:bg-[linear-gradient(to_right,#17120e_12%,rgba(23,18,14,0.82)_32%,transparent_58%)]', night ? 'opacity-100' : 'opacity-0')} />
+        <div className={cn('relative z-10 order-2 lg:order-none flex flex-col justify-center kf-gutter lg:!pr-0 pb-8 lg:py-28 transition-colors duration-700', night ? 'text-white' : 'text-ink')}>
+          <h2 className="kf-h2 mb-5 lg:mb-10">From bare land to&nbsp;your front door</h2>
+          <ol className="lg:border-t border-[color-mix(in_srgb,currentColor_18%,transparent)]">
             {steps.map((s, i) => {
               const on = reduce || step === i;
               return (
-                <li key={s.title} className={cn('lg:block lg:border-b border-ink/15', !on && 'hidden')}>
+                <li key={s.title} className={cn('lg:block lg:border-b border-[color-mix(in_srgb,currentColor_18%,transparent)]', !on && 'hidden')}>
                   <button type="button" onClick={() => goTo(i)} aria-current={!reduce && on ? 'step' : undefined} className="w-full text-left lg:py-4 group">
-                    <span className={cn('block text-xl lg:text-2xl font-semibold tracking-[-0.02em] transition-colors duration-300', on ? 'text-ink' : 'text-ink/45 group-hover:text-ink/80')}>{s.title}</span>
+                    <span className={cn('block text-xl lg:text-2xl font-semibold tracking-[-0.02em] transition-opacity duration-300', on ? '' : 'opacity-50 group-hover:opacity-80')}>{s.title}</span>
                     <span className={cn('grid transition-[grid-template-rows,opacity] duration-500 ease-out', on ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
                       <span className="overflow-hidden">
-                        <span className="block pt-2 text-ink/70 leading-relaxed max-w-md min-h-[5.2em] lg:min-h-0">{s.text}</span>
+                        <span className="block pt-2 opacity-75 leading-relaxed max-w-md min-h-[5.2em] lg:min-h-0">{s.text}</span>
                       </span>
                     </span>
                   </button>
@@ -112,7 +118,7 @@ export default function LandToHome() {
           </ol>
           {!reduce && (
             <div aria-hidden className="lg:hidden flex gap-1.5 mt-2">
-              {steps.map((s, i) => <span key={s.title} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= step ? 'bg-gold' : 'bg-ink/15')} />)}
+              {steps.map((s, i) => <span key={s.title} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= step ? 'bg-gold' : night ? 'bg-white/25' : 'bg-ink/15')} />)}
             </div>
           )}
         </div>

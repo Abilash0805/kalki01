@@ -19,7 +19,7 @@ export default function ServicesPage() {
         <meta property="og:type" content="website" />
       </Helmet>
       <main>
-        <PageHero heading={services.hero.heading} subheading={services.hero.subheading} />
+        <PageHero heading={services.hero.heading} subheading={services.hero.subheading} scene="villa" />
         <div className="kf-gutter kf-section grid gap-20 md:gap-32">
           {services.items.map((s, i) => (
             <section key={s.id} className="grid gap-8 lg:grid-cols-12 lg:gap-16 items-center">

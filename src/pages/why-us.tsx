@@ -17,13 +17,13 @@ export default function WhyUsPage() {
         <meta property="og:type" content="website" />
       </Helmet>
       <main>
-        <PageHero heading={whyus.hero.heading} subheading={whyus.hero.subheading} />
+        <PageHero heading={whyus.hero.heading} subheading={whyus.hero.subheading} scene="columns" />
 
         <section className="kf-gutter kf-section">
           <ScrollWords text={whyus.intro} className="text-[clamp(1.5rem,3.2vw,2.9rem)] leading-[1.22] tracking-[-0.03em] font-medium text-ink max-w-[25em]" />
         </section>
 
-        <section className="bg-mist">
+        <section className="bg-cream">
           <div className="kf-gutter kf-section grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
             <ParallaxImage src={mediaUrl('pages/services/joint-venture')} alt="Two people shaking hands over house plans" className="aspect-[4/3] lg:aspect-[4/5] lg:sticky lg:top-28 self-start" />
             <div>

@@ -123,7 +123,7 @@ function EnquiryForm() {
       <button type="submit" disabled={status === 'sending'} className="kf-btn kf-btn-ink justify-self-start disabled:opacity-60">
         {status === 'sending' ? 'Sending…' : 'Send enquiry'} <ArrowUpRight size={18} className="kf-arrow" />
       </button>
-      {status === 'success' && <p role="status" className="rounded-xl bg-mist px-5 py-4 font-medium text-ink">{contact.success_message}</p>}
+      {status === 'success' && <p role="status" className="rounded-xl bg-cream px-5 py-4 font-medium text-ink">{contact.success_message}</p>}
     </form>
   );
 }
@@ -141,7 +141,7 @@ export default function ContactPage() {
       </Helmet>
 
       <main>
-        <PageHero heading={contact.hero.heading} subheading={contact.hero.subheading} />
+        <PageHero heading={contact.hero.heading} subheading={contact.hero.subheading} scene="pin" />
 
         <section className="kf-gutter kf-section grid gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
           <div>
@@ -174,7 +174,7 @@ export default function ContactPage() {
           <iframe
             title="Kalki Foundations office location"
             src={`https://maps.google.com/maps?q=${site.maps_lat},${site.maps_lng}&z=15&output=embed`}
-            className="block w-full h-[26rem] rounded-3xl border-0 bg-mist"
+            className="block w-full h-[26rem] rounded-3xl border-0 bg-cream"
             allowFullScreen
             loading="lazy"
             referrerPolicy="no-referrer-when-downgrade"

@@ -85,7 +85,7 @@ export default function Header() {
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
             transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
             data-lenis-prevent
-            className="xl:hidden fixed inset-0 z-40 overflow-y-auto bg-pine text-white kf-gutter pt-32 pb-10 flex flex-col"
+            className="xl:hidden fixed inset-0 z-40 overflow-y-auto bg-umber text-white kf-gutter pt-32 pb-10 flex flex-col"
           >
             <nav aria-label="Mobile navigation" className="flex flex-col">
               {site.nav.map((n, i) => (

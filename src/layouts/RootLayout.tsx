@@ -33,7 +33,8 @@ export default function RootLayout({ children }: RootLayoutProps) {
         <meta name="description" content="Kalki Foundations" />
       </Helmet>
       <HomepageSameAsJsonLd />
-      <ScrollRestoration />
+      {/* First loads all share the key 'default', so tell them apart by page */}
+      <ScrollRestoration getKey={(l) => (l.key === 'default' ? l.pathname : l.key)} />
       <SmoothScroll />
       <ScrollProgress />
       <Header />

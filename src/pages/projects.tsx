@@ -28,10 +28,10 @@ export default function ProjectsPage() {
         <meta property="og:type" content="website" />
       </Helmet>
       <main>
-        <PageHero heading={projects.hero.heading} subheading={projects.hero.subheading} />
+        <PageHero heading={projects.hero.heading} subheading={projects.hero.subheading} scene="plots" />
 
         {projects.items.map((p, i) => (
-          <section key={p.id} id={p.id} aria-labelledby={`${p.id}-name`} className={cn('kf-gutter kf-section', i % 2 && 'bg-mist')}>
+          <section key={p.id} id={p.id} aria-labelledby={`${p.id}-name`} className={cn('kf-gutter kf-section', i % 2 && 'bg-cream')}>
             <div className="grid gap-10 lg:grid-cols-2 lg:gap-20 items-start">
               <div className="lg:sticky lg:top-28 overflow-hidden rounded-3xl aspect-square">
                 <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster`} loading={i ? 'lazy' : 'eager'} width={1254} height={1254} className="h-full w-full object-cover" />
