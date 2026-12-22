@@ -1,9 +1,8 @@
 import CtaBand from '@/components/CtaBand';
 import PageHero from '@/components/motion/PageHero';
-import ParallaxImage from '@/components/motion/ParallaxImage';
+import PhotoFrame from '@/components/motion/PhotoFrame';
 import ScrollWords from '@/components/motion/ScrollWords';
 import { whyus } from '@/content';
-import { mediaUrl } from '@/lib/media';
 
 export default function WhyUsPage() {
   return (
@@ -17,7 +16,7 @@ export default function WhyUsPage() {
 
         <section className="bg-cream">
           <div className="kf-gutter kf-section grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
-            <ParallaxImage src={mediaUrl('pages/services/joint-venture')} alt="Two people shaking hands over house plans" className="aspect-[4/3] lg:aspect-[4/5] lg:sticky lg:top-28 self-start" />
+            <PhotoFrame slot="pages/services/joint-venture" alt="Two people shaking hands over house plans" className="lg:sticky lg:top-32 self-start" />
             <div>
               {whyus.reasons.map((r) => (
                 <section key={r.id} className="border-t border-ink/20 last:border-b py-8 md:py-10">

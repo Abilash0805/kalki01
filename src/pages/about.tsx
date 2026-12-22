@@ -1,9 +1,8 @@
 import CtaBand from '@/components/CtaBand';
 import PageHero from '@/components/motion/PageHero';
-import ParallaxImage from '@/components/motion/ParallaxImage';
+import PhotoFrame from '@/components/motion/PhotoFrame';
 import ScrollWords from '@/components/motion/ScrollWords';
 import { about, home } from '@/content';
-import { mediaUrl } from '@/lib/media';
 
 export default function AboutPage() {
   const [mission, ...missionRest] = about.mission.body.split('\n\n');
@@ -13,7 +12,7 @@ export default function AboutPage() {
         <PageHero heading={about.hero.heading} subheading={about.hero.subheading} scene="tower" />
 
         <section className="kf-gutter kf-section grid gap-12 lg:grid-cols-2 lg:gap-20 items-center">
-          <ParallaxImage src={mediaUrl('pages/about/team')} alt="Three colleagues reviewing plans together at a table" className="aspect-[4/3] lg:aspect-[5/6]" imgClassName="object-[60%_50%]" />
+          <PhotoFrame slot="pages/about/team" alt="Three colleagues reviewing plans together at a table" />
           <div>
             <h2 className="kf-h2 text-ink mb-8">{about.intro.heading}</h2>
             <div className="space-y-5 text-lg text-ink/75 leading-relaxed max-w-xl">

@@ -18,7 +18,7 @@ export default function Footer() {
         </nav>
         <div>
           <h2 className="font-semibold mb-3">Services</h2>
-          <ul>{services.items.map((s) => <li key={s.id}><Link to="/services" className={link}>{s.title}</Link></li>)}</ul>
+          <ul>{services.items.map((s) => <li key={s.id}><Link to={`/services#${s.id}`} className={link}>{s.title}</Link></li>)}</ul>
         </div>
         <div className="col-span-2 md:col-span-1">
           <h2 className="font-semibold mb-3">Visit or call</h2>

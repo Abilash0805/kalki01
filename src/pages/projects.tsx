@@ -1,21 +1,15 @@
 import { ArrowUpRight } from 'lucide-react';
-import { useEffect } from 'react';
-import { Link, useLocation } from 'react-router';
+import { Link } from 'react-router';
 import CtaBand from '@/components/CtaBand';
+import Faqs from '@/components/Faqs';
 import PageHero from '@/components/motion/PageHero';
 import { projects } from '@/content';
-import { mediaUrl } from '@/lib/media';
+import { mediaSize, mediaUrl } from '@/lib/media';
+import { useHashScroll } from '@/lib/useHashScroll';
 import { cn } from '@/lib/utils';
 
 export default function ProjectsPage() {
-  const { hash } = useLocation();
-
-  // Arriving from a project card: go to that project once the page has settled.
-  useEffect(() => {
-    if (!hash) return;
-    const id = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 450);
-    return () => window.clearTimeout(id);
-  }, [hash]);
+  useHashScroll();
 
   return (
     <>
@@ -25,9 +19,7 @@ export default function ProjectsPage() {
         {projects.items.map((p, i) => (
           <section key={p.id} id={p.id} aria-labelledby={`${p.id}-name`} className={cn('kf-gutter kf-section', i % 2 && 'bg-cream')}>
             <div className="grid gap-10 lg:grid-cols-2 lg:gap-20 items-start">
-              <div className="lg:sticky lg:top-28 overflow-hidden rounded-3xl aspect-square">
-                <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster`} loading={i ? 'lazy' : 'eager'} width={1254} height={1254} className="h-full w-full object-cover" />
-              </div>
+              <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster, ${p.location}`} loading={i ? 'lazy' : 'eager'} width={mediaSize(p.image_slot)[0]} height={mediaSize(p.image_slot)[1]} className="lg:sticky lg:top-28 h-auto w-full rounded-3xl" />
               <div>
                 <h2 id={`${p.id}-name`} className="kf-h2 text-ink">{p.name}</h2>
                 <p className="text-xl text-ink/75 mt-3">{p.location}</p>
@@ -55,6 +47,7 @@ export default function ProjectsPage() {
         ))}
 
         <p className="kf-gutter pb-16 text-ink/70 max-w-none">{projects.notice}</p>
+        <Faqs page="/projects" className="border-t border-ink/10" />
         <CtaBand heading={projects.cta.heading} subheading={projects.cta.subheading} />
       </main>
     </>

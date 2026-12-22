@@ -6,8 +6,11 @@
 import sameAs from '@/config/same-as.json';
 import { SITE_URL } from '@/config/site-url';
 import { about, home, projects, services, site, whyus } from '@/content';
+import { faqs } from '@/content/faqs';
+import { mediaUrl } from '@/lib/media';
 
 export const url = (path: string) => `${SITE_URL}${path === '/' ? '/' : path}`;
+const imageUrl = (slot: string) => SITE_URL + mediaUrl(slot);
 const id = (name: string) => `${SITE_URL}/#${name}`;
 
 export interface PageSeo {
@@ -21,7 +24,7 @@ export const pages: PageSeo[] = [
   {
     path: '/',
     name: 'Home',
-    title: 'Construction Company in Chennai, Tamil Nadu | Kalki Foundations',
+    title: 'Kalki Foundations | Construction Company in Chennai, Tamil Nadu',
     description: `Kalki Foundations is a construction and real estate company in Chennai, Tamil Nadu: house construction, villas, apartments and CMDA/DTCP approved plots. Call ${site.phone_mobile}.`,
   },
   {
@@ -67,6 +70,8 @@ const business = {
   '@type': ['GeneralContractor', 'RealEstateAgent'],
   '@id': id('business'),
   name: site.name,
+  alternateName: 'Kalki Foundations Chennai',
+  disambiguatingDescription: 'Real estate and construction company in Gowrivakkam, Chennai, India. Not a charity, trust or spiritual organisation.',
   url: url('/'),
   description: about.intro.body1,
   slogan: 'Building Trust, Creating Legacy',
@@ -102,7 +107,8 @@ const serviceNodes = services.items.map((s) => ({
   name: s.title,
   serviceType: s.title,
   description: s.description,
-  url: url('/services'),
+  url: `${url('/services')}#${s.id}`,
+  image: imageUrl(s.image_slot),
   provider: { '@id': id('business') },
   areaServed: { '@type': 'City', name: 'Chennai' },
 }));
@@ -119,10 +125,29 @@ const projectList = {
       '@id': `${url('/projects')}#${p.id}`,
       name: p.name,
       description: p.description,
+      url: `${url('/projects')}#${p.id}`,
+      image: imageUrl(p.image_slot),
       address: { '@type': 'PostalAddress', addressLocality: p.location.replace(/, Chennai$/, ''), addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
       additionalProperty: factsOf(p).map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
     },
   })),
+};
+
+/** The questions answered on a page, word for word as visitors see them. */
+const faqNode = (path: string) => ({
+  '@type': 'FAQPage',
+  '@id': `${url(path)}#faq`,
+  inLanguage: 'en-IN',
+  isPartOf: { '@id': `${url(path)}#page` },
+  mainEntity: faqs[path].map((f) => ({ '@type': 'Question', name: f.q, acceptedAnswer: { '@type': 'Answer', text: f.a } })),
+});
+
+/** Photos on each page, for image search. */
+const pageImages: Record<string, string[]> = {
+  '/': ['pages/home/hero'],
+  '/about': ['pages/about/team'],
+  '/services': services.items.map((s) => s.image_slot),
+  '/projects': projects.items.map((p) => p.image_slot),
 };
 
 /** Schema.org description of a page and the business behind it. */
@@ -153,6 +178,7 @@ export function jsonLd(page: PageSeo): object {
       }]),
       ...(page.path === '/' || page.path === '/services' ? serviceNodes : []),
       ...(page.path === '/projects' ? [projectList] : []),
+      ...(faqs[page.path] ? [faqNode(page.path)] : []),
     ],
   };
 }
@@ -164,16 +190,17 @@ Allow: /
 Sitemap: ${SITE_URL}/sitemap.xml
 `;
 
-export const sitemapXml = () => `<?xml version="1.0" encoding="UTF-8"?>
-<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-${pages.map((p) => `  <url><loc>${url(p.path)}</loc></url>`).join('\n')}
+/** The site is only rebuilt when something on it changes, so the build date is the date of the last change. */
+export const sitemapXml = (lastmod = new Date().toISOString().slice(0, 10)) => `<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
+${pages.map((p) => `  <url><loc>${url(p.path)}</loc><lastmod>${lastmod}</lastmod>${(pageImages[p.path] ?? []).map((s) => `<image:image><image:loc>${imageUrl(s)}</image:loc></image:image>`).join('')}</url>`).join('\n')}
 </urlset>
 `;
 
 /** Plain-text summary for AI assistants (https://llmstxt.org). */
 export const llmsTxt = () => `# ${site.name}
 
-> ${about.intro.body1} Based in Gowrivakkam, Chennai, Tamil Nadu, India.
+> ${about.intro.body1} Based in Gowrivakkam, Chennai, Tamil Nadu, India. ${site.name} is a business, and is not connected with charities or spiritual organisations that have Kalki in their name.
 
 ## Contact
 - Phone: ${site.phone_mobile}, ${site.phone_landline}
@@ -197,6 +224,9 @@ ${p.description}
 ${factsOf(p).map(([k, v]) => `- ${k}: ${v}`).join('\n')}`).join('\n\n')}
 
 Prices and current availability: contact ${site.name} directly.
+
+## Questions and answers
+${Object.values(faqs).flat().map((f) => `### ${f.q}\n${f.a}`).join('\n\n')}
 
 ## Why customers choose ${site.name}
 ${whyus.reasons.map((r) => `- ${r.title}: ${r.detail}`).join('\n')}

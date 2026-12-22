@@ -12,7 +12,8 @@ export const mediaSlots: Record<string, string> = {
   'pages/about/team': '/images/pages/about/team.webp',
   'pages/home/hero': '/images/pages/home/hero.webp',
   'pages/home/hero-small': '/images/pages/home/hero-small.webp',
-  'pages/home/project-1': '/images/pages/home/project-1.webp',
+  'pages/home/project-1': '/images/pages/home/project-1-wide.webp',
+  'pages/home/project-1-square': '/images/pages/home/project-1-square.webp',
   'pages/home/project-2': '/images/pages/home/project-2.webp',
   'pages/home/project-3': '/images/pages/home/project-3.webp',
   'pages/home/service-development': '/images/pages/home/service-development.jpg',
@@ -25,6 +26,30 @@ export const mediaSlots: Record<string, string> = {
   'pages/services/land-development': '/images/pages/services/land-development.webp',
   'pages/services/residential-plots': '/images/pages/services/residential-plots.webp',
 };
+
+/** What each service photo shows, for screen readers and image search. */
+export const photoAlt: Record<string, string> = {
+  'pages/services/residential-plots': 'Entrance arch of a Kalki Foundations plot layout, with a tarred road and marked residential plots beyond',
+  'pages/services/approved-plots': 'Kalki Foundations gateway opening onto a street of independent villas at dusk',
+  'pages/services/construction': 'Apartment building behind a Kalki Foundations entrance gate',
+  'pages/services/land-development': 'Open land being laid out, with painted kerb stones marking the new roads',
+  'pages/services/joint-venture': 'Two people shaking hands over house plans',
+  'pages/services/consultation': 'Consultant talking a couple through their property options',
+};
+
+/** Width and height of the photos shown at their own shape. The rest are 1254px squares. */
+const sizes: Record<string, [number, number]> = {
+  'pages/about/team': [1400, 933],
+  'pages/home/project-1': [1536, 1024],
+  'pages/services/consultation': [1400, 934],
+  'pages/services/joint-venture': [1400, 933],
+  'pages/services/land-development': [1400, 1050],
+};
+
+export const mediaSize = (slot: string): [number, number] => sizes[slot] ?? [1254, 1254];
+
+/** A square version of a poster if it has one, for the row of project cards. */
+export const squareSlot = (slot: string) => (mediaSlots[`${slot}-square`] ? `${slot}-square` : slot);
 
 export function mediaUrl(slot: string): string {
   return mediaSlots[slot] ?? `/images/${slot}`;

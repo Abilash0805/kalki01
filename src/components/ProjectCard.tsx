@@ -3,7 +3,7 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import type { projects } from '@/content';
-import { mediaUrl } from '@/lib/media';
+import { mediaUrl, squareSlot } from '@/lib/media';
 
 type Project = (typeof projects)['items'][number];
 
@@ -19,7 +19,8 @@ export default function ProjectCard({ project: p }: { project: Project }) {
     <Link to={`/projects#${p.id}`} className="group flex flex-col">
       <div ref={ref} className="aspect-square [perspective:1100px]">
       <motion.div style={{ rotateX }} className="relative h-full overflow-hidden rounded-3xl bg-white/5 origin-bottom">
-        <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster`} loading="lazy" width={1254} height={1254} className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
+        {/* Posters carry text up to their edges, so they must stay square and never zoom */}
+        <img src={mediaUrl(squareSlot(p.image_slot))} alt={`${p.name} project poster, ${p.location}`} loading="lazy" width={1254} height={1254} className="h-full w-full object-cover" />
         <motion.div aria-hidden style={{ opacity: shade }} className="absolute inset-0 bg-[#120e0b]" />
       </motion.div>
       </div>

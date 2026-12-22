@@ -14,6 +14,7 @@ npm run build    # static site in dist/
 | What | Where |
 | --- | --- |
 | All site text (nav, contact details, every page's copy) | `src/content/index.ts` (validated by `src/content/schemas.ts`) |
+| Questions and answers (also given to Google and AI assistants) | `src/content/faqs.ts` |
 | Pages | `src/pages/*.tsx` (`/`, `/about`, `/services`, `/projects`, `/why-us`, `/contact`) |
 | Header / footer | `src/layouts/parts/` |
 | Image slots → files | `src/lib/media.ts`, files in `public/images/` |
@@ -40,8 +41,9 @@ If `VITE_FORMSPREE_FORM_ID` is not set, submitting the form opens the visitor's 
 
 ## Deploying to Vercel
 
-`vercel.json` already sets the Vite build, the `dist` output, the rewrite that makes
-`/about`, `/contact` etc. work on reload, and long caching for built assets.
+`vercel.json` already sets the Vite build, the `dist` output and long caching for built assets.
+The build writes each page as its own file (`dist/about/index.html` and so on), so `/about`, `/contact`
+etc. work on reload.
 
 1. vercel.com → **Add New… → Project** → import the `abilash85/Kalki` GitHub repo
    (pick the branch you deploy from as the Production Branch, or merge this branch into `main` first).

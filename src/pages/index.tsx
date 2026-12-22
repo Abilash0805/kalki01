@@ -3,13 +3,14 @@ import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react'
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import CtaBand from '@/components/CtaBand';
+import Faqs from '@/components/Faqs';
 import ProjectCard from '@/components/ProjectCard';
 import LandToHome from '@/components/motion/LandToHome';
 import ScrollWords from '@/components/motion/ScrollWords';
 import SplitText from '@/components/motion/SplitText';
 import Canvas3D from '@/components/three/Canvas3D';
 import { about, home, projects } from '@/content';
-import { mediaUrl } from '@/lib/media';
+import { mediaUrl, photoAlt } from '@/lib/media';
 import { cn } from '@/lib/utils';
 import { supports3D } from '@/lib/webgl';
 
@@ -55,6 +56,7 @@ function Hero() {
             className="absolute inset-0 h-full w-full"
           />
         )}
+        {!can3D && <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[16%] h-auto w-[82%] -translate-x-1/2 lg:left-auto lg:right-[4vw] lg:top-[18%] lg:w-[42%] lg:translate-x-0" />}
         <motion.div aria-hidden style={{ opacity: white }} className="absolute inset-0 bg-white pointer-events-none" />
 
         <motion.div style={{ y: copyY, opacity: copyOpacity, visibility: copyHit }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12">
@@ -89,7 +91,9 @@ function Intro() {
   );
 }
 
-/** Three photo panels; the chosen one opens to show its details. */
+/** Three photo panels; the chosen one opens to show its details. The photos are square
+ *  and signed near their edges, so each is always shown whole: small in a closed panel,
+ *  full height in the open one with the details beside it (below it on phones). */
 function Services() {
   const [open, setOpen] = useState(0);
   const items = home.services.items;
@@ -102,40 +106,50 @@ function Services() {
         </div>
         <Link to="/services" className="kf-btn kf-btn-line-dark">All services <ArrowUpRight size={18} className="kf-arrow" /></Link>
       </div>
-      <div className="flex flex-col lg:flex-row gap-3 lg:h-[min(76vh,680px)]">
-        {items.map((s, i) => {
-          const on = open === i;
-          const [intro, ...points] = s.description.split('\n');
-          return (
-            <article
-              key={s.id}
-              onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(i)}
-              className={cn('relative overflow-hidden rounded-3xl bg-umber text-white transition-[flex-grow,height] duration-700 ease-out lg:h-full lg:basis-0 min-w-0', on ? 'h-[38rem] lg:grow-[3.2]' : 'h-24 lg:grow')}
-            >
-              <img src={mediaUrl(s.image_slot)} alt="" loading="lazy" className={cn('absolute inset-x-0 top-0 w-full object-cover transition-transform duration-1000 ease-out lg:h-full', on ? 'h-[62%]' : 'h-full scale-110')} />
-              <div className={cn('absolute inset-0 transition-opacity duration-500 bg-[linear-gradient(to_top,rgba(18,14,11,0.96)_35%,rgba(18,14,11,0.75)_62%,transparent_82%)] lg:bg-[linear-gradient(to_top,rgba(18,14,11,0.95)_10%,rgba(18,14,11,0.7)_45%,transparent_80%)]', on ? 'opacity-100' : 'opacity-0')} />
-              <div className={cn('absolute inset-0 bg-umber/65 transition-opacity duration-500', on ? 'opacity-0' : 'opacity-100')} />
-              <button type="button" onClick={() => setOpen(i)} aria-expanded={on} className="absolute inset-0 text-left" aria-label={`Show ${s.title}`} />
-              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 md:p-9">
-                <div className="flex items-center justify-between gap-4">
-                  <h3 className={cn('kf-h3', !on && 'lg:!text-xl')}>{s.title}</h3>
-                  <Plus aria-hidden size={24} className={cn('shrink-0 transition-all duration-500', on ? 'rotate-45 opacity-0' : 'lg:hidden')} />
-                </div>
-                <div className={cn('grid transition-[grid-template-rows,opacity] duration-500', on ? 'grid-rows-[1fr] opacity-100 delay-150' : 'grid-rows-[0fr] opacity-0 invisible')}>
-                  <div className="overflow-hidden">
-                    <div className="lg:w-[34rem] max-w-full">
-                      <p className="text-white/85 leading-relaxed pt-3 mb-5">{intro}</p>
-                      <ul className="grid sm:grid-cols-2 gap-x-8 mb-6">
-                        {points.map((b) => <li key={b} className="border-t border-white/25 py-2.5 text-[0.95rem]">{b}</li>)}
-                      </ul>
-                      <Link to={`/contact?interest=${encodeURIComponent(s.title)}`} tabIndex={on ? 0 : -1} className="kf-btn kf-btn-gold pointer-events-auto">Enquire <ArrowUpRight size={18} className="kf-arrow" /></Link>
-                    </div>
+      <div className="[container-type:inline-size]">
+        <div className="flex flex-col xl:flex-row gap-3 [--pic:36rem] [--shut:12.5rem] [--wide:calc(100cqw-2*var(--shut)-1.5rem)] xl:[--pic:min(38vw,33rem)] xl:h-[var(--pic)]">
+          {items.map((s, i) => {
+            const on = open === i;
+            const [intro, ...points] = s.description.split('\n');
+            return (
+              <article
+                key={s.id}
+                onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(i)}
+                className={cn(
+                  'relative flex overflow-hidden rounded-3xl bg-umber text-white xl:block xl:h-full xl:shrink-0 xl:transition-[width] xl:duration-700 xl:ease-out',
+                  on ? 'flex-col md:flex-row md:items-center xl:w-[var(--wide)]' : 'items-center xl:w-[var(--shut)]',
+                )}
+              >
+                <img
+                  src={mediaUrl(s.image_slot)}
+                  alt={photoAlt[s.image_slot]}
+                  loading="lazy"
+                  width={1254}
+                  height={1254}
+                  className={cn('aspect-square h-auto shrink-0 object-cover transition-[width] duration-700 ease-out xl:absolute xl:left-0 xl:top-0', on ? 'w-full md:w-1/2 xl:w-[var(--pic)]' : 'w-24 xl:w-[var(--shut)]')}
+                />
+                <button type="button" onClick={() => setOpen(i)} aria-expanded={on} className="absolute inset-0 z-10 text-left" aria-label={`Show ${s.title}`} />
+                <div
+                  key={on ? 'open' : 'shut'}
+                  className={cn(
+                    'kf-panel-text min-w-0 flex-1 p-6 xl:absolute xl:bottom-0',
+                    on ? 'md:p-8 xl:left-[var(--pic)] xl:w-[calc(var(--wide)-var(--pic))]' : 'flex items-center justify-between gap-4 xl:left-0 xl:w-[var(--shut)]',
+                  )}
+                >
+                  <h3 className={cn('kf-h3', !on && '!text-xl')}>{s.title}</h3>
+                  {!on && <Plus aria-hidden size={24} className="shrink-0 text-gold" />}
+                  <div className={on ? '' : 'hidden'}>
+                    <p className="text-white/85 leading-relaxed pt-3 mb-5">{intro}</p>
+                    <ul className="mb-6">
+                      {points.map((b) => <li key={b} className="border-t border-white/25 py-2.5 text-[0.95rem]">{b}</li>)}
+                    </ul>
+                    <Link to={`/contact?interest=${encodeURIComponent(s.title)}`} className="kf-btn kf-btn-gold relative z-20">Enquire <ArrowUpRight size={18} className="kf-arrow" /></Link>
                   </div>
                 </div>
-              </div>
-            </article>
-          );
-        })}
+              </article>
+            );
+          })}
+        </div>
       </div>
     </section>
   );
@@ -191,6 +205,7 @@ export default function HomePage() {
         <Services />
         <Projects />
         <WhyUs />
+        <Faqs page="/" className="!pt-0" />
         <CtaBand heading={home.cta.heading} subheading={home.cta.subheading} />
       </main>
     </>

@@ -116,7 +116,7 @@ export const pages = {
   "hero": {
     "headline": "Building trust,",
     "headline2": "creating legacy",
-    "subheadline": "Kalki Foundations is committed to creating quality real estate opportunities and building lasting value through transparency, reliability and professional service.",
+    "subheadline": "Kalki Foundations is a real estate and construction company in Chennai, committed to creating quality property opportunities and building lasting value through transparency, reliability and professional service.",
     "cta_primary": "Explore our projects",
     "cta_secondary": "Contact us",
     "trust_stats": [
@@ -215,7 +215,7 @@ export const pages = {
   "notice": "Project details, photographs and specifications will be updated as projects are confirmed and verified. Contact us to enquire about current and upcoming projects.",
   "items": [
     {
-      "id": "prj1",
+      "id": "sri-ram-garden",
       "name": "Sri Ram Garden",
       "location": "Padappai, Chennai",
       "type": "Residential plots",
@@ -247,7 +247,7 @@ export const pages = {
       "image_slot": "pages/home/project-1"
     },
     {
-      "id": "prj2",
+      "id": "kothari-nagar",
       "name": "Kothari Nagar",
       "location": "Hasthinapuram, Chrompet, Chennai",
       "type": "Residential plots",
@@ -277,7 +277,7 @@ export const pages = {
       "image_slot": "pages/home/project-2"
     },
     {
-      "id": "prj3",
+      "id": "kalki-avenue-ii",
       "name": "Kalki Avenue II",
       "location": "Guduvanchery, Chennai",
       "type": "Residential plots",
@@ -309,41 +309,41 @@ export const pages = {
   "services": schemas.pages.services.parse({
   "hero": {
     "heading": "Our Services",
-    "subheading": "Comprehensive real estate and construction solutions — delivered with transparency and professionalism."
+    "subheading": "Comprehensive real estate and construction solutions in Chennai — delivered with transparency and professionalism."
   },
   "items": [
     {
-      "id": "s1",
+      "id": "residential-plots",
       "title": "Residential Plots",
       "description": "We offer premium residential plots in well-connected locations across Chennai and surrounding areas. Each plot is carefully selected for accessibility, infrastructure and future value.",
       "image_slot": "pages/services/residential-plots"
     },
     {
-      "id": "s2",
+      "id": "approved-plots",
       "title": "CMDA / DTCP Approved Plots",
       "description": "We facilitate the purchase of plots with CMDA and DTCP approvals, ensuring complete legal clarity and peace of mind for buyers. All approval details are verified and disclosed transparently.",
       "image_slot": "pages/services/approved-plots"
     },
     {
-      "id": "s3",
+      "id": "house-construction",
       "title": "Residential Building Construction",
       "description": "From foundation to finishing, we manage the complete construction of residential homes. Our construction process is transparent, quality-driven and delivered on schedule.",
       "image_slot": "pages/services/construction"
     },
     {
-      "id": "s4",
+      "id": "land-development",
       "title": "Land Development",
       "description": "We undertake comprehensive land development projects — from site assessment and planning to infrastructure development and layout formation.",
       "image_slot": "pages/services/land-development"
     },
     {
-      "id": "s5",
+      "id": "joint-venture",
       "title": "Joint Venture Projects",
       "description": "We partner with landowners and investors for mutually beneficial joint venture development projects, bringing professional management and transparent execution to every collaboration.",
       "image_slot": "pages/services/joint-venture"
     },
     {
-      "id": "s6",
+      "id": "consultation",
       "title": "Real Estate Consultation",
       "description": "Our experienced team provides honest, professional guidance on property investment, site selection, legal due diligence and market insights — helping you make informed decisions.",
       "image_slot": "pages/services/consultation"

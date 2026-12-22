@@ -34,7 +34,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
         >
           <svg viewBox="0 0 1200 162" className="block w-full -mb-px"><path d={SKYLINE_FILL} fill={l.color} /></svg>
           <div className="h-full" style={{ background: l.color }} />
-          {i === 1 && <img src={mediaUrl('logo/mark-on-dark')} alt="" className="absolute left-1/2 top-1/2 h-24 w-auto -translate-x-1/2" />}
+          {i === 1 && <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[calc(50%+6.75vw)] h-auto w-[min(82vw,46rem)] max-w-none -translate-x-1/2 -translate-y-1/2" />}
         </motion.div>
       ))}
       {/* Links to a spot on the page don't slide, so the browser scrolls to the right place */}

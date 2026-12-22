@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { dashes, foundations, kalki } from './logoPaths';
 import { createStage, easeInOut, easeOut, lerp, span } from './stage';
 
 /* Outlines traced from the logo artwork (pixels in the 1536px-wide original). */
@@ -19,13 +20,37 @@ const X = (x: number) => (x - 822) / 100;
 const Y = (y: number) => (228 - y) / 100;
 const shape = (pts: Pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(X(x), Y(y))));
 
+/** Turns outlines from logoPaths (outer edge, then holes) into one solid letter. */
+function letter(paths: string[]) {
+  const draw = <T extends THREE.Path>(path: T, d: string) => {
+    for (const [, op, args] of d.matchAll(/([MLCQ])([^MLCQ]+)/g)) {
+      const n = args.trim().split(' ').map((v, i) => (i % 2 ? Y(+v) : X(+v)));
+      if (op === 'M') path.moveTo(n[0], n[1]);
+      else if (op === 'L') path.lineTo(n[0], n[1]);
+      else if (op === 'Q') path.quadraticCurveTo(n[0], n[1], n[2], n[3]);
+      else path.bezierCurveTo(n[0], n[1], n[2], n[3], n[4], n[5]);
+    }
+    return path;
+  };
+  const s = draw(new THREE.Shape(), paths[0]);
+  s.holes.push(...paths.slice(1).map((d) => draw(new THREE.Path(), d)));
+  return s;
+}
+
+/** Middle of the whole logo, which it turns around; the drawing is 14.1 units wide. */
+const MID = new THREE.Vector2(X(768), Y(387));
+const WIDTH = 14.1;
+
 /**
- * The company's mark as a gold sculpture. It assembles itself on load, follows the
+ * The company's full logo as a gold sculpture: the mark, KALKI and FOUNDATIONS. It assembles itself on load, follows the
  * pointer, and as `progress` goes 0..1 the camera flies through the centre tower
  * into a white field that becomes the next section.
  */
 export function createLogoScene(canvas: HTMLCanvasElement, progress: () => number, still = false) {
   const group = new THREE.Group();
+  const logo = new THREE.Group();
+  logo.position.set(-MID.x, -MID.y, 0);
+  group.add(logo);
   const parts: { obj: THREE.Object3D; from: THREE.Vector3; delay: number }[] = [];
   let shown = 0;
 
@@ -48,17 +73,19 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
 
       const face = easeInOut(span(p, 0, 0.55)); // turn to face the camera
       const fly = easeInOut(span(p, 0.1, 1));
-      group.rotation.y = lerp(-0.42 + Math.sin(time * 0.45) * 0.16 + px * 0.4, 0, face);
+      group.rotation.y = lerp(-0.26 + Math.sin(time * 0.45) * 0.14 + px * 0.34, 0, face);
       group.rotation.x = lerp(0.06 + Math.sin(time * 0.6) * 0.03 + py * 0.16, 0, face);
-      group.position.y = Math.sin(time * 0.8) * 0.07 * (1 - face);
+      group.position.set(MID.x, MID.y + Math.sin(time * 0.8) * 0.09 * (1 - face), 0);
 
       // Start beside the headline on wide screens, above it on phones; end dead centre
       const wide = width > 1023;
-      const across = wide ? 0.4 : 0.74;
-      const start = 8.2 / across / (2 * Math.tan((35 * Math.PI) / 360) * camera.aspect);
+      const across = wide ? 0.46 : 0.86;
+      const start = WIDTH / across / (2 * Math.tan((35 * Math.PI) / 360) * camera.aspect);
       const z = Math.exp(lerp(Math.log(start), Math.log(0.42), fly));
-      camera.position.set(lerp(0, -0.08, fly), lerp(0, 0.28, fly), z);
-      const off = 1 - easeInOut(span(p, 0.05, 0.6));
+      // Aim at the middle of the logo, then swing up to the centre tower early in the flight
+      const aim = easeInOut(span(p, 0.05, 0.6));
+      camera.position.set(lerp(MID.x, -0.08, aim), lerp(MID.y, 0.28, aim), z);
+      const off = 1 - aim;
       camera.setViewOffset(width, height, wide ? -width * 0.235 * off : 0, height * (wide ? 0.11 : 0.2) * off, width, height);
 
       white.opacity = span(p, 0.62, 0.86);
@@ -84,7 +111,7 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
   sweep.position.set(0, 2.5, 5);
   scene.add(key, rim, sweep, group);
 
-  const gold = new THREE.MeshStandardMaterial({ color: '#ffc53a', metalness: 1, roughness: 0.17 });
+  const gold = new THREE.MeshStandardMaterial({ color: '#ffb52b', metalness: 1, roughness: 0.17 });
   const side = new THREE.MeshStandardMaterial({ color: '#d2952a', metalness: 1, roughness: 0.26 });
   const paneMat = new THREE.MeshStandardMaterial({ color: '#f0b93a', metalness: 0.6, roughness: 0.3, emissive: '#ffc04d', emissiveIntensity: 0 });
   const extrude = (s: THREE.Shape, depth: number) =>
@@ -92,19 +119,31 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
 
   for (const { pts, from, delay, depth } of pieces) {
     const m = new THREE.Mesh(extrude(shape(pts), depth), [gold, side]);
-    group.add(m);
+    logo.add(m);
     parts.push({ obj: m, from: new THREE.Vector3(...from), delay });
   }
   panes.forEach(([x, y], i) => {
     const m = new THREE.Mesh(extrude(shape([[x, y], [x + 38, y], [x + 38, y + 34], [x, y + 34]]), 0.16), paneMat);
-    group.add(m);
+    logo.add(m);
     parts.push({ obj: m, from: new THREE.Vector3(i % 2 ? 2 : -2, i < 2 ? 2 : -2, 9), delay: 1.15 + i * 0.09 });
   });
+
+  // Lettering: KALKI in the mark's gold, FOUNDATIONS in cream so it reads on the dark photo
+  const cream = new THREE.MeshStandardMaterial({ color: '#fff6e0', metalness: 0.35, roughness: 0.35 });
+  const word = (letters: string[][], depth: number, mats: THREE.Material[], delay: number, from: (i: number) => [number, number, number]) =>
+    letters.forEach((paths, i) => {
+      const m = new THREE.Mesh(extrude(letter(paths), depth), mats);
+      logo.add(m);
+      parts.push({ obj: m, from: new THREE.Vector3(...from(i)), delay: delay + i * 0.07 });
+    });
+  word(kalki, 0.5, [gold, side], 0.95, (i) => [(i - 2) * 2.5, -6, 5]);
+  word(foundations, 0.2, [cream, side], 1.35, (i) => [(i - 5) * 0.8, -5, 6]);
+  word(dashes, 0.16, [gold, side], 1.9, (i) => [i ? 7 : -7, 0, 0]);
 
   const white = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide });
   const door = new THREE.Mesh(new THREE.ShapeGeometry(shape(portal)), white);
   door.position.z = -0.1;
-  group.add(door);
+  logo.add(door);
 
   // Gold dust drifting around the mark
   const n = 160;

@@ -1,5 +1,5 @@
 // Runs after `vite build`: writes each page's finished HTML plus robots.txt, sitemap.xml and llms.txt into dist/.
-import { readFile, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import path from 'node:path';
 import { build } from 'vite';
@@ -22,7 +22,10 @@ for (const page of [...site.pages, site.notFound]) {
     .replace(/<title>.*?<\/title>/s, () => `${head}\n    ${noscript}`)
     .replace('<div id="app"></div>', () => `<div id="app">${html}</div>`);
   if (!out.includes('<h1') || !out.includes(page.title.replace(/&/g, '&amp;'))) throw new Error(`Prerendering ${page.path} went wrong`);
-  await writeFile(path.join(dist, page.path === '/' ? 'index.html' : `${page.path.slice(1)}.html`), out);
+  // about/index.html is served at /about. The 404 page must be a plain file for the host to find it.
+  const file = path.join(dist, page === site.notFound ? '404.html' : `${page.path.slice(1)}/index.html`);
+  await mkdir(path.dirname(file), { recursive: true });
+  await writeFile(file, out);
 }
 await writeFile(path.join(dist, 'robots.txt'), site.robotsTxt());
 await writeFile(path.join(dist, 'sitemap.xml'), site.sitemapXml());

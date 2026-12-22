@@ -273,6 +273,14 @@ html {
   }
   .kf-link:hover { background-size: 0 1px; background-position: 100% 100%; }
 
+  /* Words of a service panel: wait for the panel to finish opening */
+  .kf-panel-text { animation: kf-appear 0.5s 0.2s ease-out both; }
+  @keyframes kf-appear { from { opacity: 0; } }
+
+  /* The arrow that asks visitors to keep scrolling */
+  .kf-nudge { animation: kf-nudge 1.8s ease-in-out infinite; }
+  @keyframes kf-nudge { 50% { transform: translateY(6px); } }
+
   .kf-field {
     @apply w-full rounded-xl border border-ink/20 bg-white px-4 py-3.5 text-base text-ink placeholder:text-ink/50 transition-colors focus:outline-none focus:border-umber focus:ring-2 focus:ring-umber/20;
   }

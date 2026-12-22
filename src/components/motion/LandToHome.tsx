@@ -1,3 +1,4 @@
+import { ArrowDown } from 'lucide-react';
 import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
@@ -28,6 +29,7 @@ export default function LandToHome() {
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
 
   const [night, setNight] = useState(false);
+  const [done, setDone] = useState(false); // the model is finished: nothing left to scroll for
 
   // Hold the open door for the last stretch before the section releases.
   const toModel = (v: number) => Math.min(END, (v / 0.96) * END);
@@ -38,6 +40,7 @@ export default function LandToHome() {
     scene.current?.setProgress(p);
     setStep(stepAt(p));
     setNight(p > 1.06);
+    setDone(v > 0.93);
   });
 
   useEffect(() => {
@@ -84,7 +87,7 @@ export default function LandToHome() {
 
   return (
     <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#17120e]' : 'bg-cream', !reduce && 'h-[620vh]')}>
-      <div className={cn('grid grid-rows-[minmax(0,1fr)_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', reduce ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
+      <div className={cn('grid grid-rows-[minmax(0,1fr)_auto_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', reduce ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
         {failed ? (
           <img src={mediaUrl('pages/home/hero-small')} alt="Aerial view of a residential layout" className="absolute right-0 top-0 h-1/2 w-full lg:h-full lg:w-3/5 object-cover" />
         ) : (
@@ -97,7 +100,7 @@ export default function LandToHome() {
         )}
         {/* Keeps the words readable once the street fills the screen */}
         <div aria-hidden className={cn('absolute inset-0 transition-opacity duration-1000 bg-[linear-gradient(to_top,#17120e_18%,rgba(23,18,14,0.85)_32%,transparent_52%)] lg:bg-[linear-gradient(to_right,#17120e_12%,rgba(23,18,14,0.82)_32%,transparent_58%)]', night ? 'opacity-100' : 'opacity-0')} />
-        <div className={cn('relative z-10 order-2 lg:order-none flex flex-col justify-center kf-gutter lg:!pr-0 pb-8 lg:py-28 transition-colors duration-700', night ? 'text-white' : 'text-ink')}>
+        <div className={cn('relative z-10 order-2 lg:order-none flex flex-col justify-center kf-gutter lg:!pr-0 pb-5 lg:py-28 transition-colors duration-700', night ? 'text-white' : 'text-ink')}>
           <h2 className="kf-h2 mb-5 lg:mb-10">From bare land to&nbsp;your front door</h2>
           <ol className="lg:border-t border-[color-mix(in_srgb,currentColor_18%,transparent)]">
             {steps.map((s, i) => {
@@ -122,6 +125,21 @@ export default function LandToHome() {
             </div>
           )}
         </div>
+        {!reduce && (
+          <button
+            type="button"
+            onClick={() => goTo(Math.min(step + 1, steps.length - 1))}
+            tabIndex={done ? -1 : 0}
+            className={cn(
+              'relative z-10 order-3 mb-5 flex items-center gap-3 justify-self-center font-semibold transition-[opacity,color] duration-500 lg:absolute lg:bottom-7 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2',
+              night ? 'text-white' : 'text-ink',
+              done && 'pointer-events-none opacity-0',
+            )}
+          >
+            Scroll down
+            <span className="kf-nudge grid h-11 w-11 place-items-center rounded-full bg-gold text-ink"><ArrowDown aria-hidden size={20} /></span>
+          </button>
+        )}
         {/* Empty: marks out where the model should sit on the full-width canvas */}
         <div ref={focus} aria-hidden className="min-h-[40svh] mt-20 lg:my-24 lg:mr-6" />
       </div>
