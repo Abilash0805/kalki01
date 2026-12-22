@@ -117,7 +117,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
       hook.position.x = -2.7 + Math.sin(t * 0.6);
     });
   } else if (kind === 'villa') {
-    top = 5.6;
+    top = 5.75;
     villa(0, 0, 1.35);
   } else if (kind === 'plots') {
     top = 2.6;
