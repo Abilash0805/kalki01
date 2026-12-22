@@ -1,11 +1,11 @@
 /* Image positioning overrides carried over from the Airo editor */
 
-img[src$="/images/logo/horizontal.png"] {
+img[src$="/images/logo/mark-on-dark.webp"] {
   object-fit: contain !important;
   object-position: 50% 50% !important;
 }
 
-img[src$="/images/pages/services/residential-plots.jpg"] {
+img[src$="/images/pages/services/residential-plots.webp"] {
   object-fit: cover !important;
   object-position: 50% 50% !important;
 }

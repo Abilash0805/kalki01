@@ -1,5 +1,4 @@
 @import "./reposition-overrides.css";
-@import url('https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=Inter:wght@400;500;600&display=swap');
 
 @tailwind base;
 @tailwind components;
@@ -8,18 +7,18 @@
 @layer base {
   :root {
     /* Core Colors */
-    --background: 43.846 72.222% 92.941%;
-    --foreground: 0 0% 3.922%;
-    --card: 43.846 72.222% 92.941%;
-    --card-foreground: 0 0% 3.922%;
-    --popover: 43.846 72.222% 92.941%;
-    --popover-foreground: 0 0% 3.922%;
-    --primary: 42.659 88.718% 38.235%;
-    --primary-foreground: 0 0% 13.333%;
+    --background: 0 0% 100%;
+    --foreground: 158 33% 9%;
+    --card: 0 0% 100%;
+    --card-foreground: 158 33% 9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 158 33% 9%;
+    --primary: 44 76% 54%;
+    --primary-foreground: 158 33% 9%;
     --secondary: 72.486 88.718% 38.235%;
     --secondary-foreground: 0 0% 23.529%;
-    --muted: 43.2 58.14% 83.137%;
-    --muted-foreground: 43.689 72.028% 28.039%;
+    --muted: 90 17% 94%;
+    --muted-foreground: 157 11% 32%;
     --accent: 222.659 88.718% 38.235%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.236% 60.196%;
@@ -30,9 +29,9 @@
     --warning-foreground: 0 0% 23.529%;
     --info: 217.219 91.22% 59.804%;
     --info-foreground: 0 0% 8.235%;
-    --border: 44 66.372% 77.843%;
-    --input: 44 66.372% 77.843%;
-    --ring: 42.659 88.718% 38.235%;
+    --border: 120 7% 85%;
+    --input: 120 7% 80%;
+    --ring: 41 100% 27%;
 
     /* Extended Colors */
     --chart-1: 42.5 88.889% 68.235%;
@@ -49,12 +48,12 @@
     --sidebar-accent: 222.659 88.718% 38.235%;
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 44 66.372% 77.843%;
-    --footer-bg: 20 15% 10%;
+    --footer-bg: 163 52% 12%;
   --sidebar-ring: 42.659 88.718% 38.235%;
 
     /* Typography */
-    --font-sans: "Inter", -apple-system, BlinkMacSystemFont, sans-serif;
-    --font-heading: "Playfair Display", Georgia, serif;
+    --font-sans: "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
+    --font-heading: "Archivo Variable", Archivo, "Helvetica Neue", Arial, sans-serif;
     --font-serif: ui-serif, Georgia, "Times New Roman", serif;
     --font-mono: ui-monospace, "SF Mono", Monaco, "Cascadia Code", "Roboto Mono", Consolas, "Courier New", monospace;
 
@@ -239,40 +238,48 @@ html {
   scroll-behavior: smooth;
 }
 
-/* ───────────── Motion system ───────────── */
+/* ───────────── Kalki design system ───────────── */
 
-/* Receding 3D perspective grid used behind inner-page heroes */
-.kf-grid-floor {
-  background-image:
-    linear-gradient(to right, rgba(232, 193, 13, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(232, 193, 13, 0.22) 1px, transparent 1px);
-  background-size: 64px 64px;
-  mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 45%, transparent 85%);
-  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 18%, #000 45%, transparent 85%);
-  animation: kf-grid-run 3.5s linear infinite;
-}
-@keyframes kf-grid-run {
-  from { background-position: 0 0; }
-  to { background-position: 0 64px; }
+@layer components {
+  .kf-gutter {
+    padding-left: max(1.25rem, calc((100vw - 84rem) / 2), 4vw);
+    padding-right: max(1.25rem, calc((100vw - 84rem) / 2), 4vw);
+  }
+  .kf-section { @apply py-20 md:py-32; }
+
+  /* Wide-set grotesque, like the lettering on a site hoarding */
+  .kf-display, .kf-h2, .kf-h3 {
+    font-stretch: 112%;
+    font-weight: 600;
+    text-wrap: balance;
+  }
+  .kf-display { font-size: clamp(2.6rem, min(7.4vw, 13vh), 7rem); line-height: 0.98; letter-spacing: -0.045em; }
+  .kf-h2 { font-size: clamp(2rem, 4vw, 3.75rem); line-height: 1.04; letter-spacing: -0.035em; }
+  .kf-h3 { font-size: clamp(1.5rem, 2.3vw, 2.25rem); line-height: 1.1; letter-spacing: -0.025em; }
+
+  .kf-btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 min-h-[3.25rem] font-semibold text-[0.95rem] transition-colors duration-300;
+  }
+  .kf-btn svg { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
+  .kf-btn:hover svg.kf-arrow { transform: translate(2px, -2px); }
+  .kf-btn-gold { @apply bg-gold text-ink hover:bg-[#f2c94f]; }
+  .kf-btn-ink { @apply bg-pine text-white hover:bg-[#1a4b3d]; }
+  .kf-btn-line-light { @apply border border-white/40 text-white hover:bg-white hover:text-ink; }
+  .kf-btn-line-dark { @apply border border-ink/25 text-ink hover:bg-pine hover:border-pine hover:text-white; }
+
+  .kf-link {
+    background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+    transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+  }
+  .kf-link:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+  .kf-field {
+    @apply w-full rounded-xl border border-ink/20 bg-white px-4 py-3.5 text-base text-ink placeholder:text-ink/50 transition-colors focus:outline-none focus:border-pine focus:ring-2 focus:ring-pine/20;
+  }
 }
 
-/* Film grain overlay */
-.kf-grain::after {
-  content: '';
-  position: absolute;
-  inset: -50%;
-  pointer-events: none;
-  opacity: 0.07;
-  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='160' height='160'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-}
-@keyframes kf-grain {
-  0% { transform: translate(0, 0); }
-  20% { transform: translate(-4%, 3%); }
-  40% { transform: translate(3%, -5%); }
-  60% { transform: translate(-6%, -2%); }
-  80% { transform: translate(5%, 4%); }
-  100% { transform: translate(0, 0); }
-}
+:focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
+::selection { background: #e3b234; color: #0f1f19; }
 
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }
@@ -280,23 +287,5 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  .kf-grid-floor, .kf-grain::after { animation: none !important; }
   html { scroll-behavior: auto; }
-}
-
-/* Animated gold foil on headline words */
-.kf-gold-text .will-change-transform {
-  background: linear-gradient(100deg, #b8860b 0%, #f5df1f 30%, #fff6c2 45%, #e8c10d 60%, #b8860b 100%);
-  background-size: 250% 100%;
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  animation: kf-foil 6s ease-in-out infinite;
-}
-@keyframes kf-foil {
-  0%, 100% { background-position: 100% 0; }
-  50% { background-position: 0% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .kf-gold-text .will-change-transform { animation: none; }
 }

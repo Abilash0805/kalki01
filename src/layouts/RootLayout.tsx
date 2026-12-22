@@ -9,9 +9,7 @@ import Website from '@/layouts/Website';
 import { MotionConfig } from 'motion/react';
 import SmoothScroll from '@/components/motion/SmoothScroll';
 import ScrollProgress from '@/components/motion/ScrollProgress';
-import Preloader from '@/components/motion/Preloader';
 import PageTransition from '@/components/motion/PageTransition';
-import CursorFollower from '@/components/motion/CursorFollower';
 
 /**
  * Root layout component that wraps all pages with consistent header and footer.
@@ -37,9 +35,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <HomepageSameAsJsonLd />
       <ScrollRestoration />
       <SmoothScroll />
-      <Preloader />
       <ScrollProgress />
-      <CursorFollower />
       <Header />
       <PageTransition>{children}</PageTransition>
       <Footer />

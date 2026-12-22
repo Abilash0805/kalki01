@@ -1,112 +1,106 @@
-import { useState, useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
-import { Link, useLocation } from 'react-router';
-import { Menu, X } from 'lucide-react';
+import { Link, NavLink, useLocation } from 'react-router';
+import { Menu, MessageCircle, X } from 'lucide-react';
 import { site } from '@/content';
 import { mediaUrl } from '@/lib/media';
+import { cn } from '@/lib/utils';
+
+const EASE = [0.16, 1, 0.3, 1] as const;
 
 export default function Header() {
   const [scrolled, setScrolled] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
-  const location = useLocation();
+  const { pathname } = useLocation();
   const { scrollY } = useScroll();
 
   // Slide the bar away while scrolling down, bring it back on any scroll up.
   useMotionValueEvent(scrollY, 'change', (y) => {
     const prev = scrollY.getPrevious() ?? 0;
-    setHidden(y > prev && y > 220 && !menuOpen);
+    setHidden(y > prev && y > 220);
+    setScrolled(y > 40);
   });
 
   useEffect(() => {
-    const handleScroll = () => setScrolled(window.scrollY > 40);
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+    setMenuOpen(false);
+    setHidden(false);
+  }, [pathname]);
 
   useEffect(() => {
-    setMenuOpen(false);
-  }, [location.pathname]);
+    if (!menuOpen) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setMenuOpen(false);
+    window.addEventListener('keydown', onKey);
+    document.body.style.overflow = 'hidden';
+    return () => {
+      window.removeEventListener('keydown', onKey);
+      document.body.style.overflow = '';
+    };
+  }, [menuOpen]);
 
-  const linkClass = (scrolled: boolean) =>
-    ['relative text-xs font-semibold tracking-widest uppercase transition-colors duration-200 group', scrolled ? 'text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))]' : 'text-white/90 hover:text-white'].join(' ');
+  const light = scrolled && !menuOpen; // white bar, dark text
+  const whatsapp = `https://wa.me/${site.whatsapp.replace(/\D/g, '')}`;
 
   return (
-    <motion.header
-      initial={{ y: -100, opacity: 0 }}
-      animate={{ y: hidden ? '-110%' : 0, opacity: 1 }}
-      transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-      className={[
-        'fixed top-0 left-0 right-0 z-50 transition-[background-color,box-shadow] duration-500',
-        scrolled ? 'bg-[hsl(var(--background))]/95 shadow-[0_10px_40px_-20px_rgba(0,0,0,0.35)]' : 'bg-transparent',
-      ].join(' ')}
-    >
-      <div className="max-w-7xl mx-auto px-6 md:px-10 flex items-center justify-between h-24 md:h-28">
-        {/* Logo */}
-        <Link to="/" className="flex items-center shrink min-w-0">
-          <img
-            src={mediaUrl('logo/horizontal')}
-            alt="Kalki Foundations"
-            className="block h-auto max-h-[4.5rem] md:max-h-24 w-auto max-w-[320px] object-contain"
-          />
-        </Link>
+    <>
+      <motion.header
+        initial={false}
+        animate={{ y: hidden && !menuOpen ? '-105%' : '0%' }}
+        transition={{ duration: 0.5, ease: EASE }}
+        className={cn('fixed inset-x-0 top-0 z-50 transition-colors duration-300', light ? 'bg-white text-ink border-b border-ink/10' : 'text-white')}
+      >
+        <div className={cn('kf-gutter flex items-center justify-between gap-6 transition-[height] duration-300', light ? 'h-20 md:h-24' : 'h-24 md:h-32')}>
+          <Link to="/" aria-label="Kalki Foundations, home" className="shrink-0">
+            <img src={mediaUrl(light ? 'logo/mark-on-light' : 'logo/mark-on-dark')} alt="Kalki Foundations" width={900} height={488} className={cn('w-auto transition-[height] duration-300', light ? 'h-16 md:h-20' : 'h-[4.5rem] md:h-24')} />
+          </Link>
 
-        {/* Desktop Nav */}
-        <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-7 whitespace-nowrap">
-          <Link to="/" className={linkClass(scrolled)}><span>{site.nav[0].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
-          <Link to="/about" className={linkClass(scrolled)}><span>{site.nav[1].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
-          <Link to="/services" className={linkClass(scrolled)}><span>{site.nav[2].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
-          <Link to="/projects" className={linkClass(scrolled)}><span>{site.nav[3].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
-          <Link to="/why-us" className={linkClass(scrolled)}><span>{site.nav[4].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
-          <Link to="/contact" className={linkClass(scrolled)}><span>{site.nav[5].label}</span><span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-300 group-hover:w-full" /></Link>
-          <a
-            href={`https://wa.me/${site.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="ml-2 px-5 py-2 text-xs font-bold tracking-widest uppercase border border-[hsl(var(--primary))] text-[hsl(var(--primary))] hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition-all duration-200"
-          >
-            WhatsApp
-          </a>
-        </nav>
+          <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-8 whitespace-nowrap text-[0.95rem] font-medium">
+            {site.nav.map((n) => (
+              <NavLink key={n.id} to={n.href} end className="group relative py-2">
+                {({ isActive }) => (
+                  <>
+                    {n.label}
+                    <span className={cn('absolute inset-x-0 bottom-0.5 h-0.5 bg-gold origin-left transition-transform duration-500 ease-out', isActive ? 'scale-x-100' : 'scale-x-0 group-hover:scale-x-100')} />
+                  </>
+                )}
+              </NavLink>
+            ))}
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" className="kf-btn kf-btn-gold !min-h-[2.9rem]"><MessageCircle size={18} /> WhatsApp</a>
+          </nav>
 
-        {/* Mobile toggle */}
-        <button
-          className={['xl:hidden p-2 transition-colors', scrolled ? 'text-[hsl(var(--foreground))]' : 'text-white'].join(' ')}
-          onClick={() => setMenuOpen((v) => !v)}
-          aria-label={menuOpen ? 'Close menu' : 'Open menu'}
-        >
-          {menuOpen ? <X size={24} /> : <Menu size={24} />}
-        </button>
-      </div>
+          <div className="xl:hidden flex items-center gap-1">
+            <a href={whatsapp} target="_blank" rel="noopener noreferrer" aria-label="Chat on WhatsApp" className="grid place-items-center h-12 w-12 rounded-full"><MessageCircle size={24} /></a>
+            <button type="button" onClick={() => setMenuOpen((v) => !v)} aria-expanded={menuOpen} aria-label={menuOpen ? 'Close menu' : 'Open menu'} className="grid place-items-center h-12 w-12 -mr-3 rounded-full">
+              {menuOpen ? <X size={26} /> : <Menu size={26} />}
+            </button>
+          </div>
+        </div>
+      </motion.header>
 
-      {/* Mobile menu */}
       <AnimatePresence>
-      {menuOpen && (
-        <motion.div
-          initial={{ opacity: 0, rotateX: -25, y: -12 }}
-          animate={{ opacity: 1, rotateX: 0, y: 0 }}
-          exit={{ opacity: 0, rotateX: -20, y: -8 }}
-          transition={{ duration: 0.45, ease: [0.16, 1, 0.3, 1] }}
-          style={{ transformOrigin: '50% 0%', transformPerspective: 900 }}
-          className="xl:hidden bg-[hsl(var(--background))] border-t border-[hsl(var(--border))] px-6 py-6 flex flex-col gap-5">
-          <Link to="/" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[0].label}</Link>
-          <Link to="/about" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[1].label}</Link>
-          <Link to="/services" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[2].label}</Link>
-          <Link to="/projects" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[3].label}</Link>
-          <Link to="/why-us" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[4].label}</Link>
-          <Link to="/contact" className="text-sm font-semibold tracking-widest uppercase text-[hsl(var(--foreground))] hover:text-[hsl(var(--primary))] transition-colors">{site.nav[5].label}</Link>
-          <a
-            href={`https://wa.me/${site.whatsapp}`}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="mt-2 px-5 py-2.5 text-xs font-bold tracking-widest uppercase border border-[hsl(var(--primary))] text-[hsl(var(--primary))] text-center hover:bg-[hsl(var(--primary))] hover:text-[hsl(var(--primary-foreground))] transition-all duration-200"
+        {menuOpen && (
+          <motion.div
+            initial={{ clipPath: 'inset(0 0 100% 0)' }}
+            animate={{ clipPath: 'inset(0 0 0% 0)' }}
+            exit={{ clipPath: 'inset(0 0 100% 0)' }}
+            transition={{ duration: 0.6, ease: [0.76, 0, 0.24, 1] }}
+            data-lenis-prevent
+            className="xl:hidden fixed inset-0 z-40 overflow-y-auto bg-pine text-white kf-gutter pt-32 pb-10 flex flex-col"
           >
-            WhatsApp Enquiry
-          </a>
-        </motion.div>
-      )}
+            <nav aria-label="Mobile navigation" className="flex flex-col">
+              {site.nav.map((n, i) => (
+                <motion.div key={n.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 + i * 0.05, ease: EASE }}>
+                  <Link to={n.href} onClick={() => setMenuOpen(false)} aria-current={pathname === n.href ? 'page' : undefined} className={cn('block py-2.5 kf-h2 !text-[clamp(1.9rem,8vw,3rem)]', pathname === n.href ? 'text-gold' : '')}>{n.label}</Link>
+                </motion.div>
+              ))}
+            </nav>
+            <div className="mt-auto pt-10 flex flex-col gap-2 text-white/80">
+              <a href={`tel:${site.phone_mobile.replace(/\s/g, '')}`} className="py-1 text-lg">{site.phone_mobile}</a>
+              <a href={`mailto:${site.email}`} className="py-1 break-all">{site.email}</a>
+            </div>
+          </motion.div>
+        )}
       </AnimatePresence>
-    </motion.header>
+    </>
   );
 }
-
