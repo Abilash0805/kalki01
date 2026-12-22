@@ -1,14 +1,16 @@
 import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { Link } from 'react-router';
+import Skyline from '@/components/motion/Skyline';
+import SplitText from '@/components/motion/SplitText';
 import { site } from '@/content';
 
 /** Closing band shared by every page: one invitation, the phone number, and two ways to reply. */
 export default function CtaBand({ heading, subheading }: { heading: string; subheading: string }) {
   return (
-    <section className="bg-gold text-ink">
-      <div className="kf-gutter kf-section grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
+    <section className="relative overflow-hidden bg-gold text-ink">
+      <div className="relative kf-gutter kf-section !pb-10 md:!pb-14 grid gap-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:items-end">
         <div>
-          <h2 className="kf-h2 max-w-[14em] mb-5">{heading}</h2>
+          <h2 className="kf-h2 max-w-[14em] mb-5"><SplitText text={heading} inView /></h2>
           <p className="text-lg leading-relaxed text-ink/80 max-w-xl">{subheading}</p>
         </div>
         <div className="lg:justify-self-end">
@@ -19,6 +21,7 @@ export default function CtaBand({ heading, subheading }: { heading: string; subh
           </div>
         </div>
       </div>
+      <Skyline className="h-24 md:h-auto text-ink/45" />
     </section>
   );
 }

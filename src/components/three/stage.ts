@@ -1,0 +1,104 @@
+import * as THREE from 'three';
+
+export const clamp = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+/** 0..1 as v goes from a to b. */
+export const span = (v: number, a: number, b: number) => clamp((v - a) / (b - a));
+export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
+export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
+export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
+
+export interface Frame {
+  time: number; // seconds since the scene started, only counting time on screen
+  px: number; // eased pointer position, -1..1
+  py: number;
+  width: number;
+  height: number;
+}
+
+/** Shared renderer, sizing, pointer easing and an animation loop that stops off screen. */
+export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; still?: boolean; update: (f: Frame) => void }) {
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(opts.fov, 1, 0.05, 200);
+  const f: Frame = { time: 0, px: 0, py: 0, width: 1, height: 1 };
+  let tx = 0;
+  let ty = 0;
+  let raf = 0;
+  let last = 0;
+  let visible = false;
+
+  const draw = () => {
+    opts.update(f);
+    renderer.render(scene, camera);
+  };
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    f.time += dt;
+    const k = 1 - Math.exp(-dt * 5);
+    f.px += (tx - f.px) * k;
+    f.py += (ty - f.py) * k;
+    draw();
+    raf = requestAnimationFrame(tick);
+  };
+  const run = () => {
+    cancelAnimationFrame(raf);
+    if (!visible || document.hidden) return;
+    if (opts.still) {
+      f.time = 60;
+      draw();
+      return;
+    }
+    last = performance.now();
+    raf = requestAnimationFrame(tick);
+  };
+  const resize = () => {
+    f.width = canvas.clientWidth;
+    f.height = canvas.clientHeight;
+    if (!f.width || !f.height) return;
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
+    renderer.setSize(f.width, f.height, false);
+    camera.aspect = f.width / f.height;
+    camera.updateProjectionMatrix();
+    if (opts.still) f.time = 60;
+    draw();
+  };
+  const onMove = (e: PointerEvent) => {
+    if (e.pointerType === 'touch') return;
+    tx = (e.clientX / window.innerWidth) * 2 - 1;
+    ty = (e.clientY / window.innerHeight) * 2 - 1;
+  };
+  const seen = new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    run();
+  });
+  const size = new ResizeObserver(resize);
+
+  return {
+    renderer,
+    scene,
+    camera,
+    /** Call once the scene is built. */
+    start() {
+      resize();
+      seen.observe(canvas);
+      size.observe(canvas);
+      window.addEventListener('pointermove', onMove, { passive: true });
+      document.addEventListener('visibilitychange', run);
+    },
+    dispose() {
+      cancelAnimationFrame(raf);
+      seen.disconnect();
+      size.disconnect();
+      window.removeEventListener('pointermove', onMove);
+      document.removeEventListener('visibilitychange', run);
+      scene.traverse((o) => {
+        const m = o as THREE.Mesh;
+        m.geometry?.dispose();
+        for (const x of ([] as THREE.Material[]).concat(m.material ?? [])) x.dispose();
+      });
+      scene.environment?.dispose();
+      renderer.dispose();
+    },
+  };
+}

@@ -1,0 +1,123 @@
+import * as THREE from 'three';
+import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { createStage, easeInOut, easeOut, lerp, span } from './stage';
+
+/* Outlines traced from the logo artwork (pixels in the 1536px-wide original). */
+type Pts = [number, number][];
+const pieces: { pts: Pts; from: [number, number, number]; delay: number; depth: number }[] = [
+  { pts: [[529, 388], [529, 268], [684, 180], [684, 326], [646, 343], [646, 250], [571, 293], [571, 372]], from: [-5, 3, -7], delay: 0.35, depth: 0.5 },
+  { pts: [[697, 318], [697, 137], [928, 0], [928, 338], [885, 310], [885, 77], [743, 164], [743, 296]], from: [0, 8, -5], delay: 0.15, depth: 0.62 },
+  { pts: [[943, 348], [943, 138], [1082, 226], [1082, 404], [1040, 412], [1040, 244], [986, 212], [986, 372]], from: [6, 4, -8], delay: 0.5, depth: 0.5 },
+  { pts: [[420, 446], [580, 375], [700, 318], [816, 257], [873, 303], [960, 357], [1010, 408], [920, 372], [811, 309], [700, 367], [590, 410]], from: [-7, -3, 5], delay: 0.7, depth: 0.78 },
+  { pts: [[1224, 321], [1195, 351], [1150, 381], [1101, 403], [1035, 420], [907, 430], [770, 425], [670, 422], [584, 431], [690, 435], [800, 446], [900, 458], [990, 457], [1060, 447], [1107, 431], [1154, 405], [1190, 373]], from: [8, -4, 4], delay: 0.85, depth: 0.6 },
+];
+const panes: [number, number][] = [[760, 342], [804, 342], [760, 381], [804, 381]];
+/** Opening of the centre tower: the camera flies through this. */
+const portal: Pts = [[743, 296], [743, 164], [885, 77], [885, 310], [816, 258]];
+
+const X = (x: number) => (x - 822) / 100;
+const Y = (y: number) => (228 - y) / 100;
+const shape = (pts: Pts) => new THREE.Shape(pts.map(([x, y]) => new THREE.Vector2(X(x), Y(y))));
+
+/**
+ * The company's mark as a gold sculpture. It assembles itself on load, follows the
+ * pointer, and as `progress` goes 0..1 the camera flies through the centre tower
+ * into a white field that becomes the next section.
+ */
+export function createLogoScene(canvas: HTMLCanvasElement, progress: () => number, still = false) {
+  const group = new THREE.Group();
+  const parts: { obj: THREE.Object3D; from: THREE.Vector3; delay: number }[] = [];
+  let shown = 0;
+
+  const stage = createStage(canvas, {
+    fov: 35,
+    still,
+    update({ time, px, py, width, height }) {
+      const goal = progress();
+      shown += (goal - shown) * 0.16;
+      if (Math.abs(goal - shown) < 0.0005) shown = goal;
+      const p = shown;
+
+      for (const { obj, from, delay } of parts) {
+        const t = easeOut(span(time, delay, delay + 1.7));
+        obj.position.copy(from).multiplyScalar(1 - t);
+        obj.rotation.set((1 - t) * 1.6, (1 - t) * -2.4, (1 - t) * 0.8);
+        obj.visible = t > 0;
+      }
+      paneMat.emissiveIntensity = span(time, 2.3, 3) * (2.1 + Math.sin(time * 1.6) * 0.25);
+
+      const face = easeInOut(span(p, 0, 0.55)); // turn to face the camera
+      const fly = easeInOut(span(p, 0.1, 1));
+      group.rotation.y = lerp(-0.42 + Math.sin(time * 0.45) * 0.16 + px * 0.4, 0, face);
+      group.rotation.x = lerp(0.06 + Math.sin(time * 0.6) * 0.03 + py * 0.16, 0, face);
+      group.position.y = Math.sin(time * 0.8) * 0.07 * (1 - face);
+
+      // Start beside the headline on wide screens, above it on phones; end dead centre
+      const wide = width > 1023;
+      const across = wide ? 0.4 : 0.74;
+      const start = 8.2 / across / (2 * Math.tan((35 * Math.PI) / 360) * camera.aspect);
+      const z = Math.exp(lerp(Math.log(start), Math.log(0.42), fly));
+      camera.position.set(lerp(0, -0.08, fly), lerp(0, 0.28, fly), z);
+      const off = 1 - easeInOut(span(p, 0.05, 0.6));
+      camera.setViewOffset(width, height, wide ? -width * 0.235 * off : 0, height * (wide ? 0.11 : 0.2) * off, width, height);
+
+      white.opacity = span(p, 0.62, 0.86);
+      dust.rotation.y = time * 0.03 + px * 0.08;
+      dust.position.z = p * 5;
+      dustMat.opacity = 0.75 * span(time, 0.6, 2) * (1 - span(p, 0.5, 0.75));
+      sweep.position.x = Math.sin(time * 0.7) * 9;
+    },
+  });
+  const { renderer, scene, camera } = stage;
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
+  scene.environmentIntensity = 1.35;
+  pmrem.dispose();
+  const key = new THREE.DirectionalLight('#fff1cf', 3.2);
+  key.position.set(-4, 7, 8);
+  const rim = new THREE.DirectionalLight('#ffe2a6', 3);
+  rim.position.set(6, 2, -6);
+  const sweep = new THREE.PointLight('#ffffff', 60, 0, 2); // glides across so the metal glints
+  sweep.position.set(0, 2.5, 5);
+  scene.add(key, rim, sweep, group);
+
+  const gold = new THREE.MeshStandardMaterial({ color: '#ffc53a', metalness: 1, roughness: 0.17 });
+  const side = new THREE.MeshStandardMaterial({ color: '#d2952a', metalness: 1, roughness: 0.26 });
+  const paneMat = new THREE.MeshStandardMaterial({ color: '#f0b93a', metalness: 0.6, roughness: 0.3, emissive: '#ffc04d', emissiveIntensity: 0 });
+  const extrude = (s: THREE.Shape, depth: number) =>
+    new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.03, bevelOffset: -0.03, bevelSegments: 3 }).translate(0, 0, -depth / 2);
+
+  for (const { pts, from, delay, depth } of pieces) {
+    const m = new THREE.Mesh(extrude(shape(pts), depth), [gold, side]);
+    group.add(m);
+    parts.push({ obj: m, from: new THREE.Vector3(...from), delay });
+  }
+  panes.forEach(([x, y], i) => {
+    const m = new THREE.Mesh(extrude(shape([[x, y], [x + 38, y], [x + 38, y + 34], [x, y + 34]]), 0.16), paneMat);
+    group.add(m);
+    parts.push({ obj: m, from: new THREE.Vector3(i % 2 ? 2 : -2, i < 2 ? 2 : -2, 9), delay: 1.15 + i * 0.09 });
+  });
+
+  const white = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide });
+  const door = new THREE.Mesh(new THREE.ShapeGeometry(shape(portal)), white);
+  door.position.z = -0.1;
+  group.add(door);
+
+  // Gold dust drifting around the mark
+  const n = 160;
+  const pos = new Float32Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const r = 4 + ((i * 7919) % 100) / 14;
+    const a = i * 2.39996;
+    pos.set([Math.cos(a) * r, (((i * 104729) % 200) / 100 - 1) * 5, Math.sin(a) * r * 0.6], i * 3);
+  }
+  const dustMat = new THREE.PointsMaterial({ color: '#ffd56b', size: 0.045, transparent: true, opacity: 0, depthWrite: false });
+  const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)), dustMat);
+  scene.add(dust);
+
+  stage.start();
+  return stage;
+}

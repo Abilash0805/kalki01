@@ -1,16 +1,27 @@
 import { ArrowUpRight } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useRef } from 'react';
 import { Link } from 'react-router';
 import type { projects } from '@/content';
 import { mediaUrl } from '@/lib/media';
 
 type Project = (typeof projects)['items'][number];
 
-/** Project poster with its two headline facts; links to the full details. For dark backgrounds. */
+/** Project poster that is raised upright like a site board as it scrolls in, with its
+ *  two headline facts; links to the full details. For dark backgrounds. */
 export default function ProjectCard({ project: p }: { project: Project }) {
+  const ref = useRef<HTMLDivElement>(null);
+  const reduce = useReducedMotion();
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end 0.85'] });
+  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -68, 0]);
+  const shade = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 0.7, 0]);
   return (
     <Link to={`/projects#${p.id}`} className="group flex flex-col">
-      <div className="overflow-hidden rounded-3xl aspect-square bg-white/5">
+      <div ref={ref} className="aspect-square [perspective:1100px]">
+      <motion.div style={{ rotateX }} className="relative h-full overflow-hidden rounded-3xl bg-white/5 origin-bottom">
         <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster`} loading="lazy" width={1254} height={1254} className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
+        <motion.div aria-hidden style={{ opacity: shade }} className="absolute inset-0 bg-[#081a14]" />
+      </motion.div>
       </div>
       <div className="flex items-start justify-between gap-4 mt-6">
         <div>

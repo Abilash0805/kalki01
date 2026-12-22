@@ -17,7 +17,7 @@ export default function WhyUsPage() {
         <meta property="og:type" content="website" />
       </Helmet>
       <main>
-        <PageHero heading={whyus.hero.heading} subheading={whyus.hero.subheading} />
+        <PageHero heading={whyus.hero.heading} subheading={whyus.hero.subheading} scene="columns" />
 
         <section className="kf-gutter kf-section">
           <ScrollWords text={whyus.intro} className="text-[clamp(1.5rem,3.2vw,2.9rem)] leading-[1.22] tracking-[-0.03em] font-medium text-ink max-w-[25em]" />

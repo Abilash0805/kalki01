@@ -141,7 +141,7 @@ export default function ContactPage() {
       </Helmet>
 
       <main>
-        <PageHero heading={contact.hero.heading} subheading={contact.hero.subheading} />
+        <PageHero heading={contact.hero.heading} subheading={contact.hero.subheading} scene="pin" />
 
         <section className="kf-gutter kf-section grid gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
           <div>

@@ -18,7 +18,7 @@ export default function AboutPage() {
         <meta property="og:type" content="website" />
       </Helmet>
       <main>
-        <PageHero heading={about.hero.heading} subheading={about.hero.subheading} />
+        <PageHero heading={about.hero.heading} subheading={about.hero.subheading} scene="tower" />
 
         <section className="kf-gutter kf-section grid gap-12 lg:grid-cols-2 lg:gap-20 items-center">
           <ParallaxImage src={mediaUrl('pages/about/team')} alt="Three colleagues reviewing plans together at a table" className="aspect-[4/3] lg:aspect-[5/6]" imgClassName="object-[60%_50%]" />

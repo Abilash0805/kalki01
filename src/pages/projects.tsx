@@ -28,7 +28,7 @@ export default function ProjectsPage() {
         <meta property="og:type" content="website" />
       </Helmet>
       <main>
-        <PageHero heading={projects.hero.heading} subheading={projects.hero.subheading} />
+        <PageHero heading={projects.hero.heading} subheading={projects.hero.subheading} scene="plots" />
 
         {projects.items.map((p, i) => (
           <section key={p.id} id={p.id} aria-labelledby={`${p.id}-name`} className={cn('kf-gutter kf-section', i % 2 && 'bg-mist')}>

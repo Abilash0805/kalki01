@@ -8,25 +8,33 @@ import ProjectCard from '@/components/ProjectCard';
 import LandToHome from '@/components/motion/LandToHome';
 import ScrollWords from '@/components/motion/ScrollWords';
 import SplitText from '@/components/motion/SplitText';
+import Canvas3D from '@/components/three/Canvas3D';
 import { about, home, projects } from '@/content';
 import { mediaUrl } from '@/lib/media';
 import { cn } from '@/lib/utils';
+import { supports3D } from '@/lib/webgl';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-/** Full-screen aerial that settles on load, then draws in to a rounded frame on scroll. */
+/** Full-screen aerial with the company mark as a gold 3D sculpture. The section is
+ *  pinned while scrolling flies the camera through the mark into the page below. */
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
-  const clipPath = useTransform(scrollYProgress, [0, 0.8], reduce ? ['inset(0% 0% round 0px)', 'inset(0% 0% round 0px)'] : ['inset(0% 0% round 0px)', 'inset(0% 4% round 40px)']);
-  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', reduce ? '0%' : '18%']);
-  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -70]);
+  const [can3D] = useState(supports3D);
+  const fly = can3D && !reduce;
+  const { scrollYProgress } = useScroll({ target: ref, offset: fly ? ['start start', 'end end'] : ['start start', 'end start'] });
+  const imgScale = useTransform(scrollYProgress, [0, 1], [1, fly ? 1.5 : 1]);
+  const copyY = useTransform(scrollYProgress, [0, 0.4], [0, reduce ? 0 : -90]);
+  const copyOpacity = useTransform(scrollYProgress, [0.05, 0.34], [1, fly ? 0 : 1]);
+  const copyHit = useTransform(copyOpacity, (o) => (o < 0.1 ? 'hidden' : 'visible'));
+  // The mark's opening is already white by now; this makes sure the last frame is too
+  const white = useTransform(scrollYProgress, [0.86, 0.97], [0, fly ? 1 : 0]);
 
   return (
-    <section ref={ref} className="relative h-[100svh] min-h-[34rem] text-white">
-      <motion.div style={{ clipPath }} className="absolute inset-0 overflow-hidden bg-pine">
-        <motion.div style={{ y: imgY }} className="absolute inset-0">
+    <section ref={ref} className={cn('relative text-white', fly ? 'h-[210vh] lg:h-[250vh]' : 'h-[100svh] min-h-[34rem]')}>
+      <div className={cn('overflow-hidden bg-pine', fly ? 'sticky top-0 h-[100svh] min-h-[34rem]' : 'relative h-full')}>
+        <motion.div style={{ scale: imgScale }} className="absolute inset-0">
           <motion.img
             src={mediaUrl('pages/home/hero')}
             srcSet={`${mediaUrl('pages/home/hero-small')} 1100w, ${mediaUrl('pages/home/hero')} 2000w`}
@@ -41,27 +49,34 @@ function Hero() {
             height={1498}
           />
         </motion.div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,26,20,0.94)_0%,rgba(8,26,20,0.62)_42%,rgba(8,26,20,0.16)_72%,rgba(8,26,20,0.55)_100%)]" />
-      </motion.div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,26,20,0.96)_0%,rgba(8,26,20,0.72)_45%,rgba(8,26,20,0.5)_100%)]" />
+        {can3D && (
+          <Canvas3D
+            create={(canvas, still) => import('@/components/three/LogoScene').then((m) => m.createLogoScene(canvas, () => (still ? 0 : scrollYProgress.get()), still))}
+            className="absolute inset-0 h-full w-full"
+          />
+        )}
+        <motion.div aria-hidden style={{ opacity: white }} className="absolute inset-0 bg-white pointer-events-none" />
 
-      <motion.div style={{ y: copyY }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12">
-        <h1 className="kf-display">
-          <SplitText text={home.hero.headline} delay={0.25} />
-          <SplitText text={home.hero.headline2} delay={0.4} />
-        </h1>
-        <motion.div
-          initial={{ opacity: 0, y: 24 }}
-          animate={{ opacity: 1, y: 0 }}
-          transition={{ duration: 1, delay: 0.75, ease: EASE }}
-          className="mt-6 md:mt-9 flex flex-col lg:flex-row lg:items-end justify-between gap-7"
-        >
-          <p className="text-white/85 text-base md:text-lg leading-relaxed max-w-xl">{home.hero.subheadline}</p>
-          <div className="flex flex-wrap gap-3 shrink-0">
-            <Link to="/projects" className="kf-btn kf-btn-gold">{home.hero.cta_primary} <ArrowUpRight size={18} className="kf-arrow" /></Link>
-            <Link to="/contact" className="kf-btn kf-btn-line-light">{home.hero.cta_secondary}</Link>
-          </div>
+        <motion.div style={{ y: copyY, opacity: copyOpacity, visibility: copyHit }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12">
+          <h1 className="kf-display lg:max-w-[58%] lg:!text-[clamp(3rem,min(6vw,12vh),6.25rem)]">
+            <SplitText text={home.hero.headline} delay={0.25} />
+            <SplitText text={home.hero.headline2} delay={0.4} />
+          </h1>
+          <motion.div
+            initial={{ opacity: 0, y: 24 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 1, delay: 0.75, ease: EASE }}
+            className="mt-6 md:mt-9 flex flex-col lg:flex-row lg:items-end justify-between gap-7"
+          >
+            <p className="text-white/85 text-base md:text-lg leading-relaxed max-w-xl">{home.hero.subheadline}</p>
+            <div className="flex flex-wrap gap-3 shrink-0">
+              <Link to="/projects" className="kf-btn kf-btn-gold">{home.hero.cta_primary} <ArrowUpRight size={18} className="kf-arrow" /></Link>
+              <Link to="/contact" className="kf-btn kf-btn-line-light">{home.hero.cta_secondary}</Link>
+            </div>
+          </motion.div>
         </motion.div>
-      </motion.div>
+      </div>
     </section>
   );
 }
@@ -83,7 +98,7 @@ function Services() {
     <section className="kf-gutter kf-section">
       <div className="flex flex-wrap items-end justify-between gap-6 mb-10 md:mb-14">
         <div>
-          <h2 className="kf-h2 text-ink mb-3">{home.services.heading}</h2>
+          <h2 className="kf-h2 text-ink mb-3"><SplitText text={home.services.heading} inView /></h2>
           <p className="text-lg text-ink/70 max-w-xl">{home.services.subheading}</p>
         </div>
         <Link to="/services" className="kf-btn kf-btn-line-dark">All services <ArrowUpRight size={18} className="kf-arrow" /></Link>
@@ -129,11 +144,11 @@ function Services() {
 
 function Projects() {
   return (
-    <section className="bg-pine text-white">
+    <section className="overflow-x-clip bg-pine text-white">
       <div className="kf-gutter kf-section">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-10 md:mb-14">
           <div>
-            <h2 className="kf-h2 mb-3">Current launches</h2>
+            <h2 className="kf-h2 mb-3"><SplitText text="Current launches" inView /></h2>
             <p className="text-lg text-white/75 max-w-2xl">{projects.hero.subheading}</p>
           </div>
           <Link to="/projects" className="kf-btn kf-btn-line-light">All projects <ArrowUpRight size={18} className="kf-arrow" /></Link>
@@ -150,7 +165,7 @@ function WhyUs() {
   return (
     <section className="kf-gutter kf-section grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
       <div className="lg:sticky lg:top-32 self-start">
-        <h2 className="kf-h2 text-ink mb-5">{home.why_us.heading}</h2>
+        <h2 className="kf-h2 text-ink mb-5"><SplitText text={home.why_us.heading} inView /></h2>
         <p className="text-lg text-ink/70 leading-relaxed max-w-md mb-8">{home.why_us.subheading}</p>
         <Link to="/why-us" className="kf-btn kf-btn-line-dark">Our commitment <ArrowUpRight size={18} className="kf-arrow" /></Link>
       </div>
