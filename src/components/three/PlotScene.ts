@@ -451,7 +451,9 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
     const dive = easeInOut(span(p, 1.03, 1.33));
     const walk = easeInOut(span(p, 1.26, END));
     const far = Math.exp(lerp(Math.log(dist), Math.log(1.2), dive)); // even-looking zoom
-    const k = (far - 1.2) / (dist - 1.2);
+    // Rounding can leave this a hair below 0 at the door, and a negative number to a
+    // fractional power is NaN, which blanks the whole scene: keep it in 0..1
+    const k = clamp((far - 1.2) / (dist - 1.2));
     const street = Math.max(1, 0.8 / focusAspect);
     camera.position.set(
       lerp(1.5 - walk * 0.75, Math.sin(angle) * dist, k),
