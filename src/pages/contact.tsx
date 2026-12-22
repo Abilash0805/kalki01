@@ -1,12 +1,9 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { motion } from 'motion/react';
-import PageHero from '@/components/motion/PageHero';
-import { Phone, Mail, MapPin, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, MessageCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { contact, site } from '@/content';
-
-const fadeUp = { hidden: { opacity: 0, y: 28 }, visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: 'easeOut' as const } } } as const;
-const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.12 } } } as const;
+import { useSearchParams } from 'react-router';
+import PageHero from '@/components/motion/PageHero';
+import { contact, home, projects, services, site } from '@/content';
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
 
@@ -20,7 +17,15 @@ function getFormspreeFormId(raw: string | undefined): string | null {
   return null;
 }
 
+/** What an enquiry can be about: our projects first, then our services. */
+const interests = [...projects.items.map((p) => p.name), ...home.services.items.map((s) => s.title), ...services.items.map((s) => s.title)]
+  .filter((v, i, all) => all.indexOf(v) === i);
+
 function EnquiryForm() {
+  // Links elsewhere on the site pass ?interest=… so the visitor's choice is already filled in.
+  const [params] = useSearchParams();
+  const asked = params.get('interest') ?? '';
+  const [interest, setInterest] = useState(interests.includes(asked) ? asked : '');
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 
@@ -57,6 +62,7 @@ function EnquiryForm() {
               name,
               email,
               phone,
+              interest: interest || 'Not specified',
               message: message || 'New property enquiry',
             }),
           });
@@ -71,58 +77,59 @@ function EnquiryForm() {
           throw new Error(detail || `We couldn't send your enquiry right now. Please email us at ${site.email}.`);
         }
       } else {
-        const body = `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\n\n${message}`;
+        const body = `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterested in: ${interest || 'Not specified'}\n\n${message}`;
         window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       }
       setStatus('success');
       form.reset();
+      setInterest('');
     } catch (err) {
       setStatus('error');
       setErrorMsg(err instanceof Error ? err.message : 'Something went wrong. Please try again.');
     }
   }
 
+  const label = 'block font-medium text-ink mb-2';
   return (
-    <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+    <form onSubmit={handleSubmit} className="grid gap-6">
       <input type="text" name="_gotcha" tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: '-9999px' }} aria-hidden="true" />
-
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="name" className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--foreground))]">Your Name *</label>
-          <input id="name" name="name" type="text" required placeholder="Enter your full name" className="w-full border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] px-4 py-3 text-sm focus:outline-none focus:border-[hsl(var(--primary))] transition-colors" />
+      <div>
+        <label htmlFor="interest" className={label}>I'm interested in</label>
+        <select id="interest" name="interest" value={interest} onChange={(e) => setInterest(e.target.value)} className="kf-field h-[3.4rem]">
+          <option value="">Not sure yet</option>
+          {interests.map((v) => <option key={v} value={v}>{v}</option>)}
+        </select>
+      </div>
+      <div className="grid md:grid-cols-2 gap-6">
+        <div>
+          <label htmlFor="name" className={label}>Your name</label>
+          <input id="name" name="name" type="text" required autoComplete="name" placeholder="Enter your full name" className="kf-field" />
         </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="phone" className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--foreground))]">Phone Number *</label>
-          <input id="phone" name="phone" type="tel" required placeholder="e.g. +91 98765 43210" className="w-full border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] px-4 py-3 text-sm focus:outline-none focus:border-[hsl(var(--primary))] transition-colors" />
+        <div>
+          <label htmlFor="phone" className={label}>Phone number</label>
+          <input id="phone" name="phone" type="tel" required autoComplete="tel" placeholder="e.g. +91 98765 43210" className="kf-field" />
         </div>
       </div>
-
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="email" className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--foreground))]">Email Address *</label>
-        <input id="email" name="email" type="email" required placeholder="your@email.com" className="w-full border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] px-4 py-3 text-sm focus:outline-none focus:border-[hsl(var(--primary))] transition-colors" />
+      <div>
+        <label htmlFor="email" className={label}>Email address</label>
+        <input id="email" name="email" type="email" required autoComplete="email" placeholder="your@email.com" className="kf-field" />
+      </div>
+      <div>
+        <label htmlFor="message" className={label}>Your message</label>
+        <textarea id="message" name="message" rows={5} required placeholder="Preferred location, budget, any questions" className="kf-field" />
       </div>
 
-      <div className="flex flex-col gap-1.5">
-        <label htmlFor="message" className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--foreground))]">Enquiry / Message *</label>
-        <textarea id="message" name="message" rows={5} required placeholder="Tell us what you're looking for — type of property, location, budget, any questions..." className="w-full border border-[hsl(var(--border))] bg-[hsl(var(--background))] text-[hsl(var(--foreground))] placeholder:text-[hsl(var(--muted-foreground))] px-4 py-3 text-sm focus:outline-none focus:border-[hsl(var(--primary))] transition-colors resize-none" />
-      </div>
-
-      {status === 'error' && <p role="alert" className="text-red-600 text-sm font-medium">{errorMsg}</p>}
-
-      <button type="submit" disabled={status === 'sending'} className="w-full bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase py-4 hover:bg-[hsl(var(--primary))]/90 transition-colors disabled:opacity-60">
-        {status === 'sending' ? 'Sending…' : 'SEND ENQUIRY'}
+      {status === 'error' && <p role="alert" className="text-red-700 font-medium">{errorMsg}</p>}
+      <button type="submit" disabled={status === 'sending'} className="kf-btn kf-btn-ink justify-self-start disabled:opacity-60">
+        {status === 'sending' ? 'Sending…' : 'Send enquiry'} <ArrowUpRight size={18} className="kf-arrow" />
       </button>
-
-      {status === 'success' && (
-        <p style={{ whiteSpace: 'pre-line' }} role="status" className="text-center text-sm font-medium text-green-700 bg-green-50 border border-green-200 px-4 py-3">
-          {contact.success_message}
-        </p>
-      )}
+      {status === 'success' && <p role="status" className="rounded-xl bg-mist px-5 py-4 font-medium text-ink">{contact.success_message}</p>}
     </form>
   );
 }
 
 export default function ContactPage() {
+  const big = 'kf-link kf-h3 text-ink tabular-nums';
   return (
     <>
       <Helmet>
@@ -134,98 +141,46 @@ export default function ContactPage() {
       </Helmet>
 
       <main>
-        {/* Hero */}
-        <PageHero eyebrow="Reach Out" heading={contact.hero.heading} subheading={contact.hero.subheading} headingClassName="font-heading text-4xl md:text-6xl font-bold text-white uppercase leading-[1.05] mb-6 max-w-5xl" />
+        <PageHero heading={contact.hero.heading} subheading={contact.hero.subheading} />
 
-        {/* Contact + Form */}
-        <section className="bg-[hsl(var(--background))] py-24 md:py-32">
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-16">
-              {/* Contact Details */}
-              <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} variants={stagger}>
-                <motion.p variants={fadeUp} className="text-[hsl(var(--primary))] text-xs tracking-[0.35em] uppercase font-bold mb-3">Our Office</motion.p>
-                <motion.h2 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-3xl font-bold text-[hsl(var(--foreground))] uppercase leading-tight mb-8">{contact.contact_heading}</motion.h2>
-
-                <motion.div variants={fadeUp} className="space-y-6">
-                  <div className="flex gap-4 items-start">
-                    <MapPin size={20} className="text-[hsl(var(--primary))] mt-0.5 shrink-0" />
-                    <div>
-                      <p style={{ whiteSpace: 'pre-line' }} className="font-bold text-sm text-[hsl(var(--foreground))] uppercase tracking-wide mb-2">{site.name}</p>
-                      <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed">{site.address_line1}</p>
-                      <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm">{site.address_line2}</p>
-                      <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm">{site.address_line3}</p>
-                      <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm">{site.address_line4}</p>
-                      <a href={site.maps_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-1 text-[hsl(var(--primary))] text-xs font-bold tracking-wide uppercase mt-2 hover:underline">
-                        View on Google Maps →
-                      </a>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4 items-start">
-                    <Phone size={20} className="text-[hsl(var(--primary))] mt-0.5 shrink-0" />
-                    <div className="flex flex-col gap-1">
-                      <p className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--muted-foreground))] mb-1">Phone</p>
-                      <a href={`tel:${site.phone_mobile.replace(/\s/g, '')}`} className="text-[hsl(var(--foreground))] font-semibold hover:text-[hsl(var(--primary))] transition-colors">{site.phone_mobile} (Mobile)</a>
-                      <a href={`tel:${site.phone_landline.replace(/\s/g, '')}`} className="text-[hsl(var(--foreground))] font-semibold hover:text-[hsl(var(--primary))] transition-colors">{site.phone_landline} (Landline)</a>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4 items-center">
-                    <Mail size={20} className="text-[hsl(var(--primary))] shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--muted-foreground))] mb-1">Email</p>
-                      <a style={{ whiteSpace: 'pre-line' }} href={`mailto:${site.email}`} className="text-[hsl(var(--foreground))] font-semibold hover:text-[hsl(var(--primary))] transition-colors break-all">{site.email}</a>
-                    </div>
-                  </div>
-
-                  <div className="flex gap-4 items-center">
-                    <MessageCircle size={20} className="text-[hsl(var(--primary))] shrink-0" />
-                    <div>
-                      <p className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--muted-foreground))] mb-2">WhatsApp</p>
-                      <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 px-6 py-2.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase hover:bg-[hsl(var(--primary))]/90 transition-colors">
-                        <MessageCircle size={14} /> WhatsApp Enquiry
-                      </a>
-                    </div>
-                  </div>
-                </motion.div>
-              </motion.div>
-
-              {/* Form */}
-              <motion.div initial={{ opacity: 0, x: 30 }} whileInView={{ opacity: 1, x: 0 }} viewport={{ once: true, margin: '-80px' }} transition={{ duration: 0.65, ease: 'easeOut' as const }}>
-                <p className="text-[hsl(var(--primary))] text-xs tracking-[0.35em] uppercase font-bold mb-3">Send a Message</p>
-                <h2 style={{ whiteSpace: 'pre-line' }} className="font-heading text-3xl font-bold text-[hsl(var(--foreground))] uppercase leading-tight mb-2">{contact.form_heading}</h2>
-                <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm mb-8">{contact.form_subheading}</p>
-                <EnquiryForm />
-              </motion.div>
+        <section className="kf-gutter kf-section grid gap-16 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-24">
+          <div>
+            <h2 className="kf-h2 text-ink mb-8">{contact.contact_heading}</h2>
+            <ul className="space-y-3">
+              <li><a href={`tel:${site.phone_mobile.replace(/\s/g, '')}`} className={big}>{site.phone_mobile}</a></li>
+              <li><a href={`tel:${site.phone_landline.replace(/\s/g, '')}`} className={big}>{site.phone_landline}</a></li>
+            </ul>
+            <a href={`mailto:${site.email}`} className="inline-block mt-6 text-lg text-ink break-all hover:text-ochre transition-colors">{site.email}</a>
+            <div className="mt-7">
+              <a href={`https://wa.me/${site.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="kf-btn kf-btn-gold"><MessageCircle size={18} /> {contact.whatsapp_label}</a>
             </div>
+            <h3 className="font-semibold text-ink text-lg mt-12 mb-2">Our office</h3>
+            <address className="not-italic text-lg text-ink/75 leading-relaxed">
+              {site.address_line1}<br />{site.address_line2}<br />{site.address_line3}<br />{site.address_line4}
+            </address>
+          </div>
+          <div>
+            <h2 className="kf-h2 text-ink mb-3">{contact.form_heading}</h2>
+            <p className="text-lg text-ink/70 mb-9">{contact.form_subheading}</p>
+            <EnquiryForm />
           </div>
         </section>
 
-        {/* Google Maps Embed */}
-        <section className="bg-[hsl(var(--muted))]">
-          <div className="max-w-7xl mx-auto px-6 md:px-10 py-12">
-            <h2 className="font-heading text-2xl font-bold text-[hsl(var(--foreground))] uppercase mb-6 text-center">Find Our Office</h2>
-            <div className="w-full h-80 border border-[hsl(var(--border))] overflow-hidden">
-              <iframe
-                title="Kalki Foundations Office Location"
-                src={`https://maps.google.com/maps?q=${site.maps_lat},${site.maps_lng}&z=15&output=embed`}
-                width="100%"
-                height="100%"
-                style={{ border: 0 }}
-                allowFullScreen
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-              />
-            </div>
-            <div className="text-center mt-4">
-              <a href={site.maps_url} target="_blank" rel="noopener noreferrer" className="inline-block text-xs font-bold tracking-widest uppercase text-[hsl(var(--primary))] hover:underline">
-                Open in Google Maps →
-              </a>
-            </div>
+        <section className="kf-gutter pb-20 md:pb-32">
+          <div className="flex flex-wrap items-end justify-between gap-4 mb-7">
+            <h2 className="kf-h3 text-ink">Find our office</h2>
+            <a href={site.maps_url} target="_blank" rel="noopener noreferrer" className="kf-btn kf-btn-line-dark">Open in Google Maps <ArrowUpRight size={18} className="kf-arrow" /></a>
           </div>
+          <iframe
+            title="Kalki Foundations office location"
+            src={`https://maps.google.com/maps?q=${site.maps_lat},${site.maps_lng}&z=15&output=embed`}
+            className="block w-full h-[26rem] rounded-3xl border-0 bg-mist"
+            allowFullScreen
+            loading="lazy"
+            referrerPolicy="no-referrer-when-downgrade"
+          />
         </section>
       </main>
     </>
   );
 }
-

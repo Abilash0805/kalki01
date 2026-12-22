@@ -56,10 +56,10 @@ export const pages = {
   "about": schemas.pages.about.parse({
   "hero": {
     "heading": "About Kalki Foundations",
-    "subheading": "\"Based in Chennai, Kalki Foundations is committed to delivering quality real estate developments, residential plots, premium villas and construction services. We believe in transparent dealings, customer satisfaction and building lasting relationships through trust and excellence.\""
+    "subheading": "Based in Chennai, Kalki Foundations is committed to delivering quality real estate developments, residential plots, premium villas and construction services. We believe in transparent dealings, customer satisfaction and building lasting relationships through trust and excellence."
   },
   "intro": {
-    "heading": "Who We Are",
+    "heading": "Who we are",
     "body1": "Kalki Foundations is a Chennai-based real estate and property development company committed to creating quality residential spaces and valuable property opportunities.",
     "body2": "Our foundation is built on trust, transparency and professional integrity. We focus on delivering quality developments while ensuring a smooth and reliable experience for every customer.",
     "body3": "From premium residential plots and independent villas to apartments and construction projects, we bring dedication, quality and commitment to every development."
@@ -97,28 +97,28 @@ export const pages = {
     }
   ],
   "mission": {
-    "heading": "Our Mission",
+    "heading": "Our mission",
     "body": "To create quality residential developments and meaningful property opportunities through transparency, reliability and professional integrity.\n\nOur mission is to make property ownership a smooth, secure and rewarding experience for every customer while building lasting trust and value."
   }
 }),
   "contact": schemas.pages.contact.parse({
   "hero": {
-    "heading": "LET'S FIND THE RIGHT PROPERTY FOR YOU.",
+    "heading": "Let's find the right property for you.",
     "subheading": "Our team is ready to answer your questions and guide you through your property journey."
   },
-  "form_heading": "Send Us an Enquiry",
+  "form_heading": "Send us an enquiry",
   "form_subheading": "Fill in the form below and we will get back to you promptly.",
   "whatsapp_label": "WhatsApp Enquiry",
   "success_message": "Thank you for your enquiry! We will get back to you within 24 hours.",
-  "contact_heading": "Get in Touch"
+  "contact_heading": "Get in touch"
 }),
   "home": schemas.pages.home.parse({
   "hero": {
-    "headline": "BUILDING TRUST,",
-    "headline2": "CREATING LEGACY",
+    "headline": "Building trust,",
+    "headline2": "creating legacy",
     "subheadline": "Kalki Foundations is committed to creating quality real estate opportunities and building lasting value through transparency, reliability and professional service.",
-    "cta_primary": "EXPLORE OUR PROJECTS",
-    "cta_secondary": "CONTACT US",
+    "cta_primary": "Explore our projects",
+    "cta_secondary": "Contact us",
     "trust_stats": [
       {
         "id": "ts1",
@@ -154,20 +154,20 @@ export const pages = {
       },
       {
         "id": "svc2",
-        "title": "INDEPENDENT VILLAS",
+        "title": "Independent Villas",
         "description": "Experience elegant living with thoughtfully designed independent villas.\nPremium 2 & 3 BHK Villas\nModern Architecture\nQuality Construction\nCustomised Villa Options",
         "image_slot": "pages/services/approved-plots"
       },
       {
         "id": "svc3",
-        "title": "APARTMENTS",
+        "title": "Apartments",
         "description": "Discover comfortable urban living with quality residential apartments.\nModern Living Spaces\nSmart Floor Plans\nQuality Construction\nConvenient Locations",
         "image_slot": "pages/services/construction"
       }
     ]
   },
   "why_us": {
-    "heading": "Why Choose Kalki Foundations",
+    "heading": "Why choose Kalki Foundations",
     "subheading": "We believe every property transaction should be built on trust, clarity and commitment.",
     "points": [
       {
@@ -203,14 +203,14 @@ export const pages = {
     ]
   },
   "cta": {
-    "heading": "Let's Find the Right Property for You.",
+    "heading": "Let's find the right property for you.",
     "subheading": "Our team is here to help you find the perfect property with trust, transparency and professional guidance."
   }
 }),
   "projects": schemas.pages.projects.parse({
   "hero": {
-    "heading": "Our ongoing\n Projects",
-    "subheading": "\"Explore our ongoing residential developments across Chennai, thoughtfully planned to offer quality plots, reliable documentation and excellent investment opportunities.\""
+    "heading": "Our ongoing projects",
+    "subheading": "Explore our ongoing residential developments across Chennai, thoughtfully planned to offer quality plots, reliable documentation and excellent investment opportunities."
   },
   "notice": "Project details, photographs and specifications will be updated as projects are confirmed and verified. Contact us to enquire about current and upcoming projects.",
   "items": [
@@ -218,32 +218,91 @@ export const pages = {
       "id": "prj1",
       "name": "Sri Ram Garden",
       "location": "Padappai, Chennai",
-      "type": "PADAPPAI.CHENNAI",
-      "status": "Enquire for Details",
-      "description": "A THOUGHTFULLY PLANNED RESIDENTIAL LAYOUT IN PADAPPAI, CHENNAI\n\nDiscover the perfect place to build your dream home with a well-planned residential layout in Padappai.\n\nPROJECT DETAILS\n\n- Total Plots: 32\n\n- Project Status: Launched\n\n- Registration: Ready to Register\n\n- Construction: Ready to Start Construction\n\n- DTCP Approval No.: 63/2024\n\n- RERA Registration No.: TN/1/LAYOUT/2918/2024\n\nChoose your preferred plot size and customise your dream villa to match your lifestyle and budget.\n\nYour Dream Home Begins Here!\n\nContact us today for current plot availability, sizes and pricing.\n\nKALKI FOUNDATIONS\n\nBuilding Trust, Creating Legacy.",
+      "type": "Residential plots",
+      "status": "Launched",
+      "description": "A well-planned residential layout in Padappai. Choose your preferred plot size and customise your dream villa to match your lifestyle and budget.",
+      "facts": [
+        {
+          "label": "Total plots",
+          "value": "32"
+        },
+        {
+          "label": "Registration",
+          "value": "Ready to register"
+        },
+        {
+          "label": "Construction",
+          "value": "Ready to start"
+        },
+        {
+          "label": "DTCP approval no.",
+          "value": "63/2024"
+        },
+        {
+          "label": "RERA registration no.",
+          "value": "TN/1/LAYOUT/2918/2024"
+        }
+      ],
+      "nearby": [],
       "image_slot": "pages/home/project-1"
     },
     {
       "id": "prj2",
-      "name": "kothari nagar",
-      "location": "Hasthinapuram, Chrompet,  Chennai",
-      "type": "HAsthinapuram.chrompet",
-      "status": "Enquire for Details",
-      "description": "A WELL-PLANNED LAND DEVELOPMENT PROJECT\n\nDiscover a great opportunity to own a plot in a strategically connected residential location, featuring well-demarcated plots and essential infrastructure.\n\nYour Space. Your Style. Your Budget.\n\nConveniently connected to:\n\n- Hasthinapuram\n\n- Kovilambakkam\n\n- Nanmangalam\n\n- Chrompet\n\n- Sembakkam\n\nPROJECT HIGHLIGHTS\n\n- Landmark: Just a short walk from Zion International School, Sembakkam\n\n- Total Plots: 30\n\n- Project Status: Launched\n\n- Construction: Ready to Start Construction\n\n- RERA Registration No.: TN RERA/29/LO/2627/2026\n\nChoose your ideal plot and create a home that perfectly matches your lifestyle and budget.\n\nContact us today for complete project details, plot availability, sizes and pricing.\n\nKALKI FOUNDATIONS\n\nBuilding Trust, Creating Legacy.",
+      "name": "Kothari Nagar",
+      "location": "Hasthinapuram, Chrompet, Chennai",
+      "type": "Residential plots",
+      "status": "Launched",
+      "description": "A strategically connected residential location with well-demarcated plots and essential infrastructure, just a short walk from Zion International School, Sembakkam.",
+      "facts": [
+        {
+          "label": "Total plots",
+          "value": "30"
+        },
+        {
+          "label": "Construction",
+          "value": "Ready to start"
+        },
+        {
+          "label": "RERA registration no.",
+          "value": "TN RERA/29/LO/2627/2026"
+        }
+      ],
+      "nearby": [
+        "Hasthinapuram",
+        "Kovilambakkam",
+        "Nanmangalam",
+        "Chrompet",
+        "Sembakkam"
+      ],
       "image_slot": "pages/home/project-2"
     },
     {
       "id": "prj3",
-      "name": "Kalki avenue II",
+      "name": "Kalki Avenue II",
       "location": "Guduvanchery, Chennai",
-      "type": "Guduvanchery",
-      "status": "Enquire for Details",
-      "description": "QUALITY RESIDENTIAL PLOTS IN   GUDUVANCHERY\n\nDiscover the perfect opportunity to own a residential plot in Guduvanchery Village, conveniently located near Guduvanchery Bus & Railway Stations .\n\nA thoughtfully planned location offering an opportunity to build your dream home according to your preferences and specifications.\n\nPROJECT HIGHLIGHTS\n\n- Location:  Guduvanchery\n\n- Total Available Plots: 4\n\n- Approval: DTCP Approved\n\n- DTCP Approval No.: ம.வ.ந.ஊ.இ.எண்: 428/98\n\nChoose your ideal plot and create a home that reflects your lifestyle, needs and budget.\n\nContact us today to learn more about this project, available plots, pricing and upcoming developments.\n\nKALKI FOUNDATIONS\n\nBuilding Trust, Creating Legacy.",
+      "type": "Residential plots",
+      "status": "Enquire for details",
+      "description": "Residential plots in Guduvanchery Village, conveniently located near Guduvanchery bus and railway stations. Build your dream home to your own preferences and specifications.",
+      "facts": [
+        {
+          "label": "Available plots",
+          "value": "4"
+        },
+        {
+          "label": "Approval",
+          "value": "DTCP approved"
+        },
+        {
+          "label": "DTCP approval no.",
+          "value": "ம.வ.ந.ஊ.இ.எண்: 428/98"
+        }
+      ],
+      "nearby": [],
       "image_slot": "pages/home/project-3"
     }
   ],
   "cta": {
-    "heading": "Interested in Our Projects?",
+    "heading": "Interested in our projects?",
     "subheading": "Contact us for verified project details, current availability and pricing."
   }
 }),
@@ -291,13 +350,13 @@ export const pages = {
     }
   ],
   "cta": {
-    "heading": "Interested in Any of Our Services?",
+    "heading": "Interested in any of our services?",
     "subheading": "Connect with us today for a no-obligation consultation. Our team is ready to help."
   }
 }),
   "whyus": schemas.pages.whyus.parse({
   "hero": {
-    "heading": "Why Choose Kalki Foundations",
+    "heading": "Why choose Kalki Foundations",
     "subheading": "We are committed to making your property journey transparent, reliable and rewarding."
   },
   "intro": "At Kalki Foundations, we understand that buying property is one of the most significant decisions of your life. That is why we have built our entire business around the values that matter most to our customers.",
@@ -334,13 +393,13 @@ export const pages = {
     },
     {
       "id": "r6",
-      "title": "LONG-TERM relationships",
+      "title": "Long-term Relationships",
       "detail": "Every decision we make is guided by what is best for our customers. We build long-term relationships, not just one-time transactions.",
       "icon": "handshake"
     }
   ],
   "cta": {
-    "heading": "Ready to Start Your Property Journey?",
+    "heading": "Ready to start your property journey?",
     "subheading": "Contact us today and experience the Kalki Foundations difference."
   }
 }),

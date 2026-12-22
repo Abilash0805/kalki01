@@ -1,17 +1,23 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
-import { Link } from 'react-router';
-import { motion } from 'motion/react';
+import { ArrowUpRight } from 'lucide-react';
+import { useEffect } from 'react';
+import { Link, useLocation } from 'react-router';
+import CtaBand from '@/components/CtaBand';
 import PageHero from '@/components/motion/PageHero';
-import Reveal3D from '@/components/motion/Reveal3D';
-import TiltCard from '@/components/motion/TiltCard';
-import Magnetic from '@/components/motion/Magnetic';
-import { projects, site } from '@/content';
+import { projects } from '@/content';
 import { mediaUrl } from '@/lib/media';
-
-const fadeUp = { hidden: { opacity: 0, y: 28 }, visible: { opacity: 1, y: 0, transition: { duration: 0.65, ease: 'easeOut' as const } } } as const;
-const stagger = { hidden: {}, visible: { transition: { staggerChildren: 0.12 } } } as const;
+import { cn } from '@/lib/utils';
 
 export default function ProjectsPage() {
+  const { hash } = useLocation();
+
+  // Arriving from a project card: go to that project once the page has settled.
+  useEffect(() => {
+    if (!hash) return;
+    const id = window.setTimeout(() => document.getElementById(hash.slice(1))?.scrollIntoView({ behavior: 'smooth' }), 450);
+    return () => window.clearTimeout(id);
+  }, [hash]);
+
   return (
     <>
       <Helmet>
@@ -21,71 +27,44 @@ export default function ProjectsPage() {
         <meta property="og:description" content="Real estate and construction projects by Kalki Foundations in Chennai, Tamil Nadu." />
         <meta property="og:type" content="website" />
       </Helmet>
-
       <main>
-        {/* Hero */}
-        <PageHero eyebrow="Our Work" heading={projects.hero.heading} subheading={projects.hero.subheading} />
+        <PageHero heading={projects.hero.heading} subheading={projects.hero.subheading} />
 
-        {/* Notice */}
-        <div className="bg-[hsl(var(--muted))] border-b border-[hsl(var(--border))]">
-          <div className="max-w-7xl mx-auto px-6 md:px-10 py-4">
-            <p className="text-[hsl(var(--muted-foreground))] text-sm text-center">{projects.notice}</p>
-          </div>
-        </div>
-
-        {/* Projects */}
-        <section className="bg-[hsl(var(--background))] py-24 md:py-32">
-          <div className="max-w-7xl mx-auto px-6 md:px-10">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-              {projects.items.map((prj, i) =>
-              <Reveal3D key={prj.id} offset={(i % 3) * 0.5}>
-                <TiltCard max={7} className="group overflow-hidden border border-[hsl(var(--border))] bg-[hsl(var(--card))] transition-colors duration-500 hover:border-[hsl(var(--primary))]">
-                  <div className="relative overflow-hidden h-60">
-                    <img src={mediaUrl(prj.image_slot)} alt={prj.name} className="w-full h-full object-cover scale-110 transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-100" loading="lazy" width={600} height={400} />
-                    <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
-                    <div className="absolute top-4 left-4" style={{ transform: 'translateZ(30px)' }}>
-                      <span className="bg-[hsl(var(--primary))] text-xs tracking-widest uppercase px-3 py-1 font-bold" style={{ color: "#222222" }}>{prj.type}</span>
+        {projects.items.map((p, i) => (
+          <section key={p.id} id={p.id} aria-labelledby={`${p.id}-name`} className={cn('kf-gutter kf-section', i % 2 && 'bg-mist')}>
+            <div className="grid gap-10 lg:grid-cols-2 lg:gap-20 items-start">
+              <div className="lg:sticky lg:top-28 overflow-hidden rounded-3xl aspect-square">
+                <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster`} loading={i ? 'lazy' : 'eager'} width={1254} height={1254} className="h-full w-full object-cover" />
+              </div>
+              <div>
+                <h2 id={`${p.id}-name`} className="kf-h2 text-ink">{p.name}</h2>
+                <p className="text-xl text-ink/75 mt-3">{p.location}</p>
+                <p className="text-lg text-ink/75 leading-relaxed mt-7 mb-9 max-w-xl">{p.description}</p>
+                <dl className="border-b border-ink/15">
+                  {[{ label: 'Type', value: p.type }, { label: 'Status', value: p.status }, ...p.facts].map((f) => (
+                    <div key={f.label} className="flex flex-wrap justify-between gap-x-6 gap-y-1 border-t border-ink/15 py-4">
+                      <dt className="text-ink/70">{f.label}</dt>
+                      <dd className="font-semibold text-ink">{f.value}</dd>
                     </div>
+                  ))}
+                </dl>
+                {p.nearby.length > 0 && (
+                  <div className="mt-7">
+                    <h3 className="text-ink/70 mb-3">Conveniently connected to</h3>
+                    <ul className="flex flex-wrap gap-2">
+                      {p.nearby.map((n) => <li key={n} className="rounded-full border border-ink/20 px-4 py-1.5 text-ink">{n}</li>)}
+                    </ul>
                   </div>
-                  <div className="p-7" style={{ transform: 'translateZ(40px)' }}>
-                    <div className="w-8 h-0.5 bg-[hsl(var(--primary))] mb-4 transition-all duration-700 group-hover:w-20" />
-                    <h2 style={{ whiteSpace: 'pre-line' }} className="font-heading text-lg font-bold text-[hsl(var(--foreground))] uppercase mb-1">{prj.name}</h2>
-                    <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--primary))] text-xs font-semibold tracking-wide mb-3">{prj.location}</p>
-                    <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed mb-5">{prj.description}</p>
-                    <div className="flex items-center justify-between">
-                      <span style={{ whiteSpace: 'pre-line' }} className="text-xs font-bold tracking-widest uppercase text-[hsl(var(--muted-foreground))] border border-[hsl(var(--border))] px-3 py-1">{prj.status}</span>
-                      <Link to="/contact" className="group/l inline-flex items-center gap-1 text-xs font-bold tracking-widest uppercase text-[hsl(var(--primary))]">
-                        Enquire Now <span className="transition-transform duration-500 group-hover/l:translate-x-1">→</span>
-                      </Link>
-                    </div>
-                  </div>
-                </TiltCard>
-              </Reveal3D>
-              )}
+                )}
+                <Link to={`/contact?interest=${encodeURIComponent(p.name)}`} className="kf-btn kf-btn-ink mt-9">Ask about {p.name} <ArrowUpRight size={18} className="kf-arrow" /></Link>
+              </div>
             </div>
-          </div>
-        </section>
+          </section>
+        ))}
 
-        {/* CTA */}
-        <section className="bg-[hsl(var(--footer-bg))] py-20">
-          <div className="max-w-4xl mx-auto px-6 md:px-10 text-center">
-            <motion.div initial="hidden" whileInView="visible" viewport={{ once: true, margin: '-80px' }} variants={stagger}>
-              <motion.h2 style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="font-heading text-3xl md:text-4xl font-bold text-white uppercase leading-tight mb-4">{projects.cta.heading}</motion.h2>
-              <motion.p style={{ whiteSpace: 'pre-line' }} variants={fadeUp} className="text-white/60 text-lg mb-8">{projects.cta.subheading}</motion.p>
-              <motion.div variants={fadeUp} className="flex flex-wrap gap-4 justify-center">
-                <Magnetic>
-                <Link to="/contact" className="px-8 py-3.5 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase hover:bg-[hsl(var(--primary))]/90 transition-colors">
-                  Send Enquiry
-                </Link>
-                </Magnetic>
-                <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="px-8 py-3.5 border border-white/40 text-white font-bold text-xs tracking-widest uppercase hover:border-[hsl(var(--primary))] hover:text-[hsl(var(--primary))] transition-colors">
-                  WhatsApp Us
-                </a>
-              </motion.div>
-            </motion.div>
-          </div>
-        </section>
+        <p className="kf-gutter pb-16 text-ink/70 max-w-none">{projects.notice}</p>
+        <CtaBand heading={projects.cta.heading} subheading={projects.cta.subheading} />
       </main>
-    </>);
-
+    </>
+  );
 }

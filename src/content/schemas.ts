@@ -88,6 +88,11 @@ export const schemas = {
         "type": z.string(),
         "status": z.string(),
         "description": z.string(),
+        "facts": z.array(z.object({
+          "label": z.string(),
+          "value": z.string()
+        })),
+        "nearby": z.array(z.string()),
         "image_slot": z.string()
       })),
       "cta": z.object({

@@ -1,3 +1,4 @@
+import '@fontsource-variable/archivo/wdth.css';
 import { StrictMode } from 'react';
 import { createRoot, hydrateRoot } from 'react-dom/client';
 import { HelmetProvider } from '@dr.pogodin/react-helmet';

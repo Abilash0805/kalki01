@@ -1,422 +1,173 @@
 import { Helmet } from '@dr.pogodin/react-helmet';
+import { ArrowUpRight, Plus } from 'lucide-react';
+import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useRef, useState } from 'react';
 import { Link } from 'react-router';
-import {
-  motion,
-  useMotionValue,
-  useReducedMotion,
-  useScroll,
-  useSpring,
-  useTransform,
-  type MotionValue,
-} from 'motion/react';
-import { useRef, type PointerEvent } from 'react';
-import { Shield, Heart, Star, CheckCircle, Users, Handshake, MessageCircle, Phone, Mail, ArrowUpRight, ArrowDown } from 'lucide-react';
-import { home, projects, site } from '@/content';
-import { mediaUrl } from '@/lib/media';
+import CtaBand from '@/components/CtaBand';
+import ProjectCard from '@/components/ProjectCard';
+import LandToHome from '@/components/motion/LandToHome';
+import ScrollWords from '@/components/motion/ScrollWords';
 import SplitText from '@/components/motion/SplitText';
-import SectionHeading from '@/components/motion/SectionHeading';
-import TiltCard from '@/components/motion/TiltCard';
-import Reveal3D from '@/components/motion/Reveal3D';
-import Magnetic from '@/components/motion/Magnetic';
-import VelocityMarquee from '@/components/motion/VelocityMarquee';
+import { about, home, projects } from '@/content';
+import { mediaUrl } from '@/lib/media';
+import { cn } from '@/lib/utils';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
 
-const whyIcons: Record<string, React.ReactNode> = {
-  w1: <Shield size={26} />, w2: <Heart size={26} />, w3: <Star size={26} />,
-  w4: <CheckCircle size={26} />, w5: <Users size={26} />, w6: <Handshake size={26} />
-};
-
-/* ───────────────────────── HERO ─────────────────────────
-   Pinned for a beat of scroll: the whole frame tilts back in 3D and shrinks into
-   a rounded card while the copy flies toward the viewer and dissolves. The photo
-   also drifts against the pointer for depth. */
+/** Full-screen aerial that settles on load, then draws in to a rounded frame on scroll. */
 function Hero() {
   const ref = useRef<HTMLElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  const p = useSpring(scrollYProgress, { stiffness: 80, damping: 30, mass: 0.5 });
-
-  const frameScale = useTransform(p, [0, 1], [1, reduce ? 1 : 0.82]);
-  const frameRotateX = useTransform(p, [0, 1], [0, reduce ? 0 : 16]);
-  const frameRadius = useTransform(p, [0, 0.6], [0, reduce ? 0 : 36]);
-  const frameY = useTransform(p, [0, 1], ['0%', reduce ? '0%' : '4%']);
-  const imgScale = useTransform(p, [0, 1], [1.12, reduce ? 1.12 : 1.4]);
-  const copyY = useTransform(p, [0, 1], [0, reduce ? 0 : -160]);
-  const copyZ = useTransform(p, [0, 1], [0, reduce ? 0 : 260]);
-  const copyOpacity = useTransform(p, [0, 0.55], [1, 0]);
-  const veil = useTransform(p, [0, 1], [0.15, 0.55]);
-
-  // Pointer parallax
-  const mx = useMotionValue(0);
-  const my = useMotionValue(0);
-  const smx = useSpring(mx, { stiffness: 60, damping: 20 });
-  const smy = useSpring(my, { stiffness: 60, damping: 20 });
-  const imgX = useTransform(smx, (v) => v * -26);
-  const imgY = useTransform(smy, (v) => v * -18);
-  const copyTiltY = useTransform(smx, (v) => v * 4);
-  const copyTiltX = useTransform(smy, (v) => v * -3);
-
-  const onMove = (e: PointerEvent<HTMLElement>) => {
-    if (e.pointerType === 'touch' || reduce) return;
-    mx.set(e.clientX / window.innerWidth - 0.5);
-    my.set(e.clientY / window.innerHeight - 0.5);
-  };
+  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end start'] });
+  const clipPath = useTransform(scrollYProgress, [0, 0.8], reduce ? ['inset(0% 0% round 0px)', 'inset(0% 0% round 0px)'] : ['inset(0% 0% round 0px)', 'inset(0% 4% round 40px)']);
+  const imgY = useTransform(scrollYProgress, [0, 1], ['0%', reduce ? '0%' : '18%']);
+  const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : -70]);
 
   return (
-    <section ref={ref} onPointerMove={onMove} className="relative h-[180vh] bg-[hsl(var(--footer-bg))]">
-      <div className="sticky top-0 h-screen overflow-hidden" style={{ perspective: 1400, perspectiveOrigin: '50% 100%' }}>
-        <motion.div
-          style={{ scale: frameScale, rotateX: frameRotateX, borderRadius: frameRadius, y: frameY, transformOrigin: '50% 100%' }}
-          className="relative h-full w-full overflow-hidden kf-grain will-change-transform shadow-[0_60px_120px_-40px_rgba(0,0,0,0.8)]"
-        >
+    <section ref={ref} className="relative h-[100svh] min-h-[34rem] text-white">
+      <motion.div style={{ clipPath }} className="absolute inset-0 overflow-hidden bg-pine">
+        <motion.div style={{ y: imgY }} className="absolute inset-0">
           <motion.img
             src={mediaUrl('pages/home/hero')}
-            alt="Kalki Foundations — Premium Real Estate in Chennai"
-            className="absolute inset-0 w-full h-full object-cover"
-            style={{ scale: imgScale, x: imgX, y: imgY }}
-            initial={{ filter: 'brightness(0.3) blur(12px)' }}
-            animate={{ filter: 'brightness(1) blur(0px)', transitionEnd: { filter: 'none' } }}
-            transition={{ duration: 1.8, ease: EASE }}
+            srcSet={`${mediaUrl('pages/home/hero-small')} 1100w, ${mediaUrl('pages/home/hero')} 2000w`}
+            sizes="100vw"
+            alt="Aerial view of tree-lined homes in a planned residential community"
+            className="h-full w-full object-cover"
+            initial={{ scale: reduce ? 1 : 1.22 }}
+            animate={{ scale: 1 }}
+            transition={{ duration: 2.4, ease: EASE }}
             fetchPriority="high"
-            loading="eager"
-            width={1920}
-            height={1080}
+            width={2000}
+            height={1498}
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/45 to-black/25 pointer-events-none" />
-          <motion.div className="absolute inset-0 bg-black pointer-events-none" style={{ opacity: veil }} />
-          <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_20%_100%,rgba(232,193,13,0.22),transparent_55%)] pointer-events-none" />
-          {/* Darkens the strip behind the header so the logo and menu stay legible */}
-          <div aria-hidden className="absolute inset-x-0 top-0 h-56 bg-gradient-to-b from-black/75 via-black/35 to-transparent pointer-events-none" />
+        </motion.div>
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,26,20,0.94)_0%,rgba(8,26,20,0.62)_42%,rgba(8,26,20,0.16)_72%,rgba(8,26,20,0.55)_100%)]" />
+      </motion.div>
 
-          <div className="relative z-10 h-full" style={{ perspective: 1000 }}>
-            {/* Copy sits in the space below the fixed header (h-24 / md:h-28) and is
-                sized against viewport height, so it never runs up under the menu. */}
-            <motion.div
-              style={{ y: copyY, z: copyZ, opacity: copyOpacity, rotateX: copyTiltX, rotateY: copyTiltY }}
-              className="max-w-7xl mx-auto h-full px-6 md:px-10 pt-24 md:pt-28 pb-6 md:pb-8 w-full flex flex-col"
-            >
-              <div className="flex-1 min-h-0 flex flex-col justify-center max-w-4xl py-[2vh]">
-                <motion.p
-                  initial={{ opacity: 0, letterSpacing: '1em' }}
-                  animate={{ opacity: 1, letterSpacing: '0.35em' }}
-                  transition={{ duration: 1.4, delay: 0.2, ease: EASE }}
-                  className="text-[10px] md:text-xs uppercase font-bold mb-[2.5vh] flex items-center gap-3"
-                  style={{ color: '#e8c10d' }}
-                >
-                  <motion.span initial={{ scaleX: 0 }} animate={{ scaleX: 1 }} transition={{ duration: 1, delay: 0.5, ease: EASE }} className="inline-block w-12 h-px bg-[#e8c10d] origin-left" />
-                  Chennai's Trusted Real Estate Partner
-                </motion.p>
-                <h1 className="font-heading text-[clamp(2.3rem,min(7vw,8.5vh),6.25rem)] font-bold text-white leading-[1] tracking-tight mb-[3vh] uppercase">
-                  <SplitText text={home.hero.headline} delay={0.35} />
-                  <SplitText text={home.hero.headline2} delay={0.6} className="kf-gold-text" />
-                </h1>
-                <motion.p
-                  style={{ whiteSpace: 'pre-line' }}
-                  initial={{ opacity: 0, y: 30, filter: 'blur(10px)' }}
-                  animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
-                  transition={{ duration: 1.1, delay: 1, ease: EASE }}
-                  className="text-white/75 text-[clamp(0.95rem,min(1.5vw,2.2vh),1.2rem)] leading-relaxed max-w-xl mb-[4vh]"
-                >
-                  {home.hero.subheadline}
-                </motion.p>
-                <motion.div
-                  initial={{ opacity: 0, y: 24 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ duration: 0.9, delay: 1.2, ease: EASE }}
-                  className="flex flex-wrap gap-3 md:gap-4"
-                >
-                  <Magnetic>
-                    <Link to="/projects" className="group relative inline-flex items-center gap-2 overflow-hidden px-6 md:px-8 py-3.5 md:py-4 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase">
-                      <span className="absolute inset-0 bg-[#f5df1f] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-                      <span className="relative">{home.hero.cta_primary}</span>
-                      <ArrowUpRight size={16} className="relative transition-transform duration-500 group-hover:rotate-45" />
-                    </Link>
-                  </Magnetic>
-                  <Magnetic>
-                    <Link to="/contact" className="group relative inline-flex overflow-hidden px-6 md:px-8 py-3.5 md:py-4 border border-white/60 text-white font-bold text-xs tracking-widest uppercase">
-                      <span className="absolute inset-0 bg-white translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-                      <span className="relative group-hover:text-black transition-colors duration-500">{home.hero.cta_secondary}</span>
-                    </Link>
-                  </Magnetic>
-                </motion.div>
-              </div>
-
-              <div className="shrink-0 border-t border-white/15 pt-5 md:pt-6 flex items-end justify-between gap-8 [@media(max-height:620px)]:hidden">
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-x-10 md:gap-x-14 gap-y-4">
-                  {home.hero.trust_stats.map((s, i) => (
-                    <motion.div
-                      key={s.id}
-                      initial={{ opacity: 0, y: 30, rotateX: -60 }}
-                      animate={{ opacity: 1, y: 0, rotateX: 0 }}
-                      transition={{ duration: 0.9, delay: 1.35 + i * 0.1, ease: EASE }}
-                      className="flex flex-col"
-                    >
-                      <span style={{ whiteSpace: 'pre-line' }} className="font-heading text-base md:text-xl font-bold text-[hsl(var(--primary))] uppercase">{s.value}</span>
-                      <span style={{ whiteSpace: 'pre-line' }} className="text-white/55 text-[10px] md:text-xs tracking-widest uppercase mt-0.5">{s.label}</span>
-                    </motion.div>
-                  ))}
-                </div>
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 1.9, duration: 1 }}
-                  className="hidden md:flex items-center gap-3 text-white/50 text-[10px] tracking-[0.4em] uppercase"
-                >
-                  <span>Scroll</span>
-                  <span className="relative block h-10 w-px bg-white/20 overflow-hidden">
-                    <motion.span
-                      className="absolute left-0 top-0 w-px h-1/2 bg-[#e8c10d]"
-                      animate={{ y: ['-100%', '200%'] }}
-                      transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
-                    />
-                  </span>
-                  <ArrowDown size={12} />
-                </motion.div>
-              </div>
-            </motion.div>
+      <motion.div style={{ y: copyY }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12">
+        <h1 className="kf-display">
+          <SplitText text={home.hero.headline} delay={0.25} />
+          <SplitText text={home.hero.headline2} delay={0.4} />
+        </h1>
+        <motion.div
+          initial={{ opacity: 0, y: 24 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 1, delay: 0.75, ease: EASE }}
+          className="mt-6 md:mt-9 flex flex-col lg:flex-row lg:items-end justify-between gap-7"
+        >
+          <p className="text-white/85 text-base md:text-lg leading-relaxed max-w-xl">{home.hero.subheadline}</p>
+          <div className="flex flex-wrap gap-3 shrink-0">
+            <Link to="/projects" className="kf-btn kf-btn-gold">{home.hero.cta_primary} <ArrowUpRight size={18} className="kf-arrow" /></Link>
+            <Link to="/contact" className="kf-btn kf-btn-line-light">{home.hero.cta_secondary}</Link>
           </div>
         </motion.div>
-      </div>
+      </motion.div>
     </section>
   );
 }
 
-/* ─────────────────── SERVICES: 3D CARD STACK ───────────────────
-   Each card pins under the header; as the next one slides over it, the card
-   underneath tips back and sinks into depth. */
-function StackCard({ svc, index, total, progress }: { svc: (typeof home.services.items)[number]; index: number; total: number; progress: MotionValue<number> }) {
-  const reduce = useReducedMotion();
-  const cardRef = useRef<HTMLDivElement>(null);
-  const { scrollYProgress: inner } = useScroll({ target: cardRef, offset: ['start end', 'start start'] });
-  const imgScale = useTransform(inner, [0, 1], [1.5, 1]);
-  const start = index / total;
-  const targetScale = 1 - (total - index - 1) * 0.06;
-  const scale = useTransform(progress, [start, 1], [1, reduce ? 1 : targetScale]);
-  const rotateX = useTransform(progress, [start, Math.min(1, start + 1 / total), 1], [0, reduce ? 0 : -6, reduce ? 0 : -10]);
-  // Darken with an overlay's opacity (compositor-only) rather than a CSS filter.
-  const shade = useTransform(progress, [start, 1], [0, index === total - 1 ? 0 : 0.45]);
-
-  const [intro, ...bullets] = svc.description.split('\n');
-
+function Intro() {
   return (
-    <div ref={cardRef} className="sticky top-[12vh] md:top-[14vh] h-[78vh] md:h-[72vh] flex items-start justify-center" style={{ perspective: 1600 }}>
-      <motion.article
-        style={{ scale, rotateX, top: `${index * 22}px`, transformOrigin: '50% 0%' }}
-        className="relative w-full h-full grid grid-cols-1 md:grid-cols-[1.15fr_1fr] overflow-hidden bg-[hsl(var(--footer-bg))] text-white shadow-[0_40px_100px_-30px_rgba(0,0,0,0.55)] border border-white/10 will-change-transform"
-      >
-        <div className="relative overflow-hidden h-[26vh] md:h-full">
-          <motion.img src={mediaUrl(svc.image_slot)} alt={svc.title} style={{ scale: imgScale }} className="absolute inset-0 w-full h-full object-cover" loading="lazy" width={900} height={700} />
-          <div className="absolute inset-0 bg-gradient-to-r from-transparent to-black/40" />
-        </div>
-        <div className="relative flex flex-col justify-center p-6 md:p-14">
-          <span className="text-[10px] tracking-[0.4em] uppercase text-[hsl(var(--primary))] font-bold mb-2 md:mb-4">0{index + 1} / 0{total}</span>
-          <h3 className="font-heading text-2xl md:text-5xl font-bold uppercase leading-tight mb-3 md:mb-5">{svc.title}</h3>
-          <p className="text-white/65 text-sm md:text-base leading-relaxed mb-4 md:mb-6">{intro}</p>
-          <ul className="space-y-1.5 md:space-y-2.5 mb-5 md:mb-8">
-            {bullets.map((b, i) => (
-              <motion.li
-                key={b}
-                initial={{ opacity: 0, x: 30 }}
-                whileInView={{ opacity: 1, x: 0 }}
-                viewport={{ once: true, margin: '-40px' }}
-                transition={{ duration: 0.7, delay: 0.1 + i * 0.08, ease: EASE }}
-                className="flex items-center gap-3 text-sm text-white/80"
-              >
-                <span className="h-px w-5 bg-[hsl(var(--primary))]" />
-                {b}
-              </motion.li>
-            ))}
-          </ul>
-          <Link to="/contact" className="group inline-flex items-center gap-2 text-xs font-bold tracking-widest uppercase text-[hsl(var(--primary))] w-fit">
-            Enquire Now
-            <ArrowUpRight size={16} className="transition-transform duration-500 group-hover:rotate-45" />
-          </Link>
-        </div>
-        <motion.div aria-hidden className="pointer-events-none absolute inset-0 bg-black z-10" style={{ opacity: shade }} />
-      </motion.article>
-    </div>
+    <section className="kf-gutter kf-section">
+      <ScrollWords text={about.intro.body2} className="text-[clamp(1.6rem,3.7vw,3.4rem)] leading-[1.18] tracking-[-0.03em] font-medium text-ink max-w-[21em]" />
+      <Link to="/about" className="kf-btn kf-btn-line-dark mt-10 md:mt-14">About Kalki Foundations <ArrowUpRight size={18} className="kf-arrow" /></Link>
+    </section>
   );
 }
 
-function ServicesStack() {
-  const ref = useRef<HTMLDivElement>(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
+/** Three photo panels; the chosen one opens to show its details. */
+function Services() {
+  const [open, setOpen] = useState(0);
   const items = home.services.items;
   return (
-    <section className="relative bg-[hsl(var(--background))] pt-28 md:pt-36 pb-24">
-      <div className="max-w-7xl mx-auto px-6 md:px-10">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-16">
-          <SectionHeading eyebrow="What We Do" heading={home.services.heading} subheading={home.services.subheading} />
-          <Magnetic>
-            <Link to="/services" className="group relative inline-flex overflow-hidden px-8 py-4 border border-[hsl(var(--primary))] text-[hsl(var(--primary))] font-bold text-xs tracking-widest uppercase shrink-0">
-              <span className="absolute inset-0 bg-[hsl(var(--primary))] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-              <span className="relative group-hover:text-[hsl(var(--primary-foreground))] transition-colors duration-500">View All Services</span>
-            </Link>
-          </Magnetic>
+    <section className="kf-gutter kf-section">
+      <div className="flex flex-wrap items-end justify-between gap-6 mb-10 md:mb-14">
+        <div>
+          <h2 className="kf-h2 text-ink mb-3">{home.services.heading}</h2>
+          <p className="text-lg text-ink/70 max-w-xl">{home.services.subheading}</p>
         </div>
-        <div ref={ref} className="relative">
-          {items.map((svc, i) => (
-            <StackCard key={svc.id} svc={svc} index={i} total={items.length} progress={scrollYProgress} />
-          ))}
-        </div>
+        <Link to="/services" className="kf-btn kf-btn-line-dark">All services <ArrowUpRight size={18} className="kf-arrow" /></Link>
       </div>
-    </section>
-  );
-}
-
-/* ─────────────────── PROJECTS: FEATURED LAUNCHES ───────────────────
-   Clean three-up grid: each card swings in from depth as it scrolls into view
-   and tilts toward the pointer. Posters are shown uncluttered, details below. */
-function ProjectsShowcase() {
-  return (
-    <section className="relative bg-[hsl(var(--footer-bg))] py-28 md:py-36 overflow-hidden">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(ellipse_at_50%_0%,rgba(232,193,13,0.12),transparent_60%)]" />
-      <div className="relative max-w-7xl mx-auto px-6 md:px-10">
-        <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-8 mb-16">
-          <SectionHeading eyebrow="Featured Projects" heading="Current Launches" subheading={projects.hero.subheading.replace(/^"|"$/g, '')} dark />
-          <Magnetic>
-            <Link to="/projects" className="group relative inline-flex overflow-hidden px-8 py-4 border border-[hsl(var(--primary))] text-[hsl(var(--primary))] font-bold text-xs tracking-widest uppercase shrink-0">
-              <span className="absolute inset-0 bg-[hsl(var(--primary))] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-              <span className="relative group-hover:text-[hsl(var(--primary-foreground))] transition-colors duration-500">View All Projects</span>
-            </Link>
-          </Magnetic>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
-          {projects.items.map((prj, i) => (
-            <Reveal3D key={prj.id} offset={(i % 3) * 0.5}>
-              <TiltCard max={6} className="group h-full">
-                <Link to="/projects" className="flex flex-col h-full bg-white/[0.03] border border-white/10 hover:border-[hsl(var(--primary))]/70 transition-colors duration-500 overflow-hidden">
-                  <div className="relative aspect-[4/5] overflow-hidden bg-black">
-                    <img
-                      src={mediaUrl(prj.image_slot)}
-                      alt={prj.name}
-                      className="absolute inset-0 w-full h-full object-cover object-top transition-transform duration-[1.2s] ease-[cubic-bezier(0.16,1,0.3,1)] group-hover:scale-105"
-                      loading="lazy"
-                      width={600}
-                      height={750}
-                    />
-                    <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/70 to-transparent" />
-                  </div>
-                  <div className="flex flex-col flex-1 p-6 md:p-7" style={{ transform: 'translateZ(30px)' }}>
-                    <p className="text-[hsl(var(--primary))] text-[11px] font-semibold tracking-[0.25em] uppercase mb-2">{prj.location}</p>
-                    <h3 className="font-heading text-xl md:text-2xl font-bold text-white uppercase leading-tight mb-5">{prj.name}</h3>
-                    <div className="mt-auto flex items-center justify-between border-t border-white/10 pt-4">
-                      <span className="text-[10px] tracking-widest uppercase text-white/50 font-semibold">{prj.status}</span>
-                      <span className="inline-flex items-center gap-1.5 text-xs font-bold tracking-widest uppercase text-white/80 group-hover:text-[hsl(var(--primary))] transition-colors">
-                        Explore <ArrowUpRight size={15} className="transition-transform duration-500 group-hover:rotate-45" />
-                      </span>
+      <div className="flex flex-col lg:flex-row gap-3 lg:h-[min(76vh,680px)]">
+        {items.map((s, i) => {
+          const on = open === i;
+          const [intro, ...points] = s.description.split('\n');
+          return (
+            <article
+              key={s.id}
+              onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(i)}
+              className={cn('relative overflow-hidden rounded-3xl bg-pine text-white transition-[flex-grow,height] duration-700 ease-out lg:h-full lg:basis-0 min-w-0', on ? 'h-[38rem] lg:grow-[3.2]' : 'h-24 lg:grow')}
+            >
+              <img src={mediaUrl(s.image_slot)} alt="" loading="lazy" className={cn('absolute inset-x-0 top-0 w-full object-cover transition-transform duration-1000 ease-out lg:h-full', on ? 'h-[62%]' : 'h-full scale-110')} />
+              <div className={cn('absolute inset-0 transition-opacity duration-500 bg-[linear-gradient(to_top,rgba(8,26,20,0.96)_35%,rgba(8,26,20,0.75)_62%,transparent_82%)] lg:bg-[linear-gradient(to_top,rgba(8,26,20,0.95)_10%,rgba(8,26,20,0.7)_45%,transparent_80%)]', on ? 'opacity-100' : 'opacity-0')} />
+              <div className={cn('absolute inset-0 bg-pine/65 transition-opacity duration-500', on ? 'opacity-0' : 'opacity-100')} />
+              <button type="button" onClick={() => setOpen(i)} aria-expanded={on} className="absolute inset-0 text-left" aria-label={`Show ${s.title}`} />
+              <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 md:p-9">
+                <div className="flex items-center justify-between gap-4">
+                  <h3 className={cn('kf-h3', !on && 'lg:!text-xl')}>{s.title}</h3>
+                  <Plus aria-hidden size={24} className={cn('shrink-0 transition-all duration-500', on ? 'rotate-45 opacity-0' : 'lg:hidden')} />
+                </div>
+                <div className={cn('grid transition-[grid-template-rows,opacity] duration-500', on ? 'grid-rows-[1fr] opacity-100 delay-150' : 'grid-rows-[0fr] opacity-0 invisible')}>
+                  <div className="overflow-hidden">
+                    <div className="lg:w-[34rem] max-w-full">
+                      <p className="text-white/85 leading-relaxed pt-3 mb-5">{intro}</p>
+                      <ul className="grid sm:grid-cols-2 gap-x-8 mb-6">
+                        {points.map((b) => <li key={b} className="border-t border-white/25 py-2.5 text-[0.95rem]">{b}</li>)}
+                      </ul>
+                      <Link to={`/contact?interest=${encodeURIComponent(s.title)}`} tabIndex={on ? 0 : -1} className="kf-btn kf-btn-gold pointer-events-auto">Enquire <ArrowUpRight size={18} className="kf-arrow" /></Link>
                     </div>
                   </div>
-                </Link>
-              </TiltCard>
-            </Reveal3D>
-          ))}
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+function Projects() {
+  return (
+    <section className="bg-pine text-white">
+      <div className="kf-gutter kf-section">
+        <div className="flex flex-wrap items-end justify-between gap-6 mb-10 md:mb-14">
+          <div>
+            <h2 className="kf-h2 mb-3">Current launches</h2>
+            <p className="text-lg text-white/75 max-w-2xl">{projects.hero.subheading}</p>
+          </div>
+          <Link to="/projects" className="kf-btn kf-btn-line-light">All projects <ArrowUpRight size={18} className="kf-arrow" /></Link>
+        </div>
+        <div className="grid md:grid-cols-3 gap-x-6 gap-y-14">
+          {projects.items.map((p) => <ProjectCard key={p.id} project={p} />)}
         </div>
       </div>
     </section>
   );
 }
 
-/* ───────────────────────── WHY US ───────────────────────── */
 function WhyUs() {
   return (
-    <section className="relative bg-[hsl(var(--muted))] py-28 md:py-36 overflow-hidden">
-      <div aria-hidden className="absolute -right-40 top-10 w-[520px] h-[520px] rounded-full bg-[hsl(var(--primary))]/10 blur-3xl" />
-      <div className="max-w-7xl mx-auto px-6 md:px-10 relative">
-        <SectionHeading eyebrow="Our Promise" heading={home.why_us.heading} subheading={home.why_us.subheading} align="center" className="mb-20" />
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {home.why_us.points.map((p, i) => (
-            <Reveal3D key={p.id} offset={(i % 3) * 0.5}>
-              <TiltCard className="group bg-[hsl(var(--background))] p-9 border border-[hsl(var(--border))] overflow-hidden transition-colors duration-500 hover:border-[hsl(var(--primary))]">
-                <span aria-hidden className="absolute -right-2 -top-6 font-heading text-[8rem] font-bold leading-none text-[hsl(var(--primary))]/10 select-none" style={{ transform: 'translateZ(20px)' }}>
-                  0{i + 1}
-                </span>
-                <div style={{ transform: 'translateZ(50px)' }} className="relative">
-                  <div className="w-14 h-14 mb-6 flex items-center justify-center rounded-full border border-[hsl(var(--primary))]/40 text-[hsl(var(--primary))] transition-all duration-700 group-hover:bg-[hsl(var(--primary))] group-hover:text-[hsl(var(--primary-foreground))] group-hover:[transform:rotateY(180deg)]">
-                    {whyIcons[p.id] ?? <Handshake size={26} />}
-                  </div>
-                  <h3 style={{ whiteSpace: 'pre-line' }} className="font-heading text-lg font-bold text-[hsl(var(--foreground))] uppercase mb-3">{p.title}</h3>
-                  <p style={{ whiteSpace: 'pre-line' }} className="text-[hsl(var(--muted-foreground))] text-sm leading-relaxed">{p.detail}</p>
-                  <span className="block mt-6 h-px w-10 bg-[hsl(var(--primary))] transition-all duration-700 group-hover:w-full" />
-                </div>
-              </TiltCard>
-            </Reveal3D>
-          ))}
-        </div>
+    <section className="kf-gutter kf-section grid gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
+      <div className="lg:sticky lg:top-32 self-start">
+        <h2 className="kf-h2 text-ink mb-5">{home.why_us.heading}</h2>
+        <p className="text-lg text-ink/70 leading-relaxed max-w-md mb-8">{home.why_us.subheading}</p>
+        <Link to="/why-us" className="kf-btn kf-btn-line-dark">Our commitment <ArrowUpRight size={18} className="kf-arrow" /></Link>
       </div>
-    </section>
-  );
-}
-
-/* ───────────────────────── CTA ───────────────────────── */
-function Cta() {
-  return (
-    <section className="relative bg-[hsl(var(--footer-bg))] py-24 md:py-36 overflow-hidden border-t border-white/5">
-      <div aria-hidden className="absolute -right-40 top-1/2 -translate-y-1/2 w-[640px] h-[640px] rounded-full bg-[radial-gradient(circle,rgba(232,193,13,0.14),transparent_65%)] pointer-events-none" />
-      <div className="relative max-w-7xl mx-auto px-6 md:px-10">
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 items-center">
-          <div>
-            <SectionHeading eyebrow="Get in Touch" heading={home.cta.heading} subheading={home.cta.subheading} dark className="mb-10" />
-            <motion.div
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: '-60px' }}
-              variants={{ hidden: {}, visible: { transition: { staggerChildren: 0.1, delayChildren: 0.3 } } }}
-              className="flex flex-col gap-3"
-            >
-              {[
-                { href: `tel:${site.phone_mobile.replace(/\s/g, '')}`, icon: <Phone size={16} />, label: site.phone_mobile },
-                { href: `tel:${site.phone_landline.replace(/\s/g, '')}`, icon: <Phone size={16} />, label: site.phone_landline },
-                { href: `mailto:${site.email}`, icon: <Mail size={16} />, label: site.email },
-              ].map((c) => (
-                <motion.a
-                  key={c.label}
-                  href={c.href}
-                  variants={{ hidden: { opacity: 0, x: -30 }, visible: { opacity: 1, x: 0, transition: { duration: 0.7, ease: EASE } } }}
-                  className="group flex items-center gap-3 text-white/70 hover:text-[hsl(var(--primary))] transition-colors text-sm w-fit"
-                >
-                  <span className="text-[hsl(var(--primary))]">{c.icon}</span>
-                  <span className="relative">
-                    {c.label}
-                    <span className="absolute -bottom-0.5 left-0 h-px w-0 bg-[hsl(var(--primary))] transition-all duration-500 group-hover:w-full" />
-                  </span>
-                </motion.a>
-              ))}
-              <motion.div variants={{ hidden: { opacity: 0, y: 20 }, visible: { opacity: 1, y: 0, transition: { duration: 0.7, ease: EASE } } }} className="mt-4">
-                <Magnetic>
-                  <a href={`https://wa.me/${site.whatsapp}`} target="_blank" rel="noopener noreferrer" className="group relative inline-flex items-center gap-2 overflow-hidden px-7 py-4 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase">
-                    <span className="absolute inset-0 bg-[#f5df1f] translate-y-full group-hover:translate-y-0 transition-transform duration-500 ease-[cubic-bezier(0.16,1,0.3,1)]" />
-                    <MessageCircle size={16} className="relative" /> <span className="relative">WhatsApp Enquiry</span>
-                  </a>
-                </Magnetic>
-              </motion.div>
-            </motion.div>
+      <dl>
+        {home.why_us.points.map((p) => (
+          <div key={p.id} className="group relative border-t border-ink/15 last:border-b py-7 md:py-9 grid md:grid-cols-2 gap-2 md:gap-8">
+            <span aria-hidden className="absolute -top-px left-0 h-0.5 w-full bg-gold origin-left scale-x-0 transition-transform duration-700 ease-out group-hover:scale-x-100" />
+            <dt className="kf-h3 !text-[clamp(1.35rem,1.8vw,1.75rem)] text-ink">{p.title}</dt>
+            <dd className="text-ink/70 text-lg leading-relaxed">{p.detail}</dd>
           </div>
-
-          <Reveal3D axis="y">
-            <TiltCard max={8}>
-              <Link to="/contact" className="block relative p-10 md:p-14 border border-white/15 hover:border-[hsl(var(--primary))] bg-white/[0.03] backdrop-blur-sm transition-colors duration-500 text-center group overflow-hidden">
-                <div style={{ transform: 'translateZ(60px)' }}>
-                  <p className="font-heading text-3xl md:text-4xl font-bold text-white uppercase mb-4 group-hover:text-[hsl(var(--primary))] transition-colors duration-500">Send Us an Enquiry</p>
-                  <p className="text-white/50 text-sm mb-8">Fill in our contact form and we'll get back to you within 24 hours.</p>
-                  <span className="relative inline-flex items-center gap-2 overflow-hidden px-8 py-4 bg-[hsl(var(--primary))] text-[hsl(var(--primary-foreground))] font-bold text-xs tracking-widest uppercase">
-                    Send Enquiry <ArrowUpRight size={16} className="transition-transform duration-500 group-hover:rotate-45" />
-                  </span>
-                </div>
-              </Link>
-            </TiltCard>
-          </Reveal3D>
-        </div>
-      </div>
+        ))}
+      </dl>
     </section>
   );
 }
 
 export default function HomePage() {
-  const ribbon = [...home.hero.trust_stats.map((s) => `${s.value} ${s.label}`), 'Building Trust, Creating Legacy'];
-
   return (
     <>
       <Helmet>
@@ -426,18 +177,14 @@ export default function HomePage() {
         <meta property="og:description" content="Quality real estate opportunities in Chennai. Transparent dealings, reliable service, professional guidance." />
         <meta property="og:type" content="website" />
       </Helmet>
-
       <main>
         <Hero />
-
-        <div className="relative bg-[hsl(var(--footer-bg))] py-5 md:py-6 overflow-hidden border-y border-white/10">
-          <VelocityMarquee items={ribbon} baseVelocity={-1.2} className="font-heading text-xl md:text-2xl font-semibold uppercase tracking-[0.12em] text-white/75" />
-        </div>
-
-        <ServicesStack />
-        <ProjectsShowcase />
+        <Intro />
+        <LandToHome />
+        <Services />
+        <Projects />
         <WhyUs />
-        <Cta />
+        <CtaBand heading={home.cta.heading} subheading={home.cta.subheading} />
       </main>
     </>
   );
