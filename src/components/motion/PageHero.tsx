@@ -14,8 +14,8 @@ export default function PageHero({ heading, subheading, scene }: { heading: stri
   const copyY = useTransform(scrollYProgress, [0, 1], [0, reduce ? 0 : 50]);
 
   return (
-    <section ref={ref} className="relative overflow-hidden bg-pine text-white">
-      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(60%_80%_at_78%_55%,rgba(227,178,52,0.16),transparent_70%)]" />
+    <section ref={ref} className="relative overflow-hidden bg-umber text-white">
+      <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_75%_at_50%_0%,rgba(232,193,13,0.17),transparent_70%),radial-gradient(45%_75%_at_78%_60%,rgba(227,178,52,0.15),transparent_70%)]" />
       <motion.div aria-hidden style={{ y: sceneY }} className="absolute inset-x-0 bottom-0 h-[19rem] sm:h-[24rem] lg:h-auto lg:top-0">
         <Canvas3D
           create={(canvas, still) => import('@/components/three/BlueprintScene').then((m) => m.createBlueprintScene(canvas, scene, still))}

@@ -20,7 +20,7 @@ export default function ProjectCard({ project: p }: { project: Project }) {
       <div ref={ref} className="aspect-square [perspective:1100px]">
       <motion.div style={{ rotateX }} className="relative h-full overflow-hidden rounded-3xl bg-white/5 origin-bottom">
         <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster`} loading="lazy" width={1254} height={1254} className="h-full w-full object-cover transition-transform duration-1000 ease-out group-hover:scale-105" />
-        <motion.div aria-hidden style={{ opacity: shade }} className="absolute inset-0 bg-[#081a14]" />
+        <motion.div aria-hidden style={{ opacity: shade }} className="absolute inset-0 bg-[#120e0b]" />
       </motion.div>
       </div>
       <div className="flex items-start justify-between gap-4 mt-6">

@@ -33,7 +33,7 @@ function Hero() {
 
   return (
     <section ref={ref} className={cn('relative text-white', fly ? 'h-[210vh] lg:h-[250vh]' : 'h-[100svh] min-h-[34rem]')}>
-      <div className={cn('overflow-hidden bg-pine', fly ? 'sticky top-0 h-[100svh] min-h-[34rem]' : 'relative h-full')}>
+      <div className={cn('overflow-hidden bg-umber', fly ? 'sticky top-0 h-[100svh] min-h-[34rem]' : 'relative h-full')}>
         <motion.div style={{ scale: imgScale }} className="absolute inset-0">
           <motion.img
             src={mediaUrl('pages/home/hero')}
@@ -49,7 +49,7 @@ function Hero() {
             height={1498}
           />
         </motion.div>
-        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(8,26,20,0.96)_0%,rgba(8,26,20,0.72)_45%,rgba(8,26,20,0.5)_100%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(18,14,11,0.96)_0%,rgba(18,14,11,0.72)_45%,rgba(18,14,11,0.5)_100%)]" />
         {can3D && (
           <Canvas3D
             create={(canvas, still) => import('@/components/three/LogoScene').then((m) => m.createLogoScene(canvas, () => (still ? 0 : scrollYProgress.get()), still))}
@@ -111,11 +111,11 @@ function Services() {
             <article
               key={s.id}
               onPointerEnter={(e) => e.pointerType === 'mouse' && setOpen(i)}
-              className={cn('relative overflow-hidden rounded-3xl bg-pine text-white transition-[flex-grow,height] duration-700 ease-out lg:h-full lg:basis-0 min-w-0', on ? 'h-[38rem] lg:grow-[3.2]' : 'h-24 lg:grow')}
+              className={cn('relative overflow-hidden rounded-3xl bg-umber text-white transition-[flex-grow,height] duration-700 ease-out lg:h-full lg:basis-0 min-w-0', on ? 'h-[38rem] lg:grow-[3.2]' : 'h-24 lg:grow')}
             >
               <img src={mediaUrl(s.image_slot)} alt="" loading="lazy" className={cn('absolute inset-x-0 top-0 w-full object-cover transition-transform duration-1000 ease-out lg:h-full', on ? 'h-[62%]' : 'h-full scale-110')} />
-              <div className={cn('absolute inset-0 transition-opacity duration-500 bg-[linear-gradient(to_top,rgba(8,26,20,0.96)_35%,rgba(8,26,20,0.75)_62%,transparent_82%)] lg:bg-[linear-gradient(to_top,rgba(8,26,20,0.95)_10%,rgba(8,26,20,0.7)_45%,transparent_80%)]', on ? 'opacity-100' : 'opacity-0')} />
-              <div className={cn('absolute inset-0 bg-pine/65 transition-opacity duration-500', on ? 'opacity-0' : 'opacity-100')} />
+              <div className={cn('absolute inset-0 transition-opacity duration-500 bg-[linear-gradient(to_top,rgba(18,14,11,0.96)_35%,rgba(18,14,11,0.75)_62%,transparent_82%)] lg:bg-[linear-gradient(to_top,rgba(18,14,11,0.95)_10%,rgba(18,14,11,0.7)_45%,transparent_80%)]', on ? 'opacity-100' : 'opacity-0')} />
+              <div className={cn('absolute inset-0 bg-umber/65 transition-opacity duration-500', on ? 'opacity-0' : 'opacity-100')} />
               <button type="button" onClick={() => setOpen(i)} aria-expanded={on} className="absolute inset-0 text-left" aria-label={`Show ${s.title}`} />
               <div className="pointer-events-none absolute inset-x-0 bottom-0 p-6 md:p-9">
                 <div className="flex items-center justify-between gap-4">
@@ -144,7 +144,7 @@ function Services() {
 
 function Projects() {
   return (
-    <section className="overflow-x-clip bg-pine text-white">
+    <section className="overflow-x-clip bg-umber bg-[radial-gradient(75%_60%_at_50%_0%,rgba(232,193,13,0.15),transparent_70%)] text-white">
       <div className="kf-gutter kf-section">
         <div className="flex flex-wrap items-end justify-between gap-6 mb-10 md:mb-14">
           <div>

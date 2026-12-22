@@ -11,7 +11,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   const line = new THREE.LineBasicMaterial({ color: GOLD, clippingPlanes: [clip], transparent: true, opacity: 0.95 });
   const thin = new THREE.LineBasicMaterial({ color: GOLD, clippingPlanes: [clip], transparent: true, opacity: 0.38 });
-  const face = new THREE.MeshBasicMaterial({ color: '#164437', clippingPlanes: [clip], transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide });
+  const face = new THREE.MeshBasicMaterial({ color: '#3a2d17', clippingPlanes: [clip], transparent: true, opacity: 0.55, polygonOffset: true, polygonOffsetFactor: 1, polygonOffsetUnits: 1, side: THREE.DoubleSide });
   const lit = new THREE.MeshBasicMaterial({ color: '#ffcf5e', clippingPlanes: [clip], transparent: true, opacity: 0.8 });
   const model = new THREE.Group();
   const moving: ((t: number) => void)[] = [];

@@ -6,7 +6,7 @@ import { SKYLINE_FILL } from './Skyline';
 
 const layers = [
   { color: '#e3b234', delay: 0.16, z: 'z-[80]' },
-  { color: '#0f2f26', delay: 0.06, z: 'z-[81]' },
+  { color: '#1d1815', delay: 0.06, z: 'z-[81]' },
 ];
 
 /** Route change: a street of rooftops covers the screen and sinks away to reveal

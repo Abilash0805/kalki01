@@ -83,7 +83,7 @@ export default function LandToHome() {
   };
 
   return (
-    <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#0a1f19]' : 'bg-mist', !reduce && 'h-[620vh]')}>
+    <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#17120e]' : 'bg-cream', !reduce && 'h-[620vh]')}>
       <div className={cn('grid grid-rows-[minmax(0,1fr)_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', reduce ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
         {failed ? (
           <img src={mediaUrl('pages/home/hero-small')} alt="Aerial view of a residential layout" className="absolute right-0 top-0 h-1/2 w-full lg:h-full lg:w-3/5 object-cover" />
@@ -96,7 +96,7 @@ export default function LandToHome() {
           />
         )}
         {/* Keeps the words readable once the street fills the screen */}
-        <div aria-hidden className={cn('absolute inset-0 transition-opacity duration-1000 bg-[linear-gradient(to_top,#0a1f19_18%,rgba(10,31,25,0.85)_32%,transparent_52%)] lg:bg-[linear-gradient(to_right,#0a1f19_12%,rgba(10,31,25,0.82)_32%,transparent_58%)]', night ? 'opacity-100' : 'opacity-0')} />
+        <div aria-hidden className={cn('absolute inset-0 transition-opacity duration-1000 bg-[linear-gradient(to_top,#17120e_18%,rgba(23,18,14,0.85)_32%,transparent_52%)] lg:bg-[linear-gradient(to_right,#17120e_12%,rgba(23,18,14,0.82)_32%,transparent_58%)]', night ? 'opacity-100' : 'opacity-0')} />
         <div className={cn('relative z-10 order-2 lg:order-none flex flex-col justify-center kf-gutter lg:!pr-0 pb-8 lg:py-28 transition-colors duration-700', night ? 'text-white' : 'text-ink')}>
           <h2 className="kf-h2 mb-5 lg:mb-10">From bare land to&nbsp;your front door</h2>
           <ol className="lg:border-t border-[color-mix(in_srgb,currentColor_18%,transparent)]">

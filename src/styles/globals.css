@@ -8,17 +8,17 @@
   :root {
     /* Core Colors */
     --background: 0 0% 100%;
-    --foreground: 158 33% 9%;
+    --foreground: 24 22% 9%;
     --card: 0 0% 100%;
-    --card-foreground: 158 33% 9%;
+    --card-foreground: 24 22% 9%;
     --popover: 0 0% 100%;
-    --popover-foreground: 158 33% 9%;
+    --popover-foreground: 24 22% 9%;
     --primary: 44 76% 54%;
-    --primary-foreground: 158 33% 9%;
+    --primary-foreground: 24 22% 9%;
     --secondary: 72.486 88.718% 38.235%;
     --secondary-foreground: 0 0% 23.529%;
-    --muted: 90 17% 94%;
-    --muted-foreground: 157 11% 32%;
+    --muted: 44 60% 93%;
+    --muted-foreground: 28 12% 32%;
     --accent: 222.659 88.718% 38.235%;
     --accent-foreground: 0 0% 100%;
     --destructive: 0 84.236% 60.196%;
@@ -29,8 +29,8 @@
     --warning-foreground: 0 0% 23.529%;
     --info: 217.219 91.22% 59.804%;
     --info-foreground: 0 0% 8.235%;
-    --border: 120 7% 85%;
-    --input: 120 7% 80%;
+    --border: 42 30% 82%;
+    --input: 42 24% 77%;
     --ring: 41 100% 27%;
 
     /* Extended Colors */
@@ -48,7 +48,7 @@
     --sidebar-accent: 222.659 88.718% 38.235%;
     --sidebar-accent-foreground: 0 0% 100%;
     --sidebar-border: 44 66.372% 77.843%;
-    --footer-bg: 163 52% 12%;
+    --footer-bg: 20 15% 10%;
   --sidebar-ring: 42.659 88.718% 38.235%;
 
     /* Typography */
@@ -263,9 +263,9 @@ html {
   .kf-btn svg { transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1); }
   .kf-btn:hover svg.kf-arrow { transform: translate(2px, -2px); }
   .kf-btn-gold { @apply bg-gold text-ink hover:bg-[#f2c94f]; }
-  .kf-btn-ink { @apply bg-pine text-white hover:bg-[#1a4b3d]; }
+  .kf-btn-ink { @apply bg-umber text-white hover:bg-[#3a2f26]; }
   .kf-btn-line-light { @apply border border-white/40 text-white hover:bg-white hover:text-ink; }
-  .kf-btn-line-dark { @apply border border-ink/25 text-ink hover:bg-pine hover:border-pine hover:text-white; }
+  .kf-btn-line-dark { @apply border border-ink/25 text-ink hover:bg-umber hover:border-umber hover:text-white; }
 
   .kf-link {
     background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
@@ -274,12 +274,12 @@ html {
   .kf-link:hover { background-size: 0 1px; background-position: 100% 100%; }
 
   .kf-field {
-    @apply w-full rounded-xl border border-ink/20 bg-white px-4 py-3.5 text-base text-ink placeholder:text-ink/50 transition-colors focus:outline-none focus:border-pine focus:ring-2 focus:ring-pine/20;
+    @apply w-full rounded-xl border border-ink/20 bg-white px-4 py-3.5 text-base text-ink placeholder:text-ink/50 transition-colors focus:outline-none focus:border-umber focus:ring-2 focus:ring-umber/20;
   }
 }
 
 :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
-::selection { background: #e3b234; color: #0f1f19; }
+::selection { background: #e3b234; color: #1c1612; }
 
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }

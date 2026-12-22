@@ -32,7 +32,7 @@ export default function AboutPage() {
           </div>
         </section>
 
-        <section className="bg-pine text-white">
+        <section className="bg-umber text-white">
           <div className="kf-gutter kf-section">
             <h2 className="kf-h3 text-gold mb-7">{about.mission.heading}</h2>
             <ScrollWords text={mission} className="text-[clamp(1.6rem,3.7vw,3.4rem)] leading-[1.18] tracking-[-0.03em] font-medium max-w-[21em]" />
