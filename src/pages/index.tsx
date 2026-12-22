@@ -1,4 +1,3 @@
-import { Helmet } from '@dr.pogodin/react-helmet';
 import { ArrowUpRight, Plus } from 'lucide-react';
 import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
 import { useRef, useState } from 'react';
@@ -185,13 +184,6 @@ function WhyUs() {
 export default function HomePage() {
   return (
     <>
-      <Helmet>
-        <title>Kalki Foundations — Building Trust, Creating Legacy | Chennai Real Estate</title>
-        <meta name="description" content="Kalki Foundations is a Chennai-based real estate and construction company offering residential plots, CMDA/DTCP approved plots, construction and land development. Call +91 9566363601." />
-        <meta property="og:title" content="Kalki Foundations — Building Trust, Creating Legacy" />
-        <meta property="og:description" content="Quality real estate opportunities in Chennai. Transparent dealings, reliable service, professional guidance." />
-        <meta property="og:type" content="website" />
-      </Helmet>
       <main>
         <Hero />
         <Intro />
