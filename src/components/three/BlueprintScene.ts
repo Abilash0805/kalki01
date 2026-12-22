@@ -1,7 +1,8 @@
 import * as THREE from 'three';
+import { GOPURAM_HEIGHT, gopuramGeometry } from './gopuram';
 import { createStage, easeInOut, easeOut, span } from './stage';
 
-export type Blueprint = 'tower' | 'villa' | 'plots' | 'columns' | 'pin';
+export type Blueprint = 'tower' | 'villa' | 'plots' | 'gopuram' | 'pin';
 
 const GOLD = '#f0c04a';
 
@@ -15,8 +16,9 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
   const lit = new THREE.MeshBasicMaterial({ color: '#ffcf5e', clippingPlanes: [clip], transparent: true, opacity: 0.8 });
   const model = new THREE.Group();
   const moving: ((t: number) => void)[] = [];
-  const sways = kind === 'villa' || kind === 'columns';
-  const reach = kind === 'plots' ? 1.22 : kind === 'tower' ? 1.08 : 1;
+  const sways = kind === 'villa' || kind === 'gopuram';
+  const reach = kind === 'plots' ? 1.22 : kind === 'tower' ? 1.08 : kind === 'gopuram' ? 1.24 : 1;
+  const eye = kind === 'gopuram' ? 0.3 : 1; // a gopuram is seen from nearer the ground, so it towers
   let top = 7;
 
   const stage = createStage(canvas, {
@@ -35,7 +37,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
       const wide = width > height * 1.25 && width > 900;
       // Narrow canvases crop the sides, so step back until the whole model fits
       const back = Math.max(1, (wide ? 1.9 : 1.05) / camera.aspect) * reach;
-      camera.position.set(0, top * 0.42 + (top * 0.08 + 6.2) * back, 17.5 * back);
+      camera.position.set(0, top * 0.42 + (top * 0.08 + 6.2) * back * eye, 17.5 * back);
       camera.lookAt(0, top * 0.42, 0);
       if (wide) camera.setViewOffset(width, height, -width * 0.25, -height * 0.04, width, height);
       else camera.clearViewOffset();
@@ -126,19 +128,17 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
       if ((i + (s > 0 ? 1 : 0)) % 2 === 0) villa(x, s * 2.95, 0.6);
       for (const a of [-1, 1]) for (const b of [-1, 1]) box(0.14, 0.5, 0.14, x + a * 1.6, 0, s * 2.95 + b * 1.95, line, false);
     }
-  } else if (kind === 'columns') {
-    top = 5.6;
-    box(6.2, 0.4, 5, 0, 0, 0);
-    box(5.6, 0.3, 4.4, 0, 0.4, 0);
-    for (const x of [-2.3, -0.77, 0.77, 2.3]) for (const z of [-1.7, 1.7]) {
-      wire(model, new THREE.CylinderGeometry(0.26, 0.3, 2.9, 10).translate(0, 1.45, 0), x, 0.85, z, thin);
-      box(0.75, 0.15, 0.75, x, 0.7, z);
-      box(0.75, 0.15, 0.75, x, 3.75, z);
-    }
-    box(5.6, 0.4, 4.4, 0, 3.9, 0);
-    const s = new THREE.Shape([new THREE.Vector2(-3, 0), new THREE.Vector2(3, 0), new THREE.Vector2(0, 1.3)]);
-    wire(model, new THREE.ExtrudeGeometry(s, { depth: 4.6, bevelEnabled: false }).translate(0, 0, -2.3), 0, 4.3, 0);
-    glow(1.3, 2.4, 0.05, 0, 1.9, 0);
+  } else if (kind === 'gopuram') {
+    top = GOPURAM_HEIGHT;
+    const g = gopuramGeometry();
+    const carving = thin.clone();
+    carving.clippingPlanes = [clip]; // clone() copies the plane, and this one moves
+    carving.opacity = 0.55;
+    // Faces first, so they hide the lines behind them and the carving stays readable
+    [new THREE.Mesh(g.faces, face), new THREE.Mesh(g.lights, lit), new THREE.LineSegments(g.fine, carving), new THREE.LineSegments(g.strong, line)].forEach((o, i) => {
+      o.renderOrder = i + 1;
+      model.add(o);
+    });
   } else {
     top = 6;
     for (const [x, z, h] of [[-3.4, -2.6, 1.3], [-1.6, -3.4, 2], [2.6, -3, 1.6], [3.6, 0.8, 1], [-3.6, 1.4, 0.8], [2.2, 3.3, 0.9], [-1.5, 3.5, 1.2]]) box(1.3, h, 1.3, x, 0, z, thin);
