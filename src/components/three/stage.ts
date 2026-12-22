@@ -15,6 +15,13 @@ export interface Frame {
   height: number;
 }
 
+/** Frees a renderer and hands its WebGL context back at once. Safari allows few, and drops
+ *  live ones when pages that were left behind still hold theirs. The canvas cannot be reused. */
+export function release(renderer: THREE.WebGLRenderer) {
+  renderer.dispose();
+  renderer.forceContextLoss();
+}
+
 /** Shared renderer, sizing, pointer easing and an animation loop that stops off screen. */
 export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; still?: boolean; update: (f: Frame) => void }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
@@ -98,7 +105,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; stil
         for (const x of ([] as THREE.Material[]).concat(m.material ?? [])) x.dispose();
       });
       scene.environment?.dispose();
-      renderer.dispose();
+      release(renderer);
     },
   };
 }

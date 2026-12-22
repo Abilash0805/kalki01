@@ -3,6 +3,7 @@ import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { mediaUrl } from '@/lib/media';
+import { onContextLost } from '@/lib/webgl';
 import type { PlotScene } from '@/components/three/PlotScene';
 
 const steps = [
@@ -26,6 +27,7 @@ export default function LandToHome() {
   const [step, setStep] = useState(0);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [restarts, setRestarts] = useState(0); // each restart gets a fresh canvas
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
 
   const [night, setNight] = useState(false);
@@ -61,6 +63,15 @@ export default function LandToHome() {
         })
         .catch(() => !disposed && setFailed(true)); // no WebGL: the photo below stands in
     };
+    const stopWatching = onContextLost(
+      cv,
+      restarts,
+      () => {
+        setReady(false);
+        setRestarts((n) => n + 1);
+      },
+      () => setFailed(true),
+    );
     // Load the 3D code when the section is about a screen away; pause it off screen.
     const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '100% 0px' });
     const seen = new IntersectionObserver(([e]) => scene.current?.setActive(e.isIntersecting));
@@ -70,13 +81,14 @@ export default function LandToHome() {
     size.observe(cv);
     return () => {
       disposed = true;
+      stopWatching();
       near.disconnect();
       seen.disconnect();
       size.disconnect();
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [reduce, scrollYProgress]);
+  }, [reduce, scrollYProgress, restarts]);
 
   const goTo = (i: number) => {
     const el = section.current;
@@ -92,6 +104,7 @@ export default function LandToHome() {
           <img src={mediaUrl('pages/home/hero-small')} alt="Aerial view of a residential layout" className="absolute right-0 top-0 h-1/2 w-full lg:h-full lg:w-3/5 object-cover" />
         ) : (
           <canvas
+            key={restarts}
             ref={canvas}
             role="img"
             aria-label="3D model of a residential layout being built, from bare land to finished villas"

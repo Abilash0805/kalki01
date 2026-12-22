@@ -31,6 +31,9 @@ function Hero() {
   // The mark's opening is already white by now; this makes sure the last frame is too
   const white = useTransform(scrollYProgress, [0.86, 0.97], [0, fly ? 1 : 0]);
 
+  // Stands in for the 3D mark wherever that cannot be drawn
+  const flatMark = <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[16%] h-auto w-[82%] -translate-x-1/2 lg:left-auto lg:right-[4vw] lg:top-[18%] lg:w-[42%] lg:translate-x-0" />;
+
   return (
     <section ref={ref} className={cn('relative text-white', fly ? 'h-[210vh] lg:h-[250vh]' : 'h-[100svh] min-h-[34rem]')}>
       <div className={cn('overflow-hidden bg-umber', fly ? 'sticky top-0 h-[100svh] min-h-[34rem]' : 'relative h-full')}>
@@ -54,9 +57,10 @@ function Hero() {
           <Canvas3D
             create={(canvas, still) => import('@/components/three/LogoScene').then((m) => m.createLogoScene(canvas, () => (still ? 0 : scrollYProgress.get()), still))}
             className="absolute inset-0 h-full w-full"
+            fallback={flatMark}
           />
         )}
-        {!can3D && <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[16%] h-auto w-[82%] -translate-x-1/2 lg:left-auto lg:right-[4vw] lg:top-[18%] lg:w-[42%] lg:translate-x-0" />}
+        {!can3D && flatMark}
         <motion.div aria-hidden style={{ opacity: white }} className="absolute inset-0 bg-white pointer-events-none" />
 
         <motion.div style={{ y: copyY, opacity: copyOpacity, visibility: copyHit }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12">

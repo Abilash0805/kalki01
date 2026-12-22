@@ -10,6 +10,7 @@ export default defineConfig({
     },
   },
   build: {
-    target: 'es2022',
+    // Rewrites newer syntax (three.js uses static blocks) that iPhones before iOS 16.4 cannot read
+    target: ['es2020', 'safari15', 'ios15'],
   },
 });

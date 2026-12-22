@@ -14,3 +14,29 @@ export function supports3D(): boolean {
   }
   return cached;
 }
+
+const MAX_RESTARTS = 4;
+
+/** Phones take a page's 3D away to save memory or while it is in the background. Calls `restart`
+ *  once the page is on screen again, or `giveUp` if it keeps happening. Returns a stop function. */
+export function onContextLost(canvas: HTMLCanvasElement, restarts: number, restart: () => void, giveUp: () => void): () => void {
+  let timer = 0;
+  const born = performance.now();
+  const whenVisible = () => {
+    if (document.hidden) return;
+    document.removeEventListener('visibilitychange', whenVisible);
+    timer = window.setTimeout(restart, 300);
+  };
+  const lost = () => {
+    // Losing it now and then is normal; losing it again within seconds means the phone cannot cope
+    if (restarts >= MAX_RESTARTS && performance.now() - born < 20_000) return giveUp();
+    document.addEventListener('visibilitychange', whenVisible);
+    whenVisible();
+  };
+  canvas.addEventListener('webglcontextlost', lost, { once: true });
+  return () => {
+    clearTimeout(timer);
+    canvas.removeEventListener('webglcontextlost', lost);
+    document.removeEventListener('visibilitychange', whenVisible);
+  };
+}

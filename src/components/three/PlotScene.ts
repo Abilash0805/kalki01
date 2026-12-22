@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
-import { clamp, easeInOut, easeOut, lerp, span } from './stage';
+import { clamp, easeInOut, easeOut, lerp, release, span } from './stage';
 
 /**
  * Architect's model of a residential layout that builds itself: bare land, then a
@@ -537,7 +537,7 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
       birdMat.dispose();
       geometries.forEach((g) => g.dispose());
       Object.values(M).forEach((m) => m.dispose());
-      renderer.dispose();
+      release(renderer);
     },
   };
 }
