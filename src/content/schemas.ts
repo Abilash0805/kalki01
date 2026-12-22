@@ -136,6 +136,7 @@ export const schemas = {
     "phone_mobile": z.string(),
     "phone_landline": z.string(),
     "whatsapp": z.string(),
+    "instagram_url": z.string(),
     "email": z.string(),
     "address_line1": z.string(),
     "address_line2": z.string(),

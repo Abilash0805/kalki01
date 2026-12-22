@@ -11,6 +11,7 @@ export const site = schemas.site.parse({
   "phone_mobile": "+91 9566363601",
   "phone_landline": "044 2238 1138",
   "whatsapp": "+919566363601",
+  "instagram_url": "https://www.instagram.com/kalkifoundationssales/",
   "email": "kalkifoundationssales@gmail.com",
   "address_line1": "Plot No. 77/78, Flat No. SB2,",
   "address_line2": "B Block, Pioneer Queens Park Apartment,",
