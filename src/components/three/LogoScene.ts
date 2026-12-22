@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { MotionLevel } from '@/lib/motionLevel';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { dashes, foundations, kalki } from './logoPaths';
 import { createStage, easeInOut, easeOut, lerp, span } from './stage';
@@ -44,9 +45,11 @@ const WIDTH = 14.1;
 /**
  * The company's full logo as a gold sculpture: the mark, KALKI and FOUNDATIONS. It assembles itself on load, follows the
  * pointer, and as `progress` goes 0..1 the camera flies through the centre tower
- * into a white field that becomes the next section.
+ * into a white field that becomes the next section. Below full motion the camera stays put;
+ * when calm the pieces settle from close by.
  */
-export function createLogoScene(canvas: HTMLCanvasElement, progress: () => number, still = false) {
+export function createLogoScene(canvas: HTMLCanvasElement, progress: () => number, level: MotionLevel = 'full') {
+  const calm = level === 'calm';
   const group = new THREE.Group();
   const logo = new THREE.Group();
   logo.position.set(-MID.x, -MID.y, 0);
@@ -56,17 +59,18 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
 
   const stage = createStage(canvas, {
     fov: 35,
-    still,
+    still: level === 'still',
     update({ time, px, py, width, height }) {
-      const goal = progress();
+      const goal = level === 'full' ? progress() : 0;
       shown += (goal - shown) * 0.16;
       if (Math.abs(goal - shown) < 0.0005) shown = goal;
       const p = shown;
 
       for (const { obj, from, delay } of parts) {
         const t = easeOut(span(time, delay, delay + 1.7));
-        obj.position.copy(from).multiplyScalar(1 - t);
-        obj.rotation.set((1 - t) * 1.6, (1 - t) * -2.4, (1 - t) * 0.8);
+        obj.position.copy(from).multiplyScalar((1 - t) * (calm ? 0.12 : 1));
+        const turn = calm ? 0 : 1 - t;
+        obj.rotation.set(turn * 1.6, turn * -2.4, turn * 0.8);
         obj.visible = t > 0;
       }
       paneMat.emissiveIntensity = span(time, 2.3, 3) * (2.1 + Math.sin(time * 1.6) * 0.25);

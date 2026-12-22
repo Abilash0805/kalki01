@@ -55,7 +55,7 @@ function Hero() {
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(18,14,11,0.96)_0%,rgba(18,14,11,0.72)_45%,rgba(18,14,11,0.5)_100%)]" />
         {can3D && (
           <Canvas3D
-            create={(canvas, still) => import('@/components/three/LogoScene').then((m) => m.createLogoScene(canvas, () => (still ? 0 : scrollYProgress.get()), still))}
+            create={(canvas, level) => import('@/components/three/LogoScene').then((m) => m.createLogoScene(canvas, () => scrollYProgress.get(), level))}
             className="absolute inset-0 h-full w-full"
             fallback={flatMark}
           />

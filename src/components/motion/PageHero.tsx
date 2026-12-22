@@ -32,7 +32,7 @@ export default function PageHero({ heading, subheading, scene }: { heading: stri
       {/* Phones: the drawing takes the rest of the screen under the words. Wide screens: it fills the banner behind them. */}
       <motion.div aria-hidden style={{ y: sceneY }} className="relative min-h-[19rem] flex-1 sm:min-h-[24rem] lg:absolute lg:inset-0 lg:min-h-0">
         <Canvas3D
-          create={(canvas, still) => import('@/components/three/BlueprintScene').then((m) => m.createBlueprintScene(canvas, scene, still))}
+          create={(canvas, level) => import('@/components/three/BlueprintScene').then((m) => m.createBlueprintScene(canvas, scene, level))}
           className="absolute inset-0 h-full w-full"
           fallback={<div className="absolute inset-0"><ConstructionScene className="mx-auto h-full" /></div>}
         />

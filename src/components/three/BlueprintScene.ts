@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { MotionLevel } from '@/lib/motionLevel';
 import { GOPURAM_HEIGHT, gopuramGeometry } from './gopuram';
 import { createStage, easeInOut, easeOut, span } from './stage';
 
@@ -7,8 +8,9 @@ export type Blueprint = 'tower' | 'villa' | 'plots' | 'gopuram' | 'pin';
 const GOLD = '#f0c04a';
 
 /** Glowing line drawing of a structure in 3D. A scan plane rises and draws it, then
- *  the drawing turns slowly and leans toward the pointer. */
-export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint, still: boolean) {
+ *  the drawing turns slowly and leans toward the pointer. When calm, it only sways. */
+export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint, level: MotionLevel) {
+  const calm = level === 'calm';
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   const line = new THREE.LineBasicMaterial({ color: GOLD, clippingPlanes: [clip], transparent: true, opacity: 0.95 });
   const thin = new THREE.LineBasicMaterial({ color: GOLD, clippingPlanes: [clip], transparent: true, opacity: 0.38 });
@@ -23,7 +25,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
 
   const stage = createStage(canvas, {
     fov: 30,
-    still,
+    still: level === 'still',
     update({ time, px, py, width, height }) {
       const s = easeInOut(span(time, 0.3, 3));
       clip.constant = -0.05 + s * (top + 0.3);
@@ -31,7 +33,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
       scanMat.opacity = 0.32 * Math.sin(Math.PI * span(time, 0.3, 3.1));
       ring.material.opacity = scanMat.opacity * 2.4;
       // Things with a front sway around it; the rest turn all the way round
-      model.rotation.y = (sways ? -0.5 + Math.sin(time * 0.28) * 0.55 : 0.65 + time * 0.13) + px * 0.35 - (1 - easeOut(span(time, 0, 3))) * 1.4;
+      model.rotation.y = (sways ? -0.5 + Math.sin(time * 0.28) * (calm ? 0.25 : 0.55) : 0.65 + (calm ? Math.sin(time * 0.28) * 0.25 : time * 0.13)) + px * 0.35 - (1 - easeOut(span(time, 0, 3))) * (calm ? 0.3 : 1.4);
       model.rotation.x = py * 0.07;
       moving.forEach((m) => m(time));
       const wide = width > height * 1.25 && width > 900;

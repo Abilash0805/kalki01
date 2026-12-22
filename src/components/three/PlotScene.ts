@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { MotionLevel } from '@/lib/motionLevel';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { clamp, easeInOut, easeOut, lerp, release, span } from './stage';
 
@@ -11,6 +12,8 @@ import { clamp, easeInOut, easeOut, lerp, release, span } from './stage';
  */
 
 export const END = 1.45;
+/** Where the model stops when calm: night has fallen, and the camera has not moved in. */
+export const CALM_END = 1.2;
 
 type Mode = 'rise' | 'pop' | 'drop' | 'growX' | 'fadeOut';
 interface Part {
@@ -42,7 +45,9 @@ export interface PlotScene {
 }
 
 /** `focus` is the part of the canvas the model should be centred in and fit inside. */
-export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, initial = 0, still = false): PlotScene {
+export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, initial = 0, level: MotionLevel = 'full'): PlotScene {
+  const calm = level === 'calm';
+  const still = level === 'still';
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false; // redrawn only when something that casts one has moved
@@ -448,8 +453,8 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
     const height = lerp(15.5, 13, Math.min(1, p)) * fit;
     const dist = lerp(33, 30, Math.min(1, p)) * fit;
     // The swoop: from the overview, over the rooftops, to standing on the street
-    const dive = easeInOut(span(p, 1.03, 1.33));
-    const walk = easeInOut(span(p, 1.26, END));
+    const dive = calm ? 0 : easeInOut(span(p, 1.03, 1.33));
+    const walk = calm ? 0 : easeInOut(span(p, 1.26, END));
     const far = Math.exp(lerp(Math.log(dist), Math.log(1.2), dive)); // even-looking zoom
     // Rounding can leave this a hair below 0 at the door, and a negative number to a
     // fractional power is NaN, which blanks the whole scene: keep it in 0..1

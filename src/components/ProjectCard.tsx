@@ -1,9 +1,10 @@
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { motion, useScroll, useTransform } from 'motion/react';
 import { useRef } from 'react';
 import { Link } from 'react-router';
 import type { projects } from '@/content';
 import { mediaUrl, squareSlot } from '@/lib/media';
+import { useMotionLevel } from '@/lib/motionLevel';
 
 type Project = (typeof projects)['items'][number];
 
@@ -11,10 +12,10 @@ type Project = (typeof projects)['items'][number];
  *  two headline facts; links to the full details. For dark backgrounds. */
 export default function ProjectCard({ project: p }: { project: Project }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const level = useMotionLevel();
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end 0.85'] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : -68, 0]);
-  const shade = useTransform(scrollYProgress, [0, 1], [reduce ? 0 : 0.7, 0]);
+  const rotateX = useTransform(scrollYProgress, [0, 1], [level === 'full' ? -68 : 0, 0]);
+  const shade = useTransform(scrollYProgress, [0, 1], [level === 'still' ? 0 : 0.7, 0]);
   return (
     <Link to={`/projects#${p.id}`} className="group flex flex-col">
       <div ref={ref} className="aspect-square [perspective:1100px]">

@@ -1,8 +1,9 @@
 import { ArrowDown } from 'lucide-react';
-import { useMotionValueEvent, useReducedMotion, useScroll } from 'motion/react';
+import { useMotionValueEvent, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
 import { mediaUrl } from '@/lib/media';
+import { useMotionLevel } from '@/lib/motionLevel';
 import { onContextLost } from '@/lib/webgl';
 import type { PlotScene } from '@/components/three/PlotScene';
 
@@ -14,7 +15,8 @@ const steps = [
 ];
 /** Scroll progress at which each step's part of the model is finished. */
 const marks = [0.06, 0.44, 0.69, 1.45];
-const END = 1.45; // matches PlotScene: past 1, night falls and the camera goes to the door
+const END = 1.45; // both match PlotScene: past 1, night falls and the camera goes to the door
+const CALM_END = 1.2; // when calm, it ends at night with the camera still outside
 const stepAt = (p: number) => (p < 0.15 ? 0 : p < 0.45 ? 1 : p < 0.7 ? 2 : 3);
 
 /** Pinned section in which scrolling turns bare land into a finished layout, in 3D. */
@@ -23,7 +25,10 @@ export default function LandToHome() {
   const canvas = useRef<HTMLCanvasElement>(null);
   const focus = useRef<HTMLDivElement>(null);
   const scene = useRef<PlotScene | null>(null);
-  const reduce = useReducedMotion();
+  const level = useMotionLevel();
+  const calm = level === 'calm';
+  const still = level === 'still';
+  const end = calm ? CALM_END : END;
   const [step, setStep] = useState(0);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
@@ -34,10 +39,10 @@ export default function LandToHome() {
   const [done, setDone] = useState(false); // the model is finished: nothing left to scroll for
 
   // Hold the open door for the last stretch before the section releases.
-  const toModel = (v: number) => Math.min(END, (v / 0.96) * END);
+  const toModel = (v: number) => Math.min(end, (v / 0.96) * end);
 
   useMotionValueEvent(scrollYProgress, 'change', (v) => {
-    if (reduce) return;
+    if (still) return;
     const p = toModel(v);
     scene.current?.setProgress(p);
     setStep(stepAt(p));
@@ -58,7 +63,7 @@ export default function LandToHome() {
       import('@/components/three/PlotScene')
         .then(({ createPlotScene }) => {
           if (disposed) return;
-          scene.current = createPlotScene(cv, fo, reduce ? 1 : toModel(scrollYProgress.get()), !!reduce);
+          scene.current = createPlotScene(cv, fo, still ? 1 : toModel(scrollYProgress.get()), level);
           setReady(true);
         })
         .catch(() => !disposed && setFailed(true)); // no WebGL: the photo below stands in
@@ -88,18 +93,18 @@ export default function LandToHome() {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [reduce, scrollYProgress, restarts]);
+  }, [level, scrollYProgress, restarts]);
 
   const goTo = (i: number) => {
     const el = section.current;
-    if (!el || reduce) return;
+    if (!el || still) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * (marks[i] / END) * 0.96, behavior: 'smooth' });
+    window.scrollTo({ top: top + (el.offsetHeight - window.innerHeight) * Math.min(1, marks[i] / end) * 0.96, behavior: calm ? 'auto' : 'smooth' });
   };
 
   return (
-    <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#17120e]' : 'bg-cream', !reduce && 'h-[620vh]')}>
-      <div className={cn('grid grid-rows-[minmax(0,1fr)_auto_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', reduce ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
+    <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#17120e]' : 'bg-cream', !still && (calm ? 'h-[500vh]' : 'h-[620vh]'))}>
+      <div className={cn('grid grid-rows-[minmax(0,1fr)_auto_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', still ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
         {failed ? (
           <img src={mediaUrl('pages/home/hero-small')} alt="Aerial view of a residential layout" className="absolute right-0 top-0 h-1/2 w-full lg:h-full lg:w-3/5 object-cover" />
         ) : (
@@ -117,10 +122,10 @@ export default function LandToHome() {
           <h2 className="kf-h2 mb-5 lg:mb-10">From bare land to&nbsp;your front door</h2>
           <ol className="lg:border-t border-[color-mix(in_srgb,currentColor_18%,transparent)]">
             {steps.map((s, i) => {
-              const on = reduce || step === i;
+              const on = still || step === i;
               return (
                 <li key={s.title} className={cn('lg:block lg:border-b border-[color-mix(in_srgb,currentColor_18%,transparent)]', !on && 'hidden')}>
-                  <button type="button" onClick={() => goTo(i)} aria-current={!reduce && on ? 'step' : undefined} className="w-full text-left lg:py-4 group">
+                  <button type="button" onClick={() => goTo(i)} aria-current={!still && on ? 'step' : undefined} className="w-full text-left lg:py-4 group">
                     <span className={cn('block text-xl lg:text-2xl font-semibold tracking-[-0.02em] transition-opacity duration-300', on ? '' : 'opacity-50 group-hover:opacity-80')}>{s.title}</span>
                     <span className={cn('grid transition-[grid-template-rows,opacity] duration-500 ease-out', on ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
                       <span className="overflow-hidden">
@@ -132,27 +137,23 @@ export default function LandToHome() {
               );
             })}
           </ol>
-          {!reduce && (
-            <div aria-hidden className="lg:hidden flex gap-1.5 mt-2">
-              {steps.map((s, i) => <span key={s.title} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= step ? 'bg-gold' : night ? 'bg-white/25' : 'bg-ink/15')} />)}
-            </div>
-          )}
+          {!still && <div aria-hidden className="lg:hidden flex gap-1.5 mt-2">
+            {steps.map((s, i) => <span key={s.title} className={cn('h-1 flex-1 rounded-full transition-colors duration-300', i <= step ? 'bg-gold' : night ? 'bg-white/25' : 'bg-ink/15')} />)}
+          </div>}
         </div>
-        {!reduce && (
-          <button
-            type="button"
-            onClick={() => goTo(Math.min(step + 1, steps.length - 1))}
-            tabIndex={done ? -1 : 0}
-            className={cn(
-              'relative z-10 order-3 mb-5 flex items-center gap-3 justify-self-center font-semibold transition-[opacity,color] duration-500 lg:absolute lg:bottom-7 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2',
-              night ? 'text-white' : 'text-ink',
-              done && 'pointer-events-none opacity-0',
-            )}
-          >
-            Scroll down
-            <span className="kf-nudge grid h-11 w-11 place-items-center rounded-full bg-gold text-ink"><ArrowDown aria-hidden size={20} /></span>
-          </button>
-        )}
+        {!still && <button
+          type="button"
+          onClick={() => goTo(Math.min(step + 1, steps.length - 1))}
+          tabIndex={done ? -1 : 0}
+          className={cn(
+            'relative z-10 order-3 mb-5 flex items-center gap-3 justify-self-center font-semibold transition-[opacity,color] duration-500 lg:absolute lg:bottom-7 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2',
+            night ? 'text-white' : 'text-ink',
+            done && 'pointer-events-none opacity-0',
+          )}
+        >
+          Scroll down
+          <span className="kf-nudge grid h-11 w-11 place-items-center rounded-full bg-gold text-ink"><ArrowDown aria-hidden size={20} /></span>
+        </button>}
         {/* Empty: marks out where the model should sit on the full-width canvas */}
         <div ref={focus} aria-hidden className="min-h-[40svh] mt-20 lg:my-24 lg:mr-6" />
       </div>

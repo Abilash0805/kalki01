@@ -1,7 +1,8 @@
-import { motion, useReducedMotion } from 'motion/react';
+import { motion } from 'motion/react';
 import { useEffect, useState, type ReactNode } from 'react';
 import { useLocation } from 'react-router';
 import { mediaUrl } from '@/lib/media';
+import { useMotionLevel } from '@/lib/motionLevel';
 import { SKYLINE_FILL } from './Skyline';
 
 const layers = [
@@ -10,10 +11,11 @@ const layers = [
 ];
 
 /** Route change: a street of rooftops covers the screen and sinks away to reveal
- *  the new page. Skipped on the very first render. */
+ *  the new page. Skipped on the very first render. When calm, the logo shows
+ *  for a moment and fades instead. */
 export default function PageTransition({ children }: { children: ReactNode }) {
   const { pathname, hash } = useLocation();
-  const reduce = useReducedMotion();
+  const level = useMotionLevel();
   const [initialPath] = useState(pathname);
   const [navigated, setNavigated] = useState(false);
   useEffect(() => {
@@ -23,7 +25,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
 
   return (
     <div key={pathname} className="relative">
-      {!isFirst && !reduce && layers.map((l, i) => (
+      {!isFirst && level === 'full' && layers.map((l, i) => (
         <motion.div
           key={l.color}
           aria-hidden
@@ -37,6 +39,17 @@ export default function PageTransition({ children }: { children: ReactNode }) {
           {i === 1 && <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[calc(50%+6.75vw)] h-auto w-[min(82vw,46rem)] max-w-none -translate-x-1/2 -translate-y-1/2" />}
         </motion.div>
       ))}
+      {!isFirst && level === 'calm' && (
+        <motion.div
+          aria-hidden
+          className="fixed inset-0 z-[81] grid place-items-center bg-umber pointer-events-none"
+          initial={{ opacity: 1 }}
+          animate={{ opacity: 0, transitionEnd: { display: 'none' } }}
+          transition={{ duration: 0.7, delay: 0.45, ease: 'easeInOut' }}
+        >
+          <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="h-auto w-[min(82vw,46rem)]" />
+        </motion.div>
+      )}
       {/* Links to a spot on the page don't slide, so the browser scrolls to the right place */}
       <motion.div
         initial={isFirst ? false : { opacity: 0, y: hash ? 0 : 60 }}

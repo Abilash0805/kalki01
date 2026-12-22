@@ -1,5 +1,6 @@
-import { motion, useReducedMotion, useScroll, useSpring, useTransform } from 'motion/react';
+import { motion, useScroll, useSpring, useTransform } from 'motion/react';
 import { useRef } from 'react';
+import { useMotionLevel } from '@/lib/motionLevel';
 
 /** Roofline of a street: villas, apartment blocks and a crane, 1200 wide. */
 export const SKYLINE =
@@ -10,9 +11,9 @@ export const SKYLINE_FILL =
 /** The roofline drawing itself in one stroke as it scrolls into view. */
 export default function Skyline({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
-  const reduce = useReducedMotion();
+  const still = useMotionLevel() === 'still';
   const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end 0.75'] });
-  const drawn = useSpring(useTransform(scrollYProgress, [0, 1], [reduce ? 1 : 0, 1]), { stiffness: 90, damping: 26 });
+  const drawn = useSpring(useTransform(scrollYProgress, [0, 1], [still ? 1 : 0, 1]), { stiffness: 90, damping: 26 });
   return (
     <div ref={ref} aria-hidden className={className}>
       <svg viewBox="0 0 1200 162" preserveAspectRatio="xMidYMax slice" fill="none" className="block h-full w-full">

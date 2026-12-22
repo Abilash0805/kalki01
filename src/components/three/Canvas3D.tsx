@@ -1,5 +1,5 @@
-import { useReducedMotion } from 'motion/react';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useMotionLevel, type MotionLevel } from '@/lib/motionLevel';
 import { cn } from '@/lib/utils';
 import { onContextLost, supports3D } from '@/lib/webgl';
 
@@ -9,7 +9,7 @@ interface Scene {
 
 interface Canvas3DProps {
   /** Loads the scene's code and starts it. Read once, when the canvas mounts. */
-  create: (canvas: HTMLCanvasElement, still: boolean) => Promise<Scene>;
+  create: (canvas: HTMLCanvasElement, level: MotionLevel) => Promise<Scene>;
   className?: string;
   /** Shown instead when the browser cannot draw 3D. */
   fallback?: ReactNode;
@@ -19,7 +19,7 @@ interface Canvas3DProps {
 export default function Canvas3D({ create, className, fallback = null }: Canvas3DProps) {
   const ref = useRef<HTMLCanvasElement>(null);
   const make = useRef(create);
-  const still = !!useReducedMotion();
+  const level = useMotionLevel();
   const [state, setState] = useState<'loading' | 'ready' | 'failed'>(() => (supports3D() ? 'loading' : 'failed'));
 
   const [restarts, setRestarts] = useState(0); // each restart gets a fresh canvas
@@ -40,7 +40,7 @@ export default function Canvas3D({ create, className, fallback = null }: Canvas3
     );
     // Let the page paint its words and photo first
     const wait = window.setTimeout(() => {
-      make.current(canvas, still).then(
+      make.current(canvas, level).then(
         (s) => {
           if (gone) return s.dispose();
           scene = s;
@@ -55,7 +55,7 @@ export default function Canvas3D({ create, className, fallback = null }: Canvas3
       clearTimeout(wait);
       scene?.dispose();
     };
-  }, [still, restarts]);
+  }, [level, restarts]);
 
   if (state === 'failed') return <>{fallback}</>;
   return <canvas key={restarts} ref={ref} aria-hidden className={cn('transition-opacity duration-700', state === 'ready' ? 'opacity-100' : 'opacity-0', className)} />;
