@@ -19,6 +19,8 @@ export const site = typed<Schemas['site']>({
   "whatsapp": "+919566363601",
   "instagram_url": "https://www.instagram.com/kalkifoundationssales/",
   "facebook_url": "",
+  "ga4_id": "",
+  "about_line": "Kalki Foundations is a real estate and construction company in Gowrivakkam, Chennai. It sells residential plots and independent villas, builds houses from foundation to finishing, develops land into layouts, and takes on joint ventures with landowners.",
   "email": "kalkifoundationssales@gmail.com",
   "address_line1": "Plot No. 77/78, Flat No. SB2,",
   "address_line2": "B Block, Pioneer Queens Park Apartment,",
@@ -258,13 +260,21 @@ export const pages = {
       "id": "kothari-nagar",
       "name": "Kothari Nagar",
       "location": "Hasthinapuram, Chrompet, Chennai",
-      "type": "Residential plots",
+      "type": "Residential plots & villas",
       "status": "Launched",
       "description": "A strategically connected residential location with well-demarcated plots and essential infrastructure, just a short walk from Zion International School, Sembakkam.",
       "facts": [
         {
           "label": "Total plots",
           "value": "30"
+        },
+        {
+          "label": "Plots from",
+          "value": "₹81 lakhs"
+        },
+        {
+          "label": "3BHK villas from",
+          "value": "₹1.29 crore"
         },
         {
           "label": "Construction",

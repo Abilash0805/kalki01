@@ -68,10 +68,11 @@ function Hero() {
             <SplitText text={home.hero.headline} delay={0.05} />
             <SplitText text={home.hero.headline2} delay={0.15} />
           </h1>
+          {/* Slides but never fades: this is the page's main text, and it counts as loaded only once visible */}
           <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
+            initial={{ y: 24 }}
+            animate={{ y: 0 }}
+            transition={{ duration: 0.8, ease: EASE }}
             className="mt-6 md:mt-9 flex flex-col lg:flex-row lg:items-end justify-between gap-7"
           >
             <p className="text-white/85 text-base md:text-lg leading-relaxed max-w-xl">{home.hero.subheadline}</p>

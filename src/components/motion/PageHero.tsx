@@ -20,9 +20,9 @@ export default function PageHero({ heading, subheading, scene }: { heading: stri
         <div className="lg:max-w-[56%]">
           <h1 className="kf-display !text-[clamp(2.5rem,5.4vw,5.25rem)] mb-7"><SplitText text={heading} delay={0.05} /></h1>
           <motion.p
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
+            initial={{ y: 20 }} // never faded out: it counts as loaded only once visible
+            animate={{ y: 0 }}
+            transition={{ duration: 0.8, ease: [0.16, 1, 0.3, 1] }}
             className="text-white/80 text-lg md:text-xl leading-relaxed max-w-xl"
           >
             {subheading}

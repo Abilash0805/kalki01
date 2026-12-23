@@ -55,20 +55,12 @@ export const faqs: Record<string, Faq[]> = {
   ],
   '/projects': [
     {
-      q: 'Is Sri Ram Garden in Padappai approved?',
-      a: 'Yes. Sri Ram Garden has DTCP approval no. 63/2024 and RERA registration no. TN/1/LAYOUT/2918/2024. The layout has 32 plots and is ready to register.',
+      q: 'Which Kalki Foundations projects are open now?',
+      a: 'Four: Sri Ram Garden in Padappai, Kothari Nagar in Hasthinapuram near Chrompet, Kalki Avenue - 1 in Puthur, Nedungundram, and Kalki Avenue II in Guduvanchery. Call +91 9566363601 for the plots available today.',
     },
     {
-      q: 'Is Kothari Nagar in Hasthinapuram RERA registered?',
-      a: 'Yes. Kothari Nagar has RERA registration no. TN RERA/29/LO/2627/2026. It has 30 plots and is a short walk from Zion International School, Sembakkam.',
-    },
-    {
-      q: 'Is Kalki Avenue - 1 in Nedungundram CMDA approved?',
-      a: 'Yes. Kalki Avenue - 1, in Puthur, Nedungundram, has CMDA approval no. PPL: 31/2025 and D.Dis no. 2597/2025. It offers residential plots and villas, 450 metres from the Tambaram Eastern Bypass.',
-    },
-    {
-      q: 'Which project is close to Guduvanchery railway station?',
-      a: 'Kalki Avenue II, in Guduvanchery Village, is near both the Guduvanchery bus and railway stations. It is DTCP approved and has 4 plots available.',
+      q: 'Are your projects CMDA, DTCP or RERA approved?',
+      a: 'Sri Ram Garden is DTCP approved and RERA registered. Kothari Nagar is RERA registered. Kalki Avenue - 1 is CMDA approved. Kalki Avenue II is DTCP approved. The approval numbers are listed with each project on this page.',
     },
     {
       q: 'How can I check a RERA number myself?',

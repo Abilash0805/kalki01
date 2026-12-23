@@ -25,13 +25,12 @@ export default function SplitText({ text, className, delay = 0, inView = false }
   const play = inView ? { whileInView: 'visible', viewport: { once: true, amount: 0.6 } } : { animate: 'visible' };
   return (
     <motion.span initial="hidden" {...play} variants={container} className={className} style={{ display: 'block' }}>
-      <span className="sr-only">{text}</span>
-      {text.split(' ').map((w, i, all) => (
-        <span key={i} aria-hidden>
+      {text.split(' ').map((w, i) => (
+        <span key={i}>
           <span className="inline-block overflow-hidden align-bottom pb-[0.14em] -mb-[0.14em] pr-[0.04em] -mr-[0.04em] [perspective:600px]">
             <motion.span variants={calm ? calmWord : word} className="inline-block origin-bottom">{w}</motion.span>
           </span>
-          {i < all.length - 1 && ' '}
+          {' '}
         </span>
       ))}
     </motion.span>

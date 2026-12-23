@@ -1,8 +1,9 @@
+import { Link } from 'react-router';
 import CtaBand from '@/components/CtaBand';
 import PageHero from '@/components/motion/PageHero';
 import PhotoFrame from '@/components/motion/PhotoFrame';
 import ScrollWords from '@/components/motion/ScrollWords';
-import { about, home } from '@/content';
+import { about, home, projects, site } from '@/content';
 
 export default function AboutPage() {
   const [mission, ...missionRest] = about.mission.body.split('\n\n');
@@ -21,6 +22,27 @@ export default function AboutPage() {
               <p>{about.intro.body3}</p>
             </div>
           </div>
+        </section>
+
+        <section className="kf-gutter pb-20 md:pb-32">
+          <h2 className="kf-h3 text-ink mb-5">Kalki Foundations at a glance</h2>
+          <p className="text-lg text-ink/75 leading-relaxed max-w-3xl mb-9">{site.about_line}</p>
+          <dl className="border-b border-ink/15">
+            {[
+              ['Office', `${site.address_line1} ${site.address_line2} ${site.address_line3} ${site.address_line4}`],
+              ['Phone', `${site.phone_mobile}, ${site.phone_landline}`],
+              ['Email', site.email],
+            ].map(([k, v]) => (
+              <div key={k} className="grid gap-1 border-t border-ink/15 py-4 md:grid-cols-[14rem_1fr]">
+                <dt className="text-ink/70">{k}</dt>
+                <dd className="font-semibold text-ink break-words">{v}</dd>
+              </div>
+            ))}
+            <div className="grid gap-1 border-t border-ink/15 py-4 md:grid-cols-[14rem_1fr]">
+              <dt className="text-ink/70">Current projects</dt>
+              <dd><ul className="space-y-1">{projects.items.map((p) => <li key={p.id}><Link to={`/projects/${p.id}`} className="font-semibold text-ink underline underline-offset-4 hover:text-ochre">{p.name}</Link>, {p.location}</li>)}</ul></dd>
+            </div>
+          </dl>
         </section>
 
         <section className="bg-umber text-white">

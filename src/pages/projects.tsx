@@ -40,7 +40,10 @@ export default function ProjectsPage() {
                     </ul>
                   </div>
                 )}
-                <Link to={`/contact?interest=${encodeURIComponent(p.name)}`} className="kf-btn kf-btn-ink mt-9">Ask about {p.name} <ArrowUpRight size={18} className="kf-arrow" /></Link>
+                <div className="mt-9 flex flex-wrap gap-3">
+                  <Link to={`/contact?interest=${encodeURIComponent(p.name)}`} className="kf-btn kf-btn-ink">Ask about {p.name} <ArrowUpRight size={18} className="kf-arrow" /></Link>
+                  <Link to={`/projects/${p.id}`} className="kf-btn kf-btn-line-dark">{p.name} details</Link>
+                </div>
               </div>
             </div>
           </section>

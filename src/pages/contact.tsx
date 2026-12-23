@@ -1,7 +1,8 @@
 import { ArrowUpRight, Facebook, Instagram, MessageCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
-import { useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import PageHero from '@/components/motion/PageHero';
+import { track } from '@/lib/track';
 import { contact, home, projects, services, site } from '@/content';
 
 type FormStatus = 'idle' | 'sending' | 'success' | 'error';
@@ -79,6 +80,7 @@ function EnquiryForm() {
         const body = `Name: ${name}\nEmail: ${email}\nPhone: ${phone}\nInterested in: ${interest || 'Not specified'}\n\n${message}`;
         window.location.href = `mailto:${site.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
       }
+      track('generate_lead', { interest: interest || 'Not specified' });
       setStatus('success');
       form.reset();
       setInterest('');
@@ -119,6 +121,7 @@ function EnquiryForm() {
       </div>
 
       {status === 'error' && <p role="alert" className="text-red-700 font-medium">{errorMsg}</p>}
+      <p className="text-ink/70">We use these details only to answer your enquiry. See our <Link to="/privacy" className="text-ink underline underline-offset-4">privacy policy</Link>.</p>
       <button type="submit" disabled={status === 'sending'} className="kf-btn kf-btn-ink justify-self-start disabled:opacity-60">
         {status === 'sending' ? 'Sending…' : 'Send enquiry'} <ArrowUpRight size={18} className="kf-arrow" />
       </button>

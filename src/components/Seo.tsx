@@ -14,7 +14,9 @@ export default function Seo() {
       </Helmet>
     );
   }
-  const image = `${SITE_URL}/og-image.jpg`;
+  // A project shares its own poster; every other page shares the company card
+  const p = page.project;
+  const image = p ? `${SITE_URL}/images/share/${p.id}.jpg` : `${SITE_URL}/og-image.jpg`;
   return (
     <Helmet htmlAttributes={{ lang: 'en-IN' }}>
       <title>{page.title}</title>
@@ -28,9 +30,9 @@ export default function Seo() {
       <meta property="og:title" content={page.title} />
       <meta property="og:description" content={page.description} />
       <meta property="og:image" content={image} />
-      <meta property="og:image:width" content="1200" />
-      <meta property="og:image:height" content="630" />
-      <meta property="og:image:alt" content="Kalki Foundations, construction and real estate in Chennai" />
+      <meta property="og:image:width" content={p ? '1000' : '1200'} />
+      <meta property="og:image:height" content={p ? '1000' : '630'} />
+      <meta property="og:image:alt" content={p ? `${p.name} project poster, ${p.location}` : 'Kalki Foundations, construction and real estate in Chennai'} />
       <meta name="twitter:card" content="summary_large_image" />
       <meta name="twitter:title" content={page.title} />
       <meta name="twitter:description" content={page.description} />

@@ -1,7 +1,6 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
-import Welcome from './Welcome';
 
 /** One track for each page. */
 const tracks: Record<string, string> = {
@@ -28,18 +27,22 @@ const save = (on: boolean) => {
  *  browser allows sound straight away; the others wait for the first tap, click or key. */
 export default function PageMusic() {
   const { pathname } = useLocation();
-  const track = tracks[pathname.replace(/(.)\/$/, '$1')];
+  const track = pathname.startsWith('/projects/') ? tracks['/projects'] : tracks[pathname.replace(/(.)\/$/, '$1')];
   const audio = useRef<HTMLAudioElement | null>(null); // one player for all pages: iPhones unlock sound per player
   const button = useRef<HTMLButtonElement>(null);
   const [wanted, setWanted] = useState(true);
   const [playing, setPlaying] = useState(false);
+  const [played, setPlayed] = useState(false);
 
   useEffect(() => {
     const a = new Audio();
     a.loop = true;
     a.preload = 'none';
     a.volume = VOLUME;
-    const update = () => setPlaying(!a.paused);
+    const update = () => {
+      setPlaying(!a.paused);
+      if (!a.paused) setPlayed(true);
+    };
     a.addEventListener('playing', update);
     a.addEventListener('pause', update);
     audio.current = a;
@@ -61,9 +64,7 @@ export default function PageMusic() {
       if (!document.hidden) a.play().then(stopWaiting, () => {}); // refused: keep waiting for a tap
     };
     const onGesture = (e: Event) => {
-      const at = e.target as Element;
-      // The sound button does its own work, and "Enter without music" means it
-      if (!button.current?.contains(at) && !at.closest?.('[data-no-music]')) play();
+      if (!button.current?.contains(e.target as Node)) play(); // the button does its own work
     };
     const stopWaiting = () => gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
     const onVisibility = () => (document.hidden ? a.pause() : play());
@@ -84,23 +85,22 @@ export default function PageMusic() {
     else audio.current?.pause();
   };
   const toggle = () => turn(!playing);
+  const invite = wanted && !playing && !played; // until it has played once, say what the button is for
   const Icon = playing ? Volume2 : VolumeX;
   return (
-    <>
-    <Welcome onEnter={turn} />
     <button
       ref={button}
       type="button"
       onClick={toggle}
-      aria-label={playing ? 'Turn music off' : 'Turn music on'}
-      title={playing ? 'Turn music off' : 'Turn music on'}
-      className="group fixed bottom-0 right-0 z-30 grid h-11 w-11 place-items-center"
+      aria-label={playing ? 'Turn music off' : 'Play music'}
+      title={playing ? 'Turn music off' : 'Play music'}
+      className="group fixed bottom-0 right-0 z-30 grid h-11 min-w-11 place-items-center px-2"
     >
       {/* Small to look at; the button around it stays big enough for a thumb */}
-      <span className="grid h-7 w-7 place-items-center rounded-full border border-gold/60 bg-umber text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-ink">
-        <Icon size={13} aria-hidden />
+      <span className="flex h-7 min-w-7 items-center justify-center gap-1.5 rounded-full border border-gold/60 bg-umber text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-ink">
+        <Icon size={13} aria-hidden className={invite ? 'ml-2.5' : undefined} />
+        {invite && <span className="mr-3 text-xs font-medium">Play music</span>}
       </span>
     </button>
-    </>
   );
 }

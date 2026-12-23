@@ -289,9 +289,6 @@ html {
 :focus-visible { outline: 2px solid hsl(var(--primary)); outline-offset: 3px; }
 ::selection { background: #e3b234; color: #1c1612; }
 
-/* Cover held by the script in index.html until the welcome screen takes over */
-html.kf-welcome:not(.kf-welcome-late)::before { content: ''; position: fixed; inset: 0; z-index: 9999; background: #1c1612; }
-
 /* Lenis */
 html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-smooth { scroll-behavior: auto !important; }

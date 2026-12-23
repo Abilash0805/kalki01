@@ -15,11 +15,12 @@ const template = await readFile(path.join(dist, 'index.html'), 'utf8');
 // Without JavaScript nothing plays the entrance animations, so show their content straight away
 const noscript = '<noscript><style>[style*="opacity:0"]{opacity:1!important}[style*="transform"]{transform:none!important}[style*="blur"]{filter:none!important}</style></noscript>';
 
-// Tell the browser about files it would otherwise discover late: the font and the opening's 3D code
+// Tell the browser about files it would otherwise discover late: the font and, on wide screens,
+// the opening's 3D code (on phones it would compete with the text and photo)
 const manifest = JSON.parse(await readFile(path.join(dist, '.vite/manifest.json'), 'utf8'));
 await rm(path.join(dist, '.vite'), { recursive: true });
 const entry = Object.keys(manifest).find((k) => manifest[k].isEntry);
-const font = (manifest[entry].assets ?? []).find((f) => /archivo-latin-wdth/.test(f));
+const font = (manifest[entry].assets ?? []).find((f) => /archivo-latin/.test(f));
 if (!font) throw new Error('The main font was not found in the build');
 const withImports = (key, seen = new Set()) => {
   if (key === entry || seen.has(key)) return seen;
@@ -29,7 +30,7 @@ const withImports = (key, seen = new Set()) => {
 };
 const hints = (scene) => [
   `<link rel="preload" href="/${font}" as="font" type="font/woff2" crossorigin />`,
-  ...(scene ? [...withImports(`src/components/three/${scene}.ts`)].map((k) => `<link rel="modulepreload" href="/${manifest[k].file}" fetchpriority="low" />`) : []),
+  ...(scene ? [...withImports(`src/components/three/${scene}.ts`)].map((k) => `<link rel="modulepreload" href="/${manifest[k].file}" media="(min-width: 1024px)" fetchpriority="low" />`) : []),
 ].join('\n    ');
 
 for (const page of [...site.pages, site.notFound]) {

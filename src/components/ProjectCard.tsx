@@ -17,7 +17,7 @@ export default function ProjectCard({ project: p }: { project: Project }) {
   const rotateX = useTransform(scrollYProgress, [0, 1], [level === 'full' ? -68 : 0, 0]);
   const shade = useTransform(scrollYProgress, [0, 1], [level === 'still' ? 0 : 0.7, 0]);
   return (
-    <Link to={`/projects#${p.id}`} className="group flex flex-col">
+    <Link to={`/projects/${p.id}`} className="group flex flex-col">
       <div ref={ref} className="aspect-square [perspective:1100px]">
       <motion.div style={{ rotateX }} className="relative h-full overflow-hidden rounded-3xl bg-white/5 origin-bottom">
         {/* Posters carry text up to their edges, so they must stay square and never zoom */}

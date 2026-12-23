@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { site } from '@/content';
+import { startTracking } from '@/lib/track';
 
 
 const COOKIE_CONSENT_KEY = 'c2_analytics_consent';
@@ -29,13 +31,15 @@ export default function CookieBanner() {
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(function checkConsent() {
-    if (typeof window === 'undefined') return;
+    // Nothing here needs consent until Google Analytics is switched on (ga4_id in src/content/index.ts)
+    if (typeof window === 'undefined' || !site.ga4_id) return;
 
     const consentData = localStorage.getItem(COOKIE_CONSENT_KEY);
 
     if (!consentData) {
       setShowBanner(true);
       setIsLoaded(true);
+      startTracking();
       return;
     }
 
@@ -55,6 +59,7 @@ export default function CookieBanner() {
     }
 
     setIsLoaded(true);
+    startTracking();
   }, []);
 
   function saveConsent(analytics: boolean) {
@@ -93,7 +98,7 @@ export default function CookieBanner() {
           <div className="flex-1">
             <h3 className="font-semibold text-white mb-2">Cookie consent</h3>
             <p id="cookie-banner-description" className="text-sm leading-relaxed text-white/75">
-              We serve cookies. We use tools, such as cookies, to enable essential services and functionality on our site and to collect data on how visitors interact with our site, products and services. By clicking Accept, you agree to our use of these tools for advertising, analytics and support.
+              May we use Google Analytics cookies to count visits and enquiries? We do not use them for advertising. The site works the same either way.
             </p>
           </div>
           <div className="flex items-center justify-end gap-3">
