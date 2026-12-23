@@ -3,13 +3,14 @@ import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 import Welcome from './Welcome';
 
-/** One track for each page. The contact page is left quiet for calls and the enquiry form. */
+/** One track for each page. */
 const tracks: Record<string, string> = {
   '/': '/audio/home.mp3',
   '/about': '/audio/about.mp3',
   '/services': '/audio/services.mp3',
   '/projects': '/audio/projects.mp3',
   '/why-us': '/audio/why-us.mp3',
+  '/contact': '/audio/contact.mp3',
 };
 const VOLUME = 0.55;
 const KEY = 'kf_music';
