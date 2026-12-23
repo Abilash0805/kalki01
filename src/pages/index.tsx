@@ -170,7 +170,7 @@ function Projects() {
           </div>
           <Link to="/projects" className="kf-btn kf-btn-line-light">All projects <ArrowUpRight size={18} className="kf-arrow" /></Link>
         </div>
-        <div className="grid md:grid-cols-3 gap-x-6 gap-y-14">
+        <div className="grid sm:grid-cols-2 xl:grid-cols-4 gap-x-6 gap-y-14">
           {projects.items.map((p) => <ProjectCard key={p.id} project={p} />)}
         </div>
       </div>

@@ -16,11 +16,11 @@ export const faqs: Record<string, Faq[]> = {
     },
     {
       q: 'Where in Chennai are your plots?',
-      a: 'Our current projects are Sri Ram Garden in Padappai, Kothari Nagar in Hasthinapuram near Chrompet, and Kalki Avenue II in Guduvanchery.',
+      a: 'Our current projects are Sri Ram Garden in Padappai, Kothari Nagar in Hasthinapuram near Chrompet, Kalki Avenue - 1 in Puthur, Nedungundram, and Kalki Avenue II in Guduvanchery.',
     },
     {
       q: 'How much does a plot or villa cost?',
-      a: 'At Kothari Nagar, residential plots start from ₹81 lakhs and 3BHK independent villas from ₹1.29 crore. For Sri Ram Garden and Kalki Avenue II, call +91 9566363601 for the current price and the plots still available.',
+      a: 'At Kothari Nagar, residential plots start from ₹81 lakhs and 3BHK independent villas from ₹1.29 crore. For Sri Ram Garden, Kalki Avenue - 1 and Kalki Avenue II, call +91 9566363601 for the current price and the plots still available.',
     },
     {
       q: 'Can you build a house on the plot I buy?',
@@ -61,6 +61,10 @@ export const faqs: Record<string, Faq[]> = {
     {
       q: 'Is Kothari Nagar in Hasthinapuram RERA registered?',
       a: 'Yes. Kothari Nagar has RERA registration no. TN RERA/29/LO/2627/2026. It has 30 plots and is a short walk from Zion International School, Sembakkam.',
+    },
+    {
+      q: 'Is Kalki Avenue - 1 in Nedungundram CMDA approved?',
+      a: 'Yes. Kalki Avenue - 1, in Puthur, Nedungundram, has CMDA approval no. PPL: 31/2025 and D.Dis no. 2597/2025. It offers residential plots and villas, 450 metres from the Tambaram Eastern Bypass.',
     },
     {
       q: 'Which project is close to Guduvanchery railway station?',

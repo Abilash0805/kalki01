@@ -43,7 +43,7 @@ export const pages: PageSeo[] = [
     path: '/projects',
     name: 'Our Projects',
     title: 'Plots for Sale in Padappai, Chrompet & Guduvanchery | Kalki Foundations',
-    description: 'Residential plots in Chennai: Sri Ram Garden in Padappai, Kothari Nagar in Hasthinapuram, Chrompet, and Kalki Avenue II in Guduvanchery. See approval and RERA details.',
+    description: 'Plots and villas in Chennai: Padappai, Hasthinapuram near Chrompet, Puthur in Nedungundram, and Guduvanchery. See CMDA, DTCP and RERA approval details.',
   },
   {
     path: '/why-us',

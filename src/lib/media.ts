@@ -19,6 +19,7 @@ export const mediaSlots: Record<string, string> = {
   'pages/home/project-1-square': '/images/pages/home/project-1-square.webp',
   'pages/home/project-2': '/images/pages/home/project-2.webp',
   'pages/home/project-3': '/images/pages/home/project-3.webp',
+  'pages/home/project-4': '/images/pages/home/project-4.webp',
   'pages/home/service-development': '/images/pages/home/service-development.jpg',
   'pages/home/service-renovation': '/images/pages/home/service-renovation.jpg',
   'pages/home/service-residential': '/images/pages/home/service-residential.jpg',

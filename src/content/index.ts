@@ -285,6 +285,34 @@ export const pages = {
       "image_slot": "pages/home/project-2"
     },
     {
+      "id": "kalki-avenue-1",
+      "name": "Kalki Avenue - 1",
+      "location": "Puthur, Nedungundram, Chennai",
+      "type": "Residential Plots & Villas",
+      "status": "Enquire for details",
+      "description": "Residential plots and villas in Puthur, Nedungundram, conveniently located within walking distance of the Tambaram Eastern Bypass. An ideal location to build your dream home or make a valuable real estate investment.",
+      "facts": [
+        {
+          "label": "Available plots",
+          "value": "Enquire for details"
+        },
+        {
+          "label": "Approval",
+          "value": "CMDA Approved"
+        },
+        {
+          "label": "CMDA Approval No.",
+          "value": "PPL: 31/2025"
+        },
+        {
+          "label": "D.Dis No.",
+          "value": "2597/2025"
+        }
+      ],
+      "nearby": [],
+      "image_slot": "pages/home/project-4"
+    },
+    {
       "id": "kalki-avenue-ii",
       "name": "Kalki Avenue II",
       "location": "Guduvanchery, Chennai",
