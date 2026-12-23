@@ -1,6 +1,7 @@
 import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
+import Welcome from './Welcome';
 
 /** One track for each page. The contact page is left quiet for calls and the enquiry form. */
 const tracks: Record<string, string> = {
@@ -59,7 +60,9 @@ export default function PageMusic() {
       if (!document.hidden) a.play().then(stopWaiting, () => {}); // refused: keep waiting for a tap
     };
     const onGesture = (e: Event) => {
-      if (!button.current?.contains(e.target as Node)) play(); // the button does its own work
+      const at = e.target as Element;
+      // The sound button does its own work, and "Enter without music" means it
+      if (!button.current?.contains(at) && !at.closest?.('[data-no-music]')) play();
     };
     const stopWaiting = () => gestures.forEach((g) => window.removeEventListener(g, onGesture, true));
     const onVisibility = () => (document.hidden ? a.pause() : play());
@@ -73,15 +76,17 @@ export default function PageMusic() {
   }, [track, wanted]);
 
   if (!track) return null;
-  const toggle = () => {
-    const on = !playing;
+  const turn = (on: boolean) => {
     setWanted(on);
     save(on);
     if (on) audio.current?.play().catch(() => {});
     else audio.current?.pause();
   };
+  const toggle = () => turn(!playing);
   const Icon = playing ? Volume2 : VolumeX;
   return (
+    <>
+    <Welcome onEnter={turn} />
     <button
       ref={button}
       type="button"
@@ -95,5 +100,6 @@ export default function PageMusic() {
         <Icon size={13} aria-hidden />
       </span>
     </button>
+    </>
   );
 }

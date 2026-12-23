@@ -7,6 +7,17 @@
     <link rel="icon" type="image/png" sizes="512x512" href="/favicon-kf.png?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-kf.png?v=2" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script>
+      // First page of a visit: hold a dark cover until the welcome screen (src/components/Welcome.tsx) is ready.
+      // Skipped where there is no music, or when the visitor has turned it off before.
+      try {
+        if (/^\/(about|services|projects|why-us)?\/?$/.test(location.pathname) && !sessionStorage.getItem('kf-welcome') && localStorage.getItem('kf_music') !== 'off') {
+          var root = document.documentElement;
+          root.classList.add('kf-welcome');
+          setTimeout(function () { root.classList.add('kf-welcome-late'); }, 6000); // never leave the cover up if the code fails to load
+        }
+      } catch (e) {}
+    </script>
     <title>Kalki Foundations</title>
   </head>
   <body>
