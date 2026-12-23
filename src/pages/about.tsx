@@ -32,6 +32,7 @@ export default function AboutPage() {
               ['Office', `${site.address_line1} ${site.address_line2} ${site.address_line3} ${site.address_line4}`],
               ['Phone', `${site.phone_mobile}, ${site.phone_landline}`],
               ['Email', site.email],
+              ['MSME (Udyam) no.', site.udyam_number],
             ].map(([k, v]) => (
               <div key={k} className="grid gap-1 border-t border-ink/15 py-4 md:grid-cols-[14rem_1fr]">
                 <dt className="text-ink/70">{k}</dt>

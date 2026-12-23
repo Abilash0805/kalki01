@@ -101,6 +101,7 @@ const business = {
   url: url('/'),
   description: site.about_line,
   slogan: 'Building Trust, Creating Legacy',
+  identifier: { '@type': 'PropertyValue', name: 'Udyam registration number', value: site.udyam_number },
   logo: `${SITE_URL}/images/logo/favicon.png`,
   image: `${SITE_URL}/og-image.jpg`,
   telephone: [intl(site.phone_mobile), intl(site.phone_landline)],
@@ -239,6 +240,7 @@ export const llmsTxt = () => `# ${site.name}
 - Instagram: ${site.instagram_url}${site.facebook_url ? `\n- Facebook: ${site.facebook_url}` : ''}
 - Office: ${site.address_line1} ${site.address_line2} ${site.address_line3} ${site.address_line4}
 - Map: ${site.maps_url}
+- MSME (Udyam) registration no.: ${site.udyam_number}
 
 ## Pages
 ${pages.map((p) => `- [${p.name}](${url(p.path)}): ${p.description}`).join('\n')}

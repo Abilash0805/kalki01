@@ -138,6 +138,7 @@ export const schemas = {
     "whatsapp": z.string(),
     "instagram_url": z.string(),
     "facebook_url": z.string(), // links stay hidden while empty
+    "udyam_number": z.string(), // Government of India MSME registration
     "ga4_id": z.string(), // Google Analytics stays off while empty
     "about_line": z.string(),
     "email": z.string(),

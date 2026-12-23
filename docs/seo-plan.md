@@ -116,8 +116,8 @@ Each needs your real knowledge, photos or numbers. Without them, do not publish 
 
 - [NEED FROM OWNER] Is 9080000546 yours? It is on the Sri Ram Garden and Kalki Avenue II posters
 - [NEED FROM OWNER] RERA numbers for Kalki Avenue - 1 and II, or confirmation that they are exempt
-- [NEED FROM OWNER] Founder's name, starting year, GST or company number
+- [NEED FROM OWNER] Founder's name, GST number if you have one, and whether to show the starting date
 - [NEED FROM OWNER] Finished projects and real photos
 - [NEED FROM OWNER] Prices for the other three projects, and construction rates
-- [NEED FROM OWNER] Office hours, Facebook link, Google Analytics ID (starts with G-)
+- [NEED FROM OWNER] Office hours, Google Analytics ID (starts with G-)
 - [NEED FROM OWNER] Is the team photo on the About page really your team?

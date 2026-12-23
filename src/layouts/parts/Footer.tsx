@@ -36,7 +36,7 @@ export default function Footer() {
           </ul>
         </div>
       </div>
-      <div className="kf-gutter py-6 border-t border-white/15 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm text-white/65">
+      <div className="kf-gutter pt-6 pb-14 border-t border-white/15 flex flex-wrap justify-between gap-x-6 gap-y-1 text-sm text-white/65">
         <p>© {new Date().getFullYear()} {site.name}. All rights reserved.</p>
         <p><Link to="/privacy" className="hover:text-gold underline underline-offset-4">Privacy policy</Link></p>
         <p>Chennai, Tamil Nadu, India</p>

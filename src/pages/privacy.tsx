@@ -34,7 +34,7 @@ export default function PrivacyPage() {
               <li>Formspree delivers the enquiry form to our email.</li>
               <li>Vercel hosts the website and handles technical details such as your IP address to deliver and protect it.</li>
               <li>Google Maps shows our office on the contact page, and Google may set its own cookies there.</li>
-              <li>WhatsApp and Instagram open only when you choose their links, under their own privacy policies.</li>
+              <li>WhatsApp, Instagram and Facebook open only when you choose their links, under their own privacy policies.</li>
               {site.ga4_id && <li>Google Analytics counts visits and enquiries, only if you accept it in the cookie message.</li>}
             </ul>
           </Part>
