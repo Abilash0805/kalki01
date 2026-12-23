@@ -77,8 +77,8 @@ export default function LandToHome() {
       },
       () => setFailed(true),
     );
-    // Load the 3D code when the section is about a screen away; pause it off screen.
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '100% 0px' });
+    // Load the 3D code when the section is a few screens away; pause it off screen.
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '250% 0px' });
     const seen = new IntersectionObserver(([e]) => scene.current?.setActive(e.isIntersecting));
     const size = new ResizeObserver(() => scene.current?.resize());
     near.observe(el);
