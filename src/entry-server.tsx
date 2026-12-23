@@ -1,10 +1,15 @@
 /** Renders pages to HTML at build time (scripts/prerender.mjs), so crawlers that don't run JavaScript can read them. */
 import { HelmetProvider, type HelmetServerState } from '@dr.pogodin/react-helmet';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { renderToString } from 'react-dom/server';
 import { createStaticHandler, createStaticRouter, Outlet, StaticRouterProvider } from 'react-router';
 import RootLayout from './layouts/RootLayout';
+import * as content from './content';
+import { schemas } from './content/schemas';
 import { routes } from './routes';
+
+// Stops the build if any text is missing or of the wrong kind
+schemas.site.parse(content.site);
+for (const [name, schema] of Object.entries(schemas.pages)) schema.parse(content.pages[name as keyof typeof content.pages]);
 
 export { llmsTxt, notFound, pages, robotsTxt, sitemapXml } from './lib/seo';
 
@@ -17,9 +22,7 @@ export async function render(path: string) {
   const helmet: { helmet?: HelmetServerState } = {};
   const html = renderToString(
     <HelmetProvider context={helmet}>
-      <QueryClientProvider client={new QueryClient()}>
-        <StaticRouterProvider router={createStaticRouter(handler.dataRoutes, context)} context={context} hydrate={false} />
-      </QueryClientProvider>
+      <StaticRouterProvider router={createStaticRouter(handler.dataRoutes, context)} context={context} hydrate={false} />
     </HelmetProvider>,
   );
   const h = helmet.helmet;

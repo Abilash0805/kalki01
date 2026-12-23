@@ -57,14 +57,19 @@ export default function LandToHome() {
     if (!el || !cv || !fo) return;
     let disposed = false;
     let started = false;
+    let onScreen = false;
     const start = () => {
       if (started) return;
       started = true;
       Promise.all([import('@/components/three/PlotScene'), import('@/components/three/plot/assets').then((m) => m.loadPlotAssets())])
-        .then(([{ createPlotScene }, assets]) => {
+        .then(async ([{ createPlotScene }, assets]) => {
           if (disposed) return;
-          scene.current = createPlotScene(cv, fo, assets, still ? 1 : toModel(scrollYProgress.get()), level);
-          return scene.current.ready.then(() => !disposed && setReady(true));
+          const made = await createPlotScene(cv, fo, assets, still ? 1 : toModel(scrollYProgress.get()), level, () => onScreen);
+          if (disposed) return made.dispose();
+          scene.current = made;
+          if (!still) made.setProgress(toModel(scrollYProgress.get())); // the page may have moved meanwhile
+          made.setActive(onScreen);
+          setReady(true);
         })
         .catch(() => !disposed && setFailed(true)); // no WebGL: the photo below stands in
     };
@@ -77,15 +82,20 @@ export default function LandToHome() {
       },
       () => setFailed(true),
     );
-    // Load the 3D code when the section is a few screens away; pause it off screen.
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '250% 0px' });
-    const seen = new IntersectionObserver(([e]) => scene.current?.setActive(e.isIntersecting));
+    // Built once the opening has settled, or sooner if the visitor scrolls down to it; paused off screen.
+    const idle = window.setTimeout(start, 4500);
+    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '120% 0px' });
+    const seen = new IntersectionObserver(([e]) => {
+      onScreen = e.isIntersecting;
+      scene.current?.setActive(onScreen);
+    });
     const size = new ResizeObserver(() => scene.current?.resize());
     near.observe(el);
     seen.observe(el);
     size.observe(cv);
     return () => {
       disposed = true;
+      clearTimeout(idle);
       stopWatching();
       near.disconnect();
       seen.disconnect();

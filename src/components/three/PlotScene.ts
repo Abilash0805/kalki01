@@ -5,7 +5,7 @@ import { bladeMaterial, D, earthGeometry, groundMaterial, keepNormals, topGeomet
 import { bar, box, merge, pipe, seeded } from './plot/kit';
 import { palmGeometry, shrubGeometry, treeGeometry, tuftGeometry } from './plot/plants';
 import { carParts, craneParts, rollerParts, VD, villaStages, type Skin } from './plot/villa';
-import { clamp, easeInOut, easeOut, lerp, release, span } from './stage';
+import { clamp, easeInOut, easeOut, lerp, release, sharpness, span } from './stage';
 
 /**
  * Architect's model of a residential layout that builds itself: bare land, then a
@@ -31,16 +31,19 @@ interface Part {
 }
 
 export interface PlotScene {
-  /** Resolves once the first picture is on the canvas. */
-  ready: Promise<void>;
   setProgress: (p: number) => void;
   setActive: (active: boolean) => void;
   resize: () => void;
   dispose: () => void;
 }
 
-/** `focus` is the part of the canvas the model should be centred in and fit inside. */
-export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, { tex, sky: skyMap }: PlotAssets, initial = 0, level: MotionLevel = 'full'): PlotScene {
+/** Lets the page draw and scroll between two pieces of work. */
+const breathe = () => new Promise<void>((r) => setTimeout(r));
+
+/** Resolves once the first picture is on the canvas. It is built in small steps, so the page stays smooth meanwhile.
+ *  Once `waitedFor` says the section is on screen, the preparation is cut short to show it at once.
+ *  `focus` is the part of the canvas the model should be centred in and fit inside. */
+export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, { tex, sky: skyMap }: PlotAssets, initial = 0, level: MotionLevel = 'full', waitedFor: () => boolean = () => false): Promise<PlotScene> {
   const calm = level === 'calm';
   const still = level === 'still';
   const small = window.innerWidth < 768;
@@ -65,7 +68,7 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
   const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
   sun.position.set(-13, 15, 9);
   sun.castShadow = true;
-  sun.shadow.mapSize.setScalar(small ? 2048 : 4096);
+  sun.shadow.mapSize.setScalar(small ? 2048 : 3072);
   Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 11, bottom: -11, near: 1, far: 50 });
   sun.shadow.bias = -0.0003;
   sun.shadow.normalBias = 0.018;
@@ -243,6 +246,8 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
     animate(g, at, at + 0.04, 'shrink');
   }
 
+  await breathe();
+
   /* ── The layout ── */
   const long = W - 0.06;
   mesh(world, box(long, 0.035, 1.8, 0, 0, 0, 2.2), M.road, false);
@@ -355,7 +360,11 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
     if (i % 2 === 0) mesh(yard, merge([0, 1, 2].map((k) => box(0.34 - k * 0.06, 0.09, 0.2, 0.62, k * 0.09, 0, 0.5, 0.8, 1))), M.brick);
     animate(yard, f0, f0 + 0.04, 'grow', h0 + 0.09);
   };
-  plots.forEach((p) => villa(p.x, p.z, p.dir, p.i));
+  for (const p of plots) {
+    await breathe();
+    villa(p.x, p.z, p.dir, p.i);
+  }
+  await breathe();
 
   // Lawns, thickest where the finale comes close
   const lawn: [number, number, number][] = [];
@@ -374,6 +383,8 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
   scatter(M.lawnBlades, lawn);
 
   // Avenue trees and street lights
+  // All lamps come on together: a change in their number swaps every shader, and both sets are made ready below
+  const lamps = group(world);
   const bulbs: THREE.PointLight[] = [];
   for (let i = 0; i < 6; i++) {
     for (const s of [-1, 1]) {
@@ -383,10 +394,9 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
         const l = group(world, x + (i === 0 ? 0.5 : -1.4), 0, 1.03);
         mesh(l, merge([pipe(0.026, 1.95, 0, 0.05, 0, 10, 0.016), pipe(0.045, 0.16, 0, 0.05, 0), bar([0, 1.9, 0], [0, 2.02, -0.22], 0.022), bar([0, 2.02, -0.22], [0, 2.03, -0.5], 0.022), box(0.085, 0.03, 0.26, 0, 2.01, -0.55)]), M.alu);
         mesh(l, box(0.06, 0.012, 0.2, 0, 2.0, -0.55), M.lamp, false);
-        // Kept out of the lamp post, which starts hidden: a change in the number of lights rebuilds every shader
         const bulb = new THREE.PointLight('#ffc76a', 0, 6, 1.8);
         bulb.position.set(l.position.x, 1.85, 0.48);
-        world.add(bulb);
+        lamps.add(bulb);
         bulbs.push(bulb);
         animate(l, 0.8 + i * 0.01, 0.86 + i * 0.01, 'rise');
       }
@@ -395,7 +405,9 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
 
   const porch = new THREE.PointLight('#ffbf5e', 0, 5, 1.6);
   porch.position.set(0.5, 0.95, -2.2);
-  world.add(porch);
+  lamps.add(porch);
+
+  await breathe();
 
   /* ── Life on the street: cars and birds, moving on their own clock ── */
   const carGeo = carParts();
@@ -516,6 +528,7 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
     M.lamp.emissiveIntensity = night * 3;
     bulbs.forEach((b) => (b.intensity = night * 9));
     porch.intensity = night * 5;
+    lamps.visible = night > 0;
     sun.color.set('#fff0d2').lerp(warm, dusk).lerp(moon, night);
     sun.intensity = lerp(3.6, 0.6, night);
     sun.position.y = lerp(15, 11.5, dusk);
@@ -554,30 +567,23 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
   let last = 0;
   let odd = false;
   let posed = -1;
-  let ratio = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
-  let slow = 0;
-  let seen = 0;
+  const sharp = sharpness(renderer, small ? 1.5 : 1.75);
+  let turn = 0;
   let primed = false;
   const draw = () => {
     if (!primed) return;
-    if (posed !== current) pose(current);
-    renderer.shadowMap.needsUpdate = posed !== current || (crane.visible && !small);
+    const moved = posed !== current;
+    if (moved) pose(current);
+    // Shadows follow every other frame while things move, and settle with the last one
+    turn++;
+    renderer.shadowMap.needsUpdate = posed < 0 || (moved && (turn % 2 === 0 || current === target)) || (crane.visible && !small && turn % 2 === 0);
     posed = current;
     live(clock);
     renderer.render(scene, camera);
   };
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
-    // A device that cannot keep up gets fewer pixels to fill
-    slow += now - seen > 34 && now - seen < 250 ? 1 : -0.5;
-    seen = now;
-    slow = Math.max(0, slow);
-    if (slow > 24 && ratio > 1) {
-      ratio = Math.max(1, ratio * 0.8);
-      slow = 0;
-      renderer.setPixelRatio(ratio);
-      posed = -1;
-    }
+    if (sharp.watch(now)) resize();
     const gap = target - current;
     // With nothing being scrolled, half the frame rate is plenty for cars and birds
     odd = !odd;
@@ -600,8 +606,7 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(ratio);
-    renderer.setSize(w, h, false);
+    sharp.size(w, h);
     camera.aspect = w / h;
     // Shift the picture so the model sits in the middle of the focus area
     const c = canvas.getBoundingClientRect();
@@ -614,18 +619,52 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
     draw();
   };
   resize();
-  // Shaders are built off the main thread, so the page keeps scrolling; the first picture follows
-  const compiled = Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 5000))]);
-  let gone = false;
-  const ready = compiled.then(() => {
-    if (gone) return;
-    primed = true;
-    resize();
-    run();
+  // Shaders are built off the main thread where the browser can. Then every piece is drawn once, very small and a few at a
+  // time, on the still hidden canvas: otherwise each would stall the scroll when it first appears
+  if (!waitedFor() && renderer.extensions.has('KHR_parallel_shader_compile')) for (const lit of [true, false]) {
+    lamps.visible = lit;
+    await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 5000))]);
+  }
+  for (const t of [skyMap, ...Object.values(tex)]) {
+    if (waitedFor()) break;
+    renderer.initTexture(t);
+    await breathe();
+  }
+  const shown: [THREE.Object3D, boolean][] = [];
+  const first = new Map<string, THREE.Mesh>(); // one thing for each material: these carry the shader work
+  const rest: THREE.Mesh[] = [];
+  const WARM = 1; // drawing layer that holds only what is being prepared
+  scene.traverse((o) => {
+    shown.push([o, o.visible]);
+    if (o instanceof THREE.Light) o.layers.enable(WARM);
+    if (!(o instanceof THREE.Mesh)) return;
+    const key = `${(o.material as THREE.Material).uuid}${o instanceof THREE.InstancedMesh}`;
+    if (first.has(key)) rest.push(o);
+    else first.set(key, o);
   });
+  pose(0.6);
+  camera.layers.set(WARM);
+  const prepare = async (some: THREE.Mesh[], lit: boolean) => {
+    if (waitedFor()) return;
+    shown.forEach(([o]) => (o.visible = true));
+    lamps.visible = lit;
+    some.forEach((o) => o.layers.set(WARM));
+    renderer.setViewport(0, 0, 8, 8);
+    renderer.shadowMap.needsUpdate = lit && some.some((o) => o.castShadow);
+    renderer.render(scene, camera);
+    some.forEach((o) => o.layers.set(0));
+    await breathe();
+  };
+  for (const lit of [true, false]) for (const o of first.values()) await prepare([o], lit);
+  for (let i = 0; i < rest.length; i += 40) await prepare(rest.slice(i, i + 40), true);
+  camera.layers.set(0);
+  shown.forEach(([o, v]) => (o.visible = v));
+  posed = -1;
+  primed = true;
+  resize();
+  run();
 
   return {
-    ready,
     setProgress(p) {
       target = Math.min(END, Math.max(0, p));
     },
@@ -635,7 +674,6 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, {
     },
     resize,
     dispose() {
-      gone = true;
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', run);
       birdMat.dispose();

@@ -38,7 +38,7 @@ export default function Canvas3D({ create, className, fallback = null }: Canvas3
       },
       () => setState('failed'),
     );
-    // Let the page paint its words and photo first
+    // Let the page show its words and photo first: setting up 3D would hold up their entrance
     const wait = window.setTimeout(() => {
       make.current(canvas, level).then(
         (s) => {
@@ -48,7 +48,7 @@ export default function Canvas3D({ create, className, fallback = null }: Canvas3
         },
         () => !gone && setState('failed'),
       );
-    }, 60);
+    }, 850);
     return () => {
       gone = true;
       stopWatching();

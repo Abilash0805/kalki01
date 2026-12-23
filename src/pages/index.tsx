@@ -40,7 +40,7 @@ function Hero() {
         <motion.div style={{ scale: imgScale }} className="absolute inset-0">
           <motion.img
             src={mediaUrl('pages/home/hero')}
-            srcSet={`${mediaUrl('pages/home/hero-small')} 1100w, ${mediaUrl('pages/home/hero')} 2000w`}
+            srcSet={`${mediaUrl('pages/home/hero-small')} 1100w, ${mediaUrl('pages/home/hero-medium')} 1600w, ${mediaUrl('pages/home/hero')} 2000w`}
             sizes="100vw"
             alt="Aerial view of tree-lined homes in a planned residential community"
             className="h-full w-full object-cover"
@@ -65,13 +65,13 @@ function Hero() {
 
         <motion.div style={{ y: copyY, opacity: copyOpacity, visibility: copyHit }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12">
           <h1 className="kf-display lg:max-w-[58%] lg:!text-[clamp(3rem,min(6vw,12vh),6.25rem)]">
-            <SplitText text={home.hero.headline} delay={0.25} />
-            <SplitText text={home.hero.headline2} delay={0.4} />
+            <SplitText text={home.hero.headline} delay={0.05} />
+            <SplitText text={home.hero.headline2} delay={0.15} />
           </h1>
           <motion.div
             initial={{ opacity: 0, y: 24 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 1, delay: 0.75, ease: EASE }}
+            transition={{ duration: 0.8, delay: 0.25, ease: EASE }}
             className="mt-6 md:mt-9 flex flex-col lg:flex-row lg:items-end justify-between gap-7"
           >
             <p className="text-white/85 text-base md:text-lg leading-relaxed max-w-xl">{home.hero.subheadline}</p>

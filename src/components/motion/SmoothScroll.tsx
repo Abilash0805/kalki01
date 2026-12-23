@@ -16,7 +16,7 @@ export default function SmoothScroll() {
     document.documentElement.style.scrollBehavior = 'auto';
     // Lerp-based inertia: every wheel tick glides toward its target instead of
     // running a fixed-length tween, which removes the stop-start feel.
-    const lenis = new Lenis({ lerp: 0.07, wheelMultiplier: 0.9, touchMultiplier: 1.4, smoothWheel: true });
+    const lenis = new Lenis({ lerp: 0.11, wheelMultiplier: 1, touchMultiplier: 1.4, smoothWheel: true });
     lenisInstance = lenis;
     // Drive Lenis from motion's own frame loop so scroll position and every
     // scroll-linked animation update in the same frame (no one-frame lag/jitter).

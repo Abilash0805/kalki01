@@ -51,7 +51,10 @@ export default function Header() {
       >
         <div className={cn('kf-gutter flex items-center justify-between gap-6 transition-[height] duration-300', light ? 'h-20 md:h-24' : 'h-24 md:h-32')}>
           <Link to="/" aria-label="Kalki Foundations, home" className="shrink-0">
-            <img src={mediaUrl(light ? 'logo/mark-on-light' : 'logo/mark-on-dark')} alt="Kalki Foundations" width={900} height={488} className={cn('w-auto transition-[height] duration-300', light ? 'h-16 md:h-20' : 'h-[4.5rem] md:h-24')} />
+            {/* Both are loaded from the start, so the logo never blinks when the bar turns white */}
+            {(['dark', 'light'] as const).map((on) => (
+              <img key={on} src={mediaUrl(`logo/mark-on-${on}-small`)} alt="Kalki Foundations" width={400} height={217} className={cn('w-auto transition-[height] duration-300', light ? 'h-16 md:h-20' : 'h-[4.5rem] md:h-24', (on === 'light') !== light && 'hidden')} />
+            ))}
           </Link>
 
           <nav aria-label="Main navigation" className="hidden xl:flex items-center gap-8 whitespace-nowrap text-[0.95rem] font-medium">

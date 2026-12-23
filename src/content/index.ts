@@ -1,10 +1,16 @@
 /**
  * Site content (formerly the Airo `virtual:content` module).
- * Edit the text here; each block is validated against src/content/schemas.ts.
+ * Edit the text here; each block is checked against
+ * src/content/schemas.ts while the site is built (src/entry-server.tsx).
  */
-import { schemas } from './schemas';
+import type { z } from 'zod';
+import type { Schemas } from './schemas';
 
-export const site = schemas.site.parse({
+/** Gives a block its schema's type; the checking library itself stays out of the site. */
+const typed = <T extends z.ZodType>(block: z.infer<T>) => block;
+type Page = Schemas['pages'];
+
+export const site = typed<Schemas['site']>({
   "name": "Kalki Foundations",
   "tagline": "BUILDING TRUST, CREATING LEGACY",
   "description": "Creating quality real estate opportunities and building lasting value through transparency, reliability and professional service.",
@@ -55,7 +61,7 @@ export const site = schemas.site.parse({
   ]
 });
 export const pages = {
-  "about": schemas.pages.about.parse({
+  "about": typed<Page['about']>({
   "hero": {
     "heading": "About Kalki Foundations",
     "subheading": "Based in Chennai, Kalki Foundations is committed to delivering quality real estate developments, residential plots, premium villas and construction services. We believe in transparent dealings, customer satisfaction and building lasting relationships through trust and excellence."
@@ -103,7 +109,7 @@ export const pages = {
     "body": "To create quality residential developments and meaningful property opportunities through transparency, reliability and professional integrity.\n\nOur mission is to make property ownership a smooth, secure and rewarding experience for every customer while building lasting trust and value."
   }
 }),
-  "contact": schemas.pages.contact.parse({
+  "contact": typed<Page['contact']>({
   "hero": {
     "heading": "Let's find the right property for you.",
     "subheading": "Our team is ready to answer your questions and guide you through your property journey."
@@ -114,7 +120,7 @@ export const pages = {
   "success_message": "Thank you for your enquiry! We will get back to you within 24 hours.",
   "contact_heading": "Get in touch"
 }),
-  "home": schemas.pages.home.parse({
+  "home": typed<Page['home']>({
   "hero": {
     "headline": "Building trust,",
     "headline2": "creating legacy",
@@ -209,7 +215,7 @@ export const pages = {
     "subheading": "Our team is here to help you find the perfect property with trust, transparency and professional guidance."
   }
 }),
-  "projects": schemas.pages.projects.parse({
+  "projects": typed<Page['projects']>({
   "hero": {
     "heading": "Our ongoing projects",
     "subheading": "Explore our ongoing residential developments across Chennai, thoughtfully planned to offer quality plots, reliable documentation and excellent investment opportunities."
@@ -308,7 +314,7 @@ export const pages = {
     "subheading": "Contact us for verified project details, current availability and pricing."
   }
 }),
-  "services": schemas.pages.services.parse({
+  "services": typed<Page['services']>({
   "hero": {
     "heading": "Our Services",
     "subheading": "Comprehensive real estate and construction solutions in Chennai — delivered with transparency and professionalism."
@@ -356,7 +362,7 @@ export const pages = {
     "subheading": "Connect with us today for a no-obligation consultation. Our team is ready to help."
   }
 }),
-  "whyus": schemas.pages.whyus.parse({
+  "whyus": typed<Page['whyus']>({
   "hero": {
     "heading": "Why choose Kalki Foundations",
     "subheading": "We are committed to making your property journey transparent, reliable and rewarding."

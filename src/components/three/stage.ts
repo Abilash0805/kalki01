@@ -22,12 +22,38 @@ export function release(renderer: THREE.WebGLRenderer) {
   renderer.forceContextLoss();
 }
 
+/** Picks how sharp a 3D picture is drawn: limited on big screens, and lowered while a device cannot keep up. */
+export function sharpness(renderer: THREE.WebGLRenderer, most: number) {
+  let drop = 1;
+  let slow = 0;
+  let seen = 0;
+  return {
+    size(w: number, h: number) {
+      const ratio = Math.min(window.devicePixelRatio, most, Math.sqrt(3.4e6 / (w * h)));
+      renderer.setPixelRatio(Math.max(Math.min(1, window.devicePixelRatio), ratio * drop));
+      renderer.setSize(w, h, false);
+    },
+    /** Call every frame. True when the picture just became smaller and has to be drawn again. */
+    watch(now: number) {
+      const gap = now - seen;
+      seen = now;
+      slow = Math.max(0, slow + (gap > 40 && gap < 250 ? 1 : -0.5));
+      if (slow < 20 || renderer.getPixelRatio() <= 1) return false;
+      slow = 0;
+      drop *= 0.8;
+      return true;
+    },
+  };
+}
+
 /** Shared renderer, sizing, pointer easing and an animation loop that stops off screen. */
 export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; still?: boolean; update: (f: Frame) => void }) {
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking makes the page wait for each shader
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(opts.fov, 1, 0.05, 200);
   const f: Frame = { time: 0, px: 0, py: 0, width: 1, height: 1 };
+  const sharp = sharpness(renderer, 1.75);
   let tx = 0;
   let ty = 0;
   let raf = 0;
@@ -42,6 +68,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; stil
     const dt = Math.min(0.05, (now - last) / 1000 || 0);
     last = now;
     f.time += dt;
+    if (sharp.watch(now)) sharp.size(f.width, f.height);
     const k = 1 - Math.exp(-dt * 5);
     f.px += (tx - f.px) * k;
     f.py += (ty - f.py) * k;
@@ -63,8 +90,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; stil
     f.width = canvas.clientWidth;
     f.height = canvas.clientHeight;
     if (!f.width || !f.height) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setSize(f.width, f.height, false);
+    sharp.size(f.width, f.height);
     camera.aspect = f.width / f.height;
     camera.updateProjectionMatrix();
     if (opts.still) f.time = 60;

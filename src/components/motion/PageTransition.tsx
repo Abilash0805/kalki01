@@ -6,8 +6,8 @@ import { useMotionLevel } from '@/lib/motionLevel';
 import { SKYLINE_FILL } from './Skyline';
 
 const layers = [
-  { color: '#e3b234', delay: 0.16, z: 'z-[80]' },
-  { color: '#1d1815', delay: 0.06, z: 'z-[81]' },
+  { color: '#e3b234', delay: 0.1, z: 'z-[80]' },
+  { color: '#1d1815', delay: 0, z: 'z-[81]' },
 ];
 
 /** Route change: a street of rooftops covers the screen and sinks away to reveal
@@ -21,6 +21,11 @@ export default function PageTransition({ children }: { children: ReactNode }) {
   useEffect(() => {
     if (pathname !== initialPath) setNavigated(true);
   }, [pathname, initialPath]);
+  // The big logo is only seen when changing page: fetch it once the first page has settled
+  useEffect(() => {
+    const id = window.setTimeout(() => { new Image().src = mediaUrl('logo/mark-on-dark'); }, 3000);
+    return () => window.clearTimeout(id);
+  }, []);
   const isFirst = !navigated && pathname === initialPath;
 
   return (
@@ -32,7 +37,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
           className={`fixed inset-x-0 bottom-0 top-[-13.5vw] pointer-events-none ${l.z}`}
           initial={{ y: '0%' }}
           animate={{ y: '101%', transitionEnd: { display: 'none' } }}
-          transition={{ duration: 0.95, delay: l.delay, ease: [0.76, 0, 0.24, 1] }}
+          transition={{ duration: 0.85, delay: l.delay, ease: [0.76, 0, 0.24, 1] }}
         >
           <svg viewBox="0 0 1200 162" className="block w-full -mb-px"><path d={SKYLINE_FILL} fill={l.color} /></svg>
           <div className="h-full" style={{ background: l.color }} />
@@ -54,7 +59,7 @@ export default function PageTransition({ children }: { children: ReactNode }) {
       <motion.div
         initial={isFirst ? false : { opacity: 0, y: hash ? 0 : 60 }}
         animate={{ opacity: 1, y: 0, transitionEnd: { transform: 'none' } }}
-        transition={{ duration: 1, delay: 0.3, ease: [0.16, 1, 0.3, 1] }}
+        transition={{ duration: 0.8, delay: 0.2, ease: [0.16, 1, 0.3, 1] }}
       >
         {children}
       </motion.div>

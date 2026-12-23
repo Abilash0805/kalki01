@@ -27,6 +27,7 @@ export async function loadPlotAssets(): Promise<PlotAssets> {
     ...[...colour, ...relief].map(async (name) => {
       const load = () => loader.loadAsync(`${DIR}${name}.webp`);
       const t: THREE.Texture = await load().catch(load).catch(() => plain(name));
+      await (t.image as HTMLImageElement).decode?.().catch(() => {}); // unpacked off the main thread
       t.wrapS = t.wrapT = THREE.RepeatWrapping;
       t.anisotropy = 8;
       if ((colour as readonly string[]).includes(name)) t.colorSpace = THREE.SRGBColorSpace;

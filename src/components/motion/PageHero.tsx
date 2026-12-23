@@ -18,11 +18,11 @@ export default function PageHero({ heading, subheading, scene }: { heading: stri
       <div aria-hidden className="absolute inset-0 bg-[radial-gradient(70%_75%_at_50%_0%,rgba(232,193,13,0.17),transparent_70%),radial-gradient(45%_75%_at_78%_60%,rgba(227,178,52,0.15),transparent_70%)]" />
       <motion.div style={{ y: copyY }} className="relative z-10 kf-gutter flex flex-col justify-end pt-36 lg:flex-1 lg:pt-44 lg:pb-20 pointer-events-none">
         <div className="lg:max-w-[56%]">
-          <h1 className="kf-display !text-[clamp(2.5rem,5.4vw,5.25rem)] mb-7"><SplitText text={heading} delay={0.1} /></h1>
+          <h1 className="kf-display !text-[clamp(2.5rem,5.4vw,5.25rem)] mb-7"><SplitText text={heading} delay={0.05} /></h1>
           <motion.p
             initial={{ opacity: 0, y: 20 }}
             animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.9, delay: 0.45, ease: [0.16, 1, 0.3, 1] }}
+            transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
             className="text-white/80 text-lg md:text-xl leading-relaxed max-w-xl"
           >
             {subheading}
