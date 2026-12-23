@@ -88,7 +88,7 @@ export default function PageMusic() {
       onClick={toggle}
       aria-label={playing ? 'Turn music off' : 'Turn music on'}
       title={playing ? 'Turn music off' : 'Turn music on'}
-      className="group fixed bottom-2 right-2 z-30 grid h-11 w-11 place-items-center md:bottom-4 md:right-4 lg:bottom-28"
+      className="group fixed bottom-0 right-0 z-30 grid h-11 w-11 place-items-center"
     >
       {/* Small to look at; the button around it stays big enough for a thumb */}
       <span className="grid h-7 w-7 place-items-center rounded-full border border-gold/60 bg-umber text-gold transition-colors duration-300 group-hover:bg-gold group-hover:text-ink">
