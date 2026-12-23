@@ -60,11 +60,11 @@ export default function LandToHome() {
     const start = () => {
       if (started) return;
       started = true;
-      import('@/components/three/PlotScene')
-        .then(({ createPlotScene }) => {
+      Promise.all([import('@/components/three/PlotScene'), import('@/components/three/plot/assets').then((m) => m.loadPlotAssets())])
+        .then(([{ createPlotScene }, assets]) => {
           if (disposed) return;
-          scene.current = createPlotScene(cv, fo, still ? 1 : toModel(scrollYProgress.get()), level);
-          setReady(true);
+          scene.current = createPlotScene(cv, fo, assets, still ? 1 : toModel(scrollYProgress.get()), level);
+          return scene.current.ready.then(() => !disposed && setReady(true));
         })
         .catch(() => !disposed && setFailed(true)); // no WebGL: the photo below stands in
     };

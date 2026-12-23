@@ -53,3 +53,8 @@ etc. work on reload.
 4. **Domain:** Project → Settings → Domains → add your domain and set the DNS records Vercel shows
    at your registrar (GoDaddy, if the domain is there).
 5. Add the final domain to the Formspree form's allowed domains.
+
+## Picture credits
+
+The materials, leaves and sky of the 3D site model (`public/images/home3d`) come from
+[Poly Haven](https://polyhaven.com), released under CC0: free for commercial use, no attribution needed.

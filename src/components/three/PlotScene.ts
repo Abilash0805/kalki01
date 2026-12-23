@@ -1,6 +1,10 @@
 import * as THREE from 'three';
 import type { MotionLevel } from '@/lib/motionLevel';
-import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { hallTexture, roomTexture, shadeTexture, type PlotAssets } from './plot/assets';
+import { bladeMaterial, D, earthGeometry, groundMaterial, keepNormals, topGeometry, W } from './plot/ground';
+import { bar, box, merge, pipe, seeded } from './plot/kit';
+import { palmGeometry, shrubGeometry, treeGeometry, tuftGeometry } from './plot/plants';
+import { carParts, craneParts, rollerParts, VD, villaStages, type Skin } from './plot/villa';
 import { clamp, easeInOut, easeOut, lerp, release, span } from './stage';
 
 /**
@@ -15,7 +19,7 @@ export const END = 1.45;
 /** Where the model stops when calm: night has fallen, and the camera has not moved in. */
 export const CALM_END = 1.2;
 
-type Mode = 'rise' | 'pop' | 'drop' | 'growX' | 'fadeOut';
+type Mode = 'rise' | 'drop' | 'grow' | 'shrink';
 interface Part {
   obj: THREE.Object3D;
   from: number;
@@ -26,18 +30,9 @@ interface Part {
   until: number;
 }
 
-const backOut = (t: number) => 1 + 2.2 * Math.pow(t - 1, 3) + 1.2 * Math.pow(t - 1, 2);
-
-/** Small deterministic random generator, so the model is the same on every visit. */
-function seeded(seed: number) {
-  let s = seed;
-  return () => {
-    s = (s * 16807) % 2147483647;
-    return (s - 1) / 2147483646;
-  };
-}
-
 export interface PlotScene {
+  /** Resolves once the first picture is on the canvas. */
+  ready: Promise<void>;
   setProgress: (p: number) => void;
   setActive: (active: boolean) => void;
   resize: () => void;
@@ -45,59 +40,92 @@ export interface PlotScene {
 }
 
 /** `focus` is the part of the canvas the model should be centred in and fit inside. */
-export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, initial = 0, level: MotionLevel = 'full'): PlotScene {
+export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, { tex, sky: skyMap }: PlotAssets, initial = 0, level: MotionLevel = 'full'): PlotScene {
   const calm = level === 'calm';
   const still = level === 'still';
+  const small = window.innerWidth < 768;
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'high-performance' });
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.autoUpdate = false; // redrawn only when something that casts one has moved
   renderer.shadowMap.type = THREE.PCFShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.12;
+  renderer.toneMappingExposure = 1.05;
+  renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking makes the page wait for each shader
+  renderer.localClippingEnabled = true; // the road is laid by moving a cut along it
 
   const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(26, 1, 1, 200);
+  const camera = new THREE.PerspectiveCamera(26, 1, 0.25, 320);
 
-  const sky = new THREE.HemisphereLight('#ffffff', '#8c9a78', 1.7);
+  // Daylight comes from a photographed sky; the sun adds the hard light and the shadows
+  const pmrem = new THREE.PMREMGenerator(renderer);
+  scene.environment = pmrem.fromEquirectangular(skyMap).texture;
+  pmrem.dispose();
+  const sky = new THREE.HemisphereLight('#dfeaf5', '#8a7a5c', 0.5);
   scene.add(sky);
   const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
-  sun.position.set(-13, 19, 9);
+  sun.position.set(-13, 15, 9);
   sun.castShadow = true;
-  const small = window.innerWidth < 768;
-  sun.shadow.mapSize.set(small ? 1024 : 2048, small ? 1024 : 2048);
-  Object.assign(sun.shadow.camera, { left: -15, right: 15, top: 13, bottom: -13, near: 1, far: 50 });
-  sun.shadow.bias = -0.0004;
-  sun.shadow.normalBias = 0.03;
+  sun.shadow.mapSize.setScalar(small ? 2048 : 4096);
+  Object.assign(sun.shadow.camera, { left: -14, right: 14, top: 11, bottom: -11, near: 1, far: 50 });
+  sun.shadow.bias = -0.0003;
+  sun.shadow.normalBias = 0.018;
+  sun.shadow.radius = 2.2;
   scene.add(sun);
 
-  const mat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) =>
-    new THREE.MeshStandardMaterial({ color, roughness: 0.85, ...extra });
+  const land = { uClear: { value: 0 }, uLawn: { value: 0 } };
+  const cut = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+  const kerbCut = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+  const paintCut = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
+  const mat = (color: string, extra: THREE.MeshStandardMaterialParameters = {}) => new THREE.MeshStandardMaterial({ color, roughness: 0.85, vertexColors: true, ...extra });
+  const wall = (color: string) => mat(color, { map: tex.plaster, bumpMap: tex.plaster, bumpScale: 0.4, roughness: 0.9 });
+  const leaf = (map: THREE.Texture, r: number, g: number, b: number) => keepNormals(new THREE.MeshStandardMaterial({ map, alphaTest: 0.45, side: THREE.DoubleSide, roughness: 0.75, vertexColors: true, color: new THREE.Color().setRGB(r, g, b) }));
+  const room = roomTexture();
   const M = {
-    soil: mat('#a9794f'),
-    grass: mat('#8fae5d'),
-    lawn: mat('#7ba34e'),
-    road: mat('#59605e'),
-    paint: mat('#f7f5ea'),
-    kerb: mat('#efeee6'),
-    stone: mat('#e3b234'),
-    concrete: mat('#c9cbc4'),
-    white: mat('#fbfaf5'),
-    sand: mat('#d9c3a0'),
-    clay: mat('#b8694a'),
-    slate: mat('#8b9a96'),
-    wall: mat('#ebe6da'),
-    timber: mat('#9a6237'),
-    dark: mat('#38413d'),
-    glass: mat('#35505a', { roughness: 0.15, metalness: 0.4, emissive: new THREE.Color('#ffb950'), emissiveIntensity: 0 }),
-    trunk: mat('#7d5a3c'),
-    leaf: mat('#4d7f41'),
-    leaf2: mat('#6b9a48'),
-    flower: mat('#d0487f'),
-    crane: mat('#e3a91f'),
+    earth: mat('#ffffff', { map: tex.dirt, normalMap: tex['dirt-n'], normalScale: new THREE.Vector2(1.6, 1.6), roughness: 1 }),
+    ground: groundMaterial(tex, land),
+    wildBlades: bladeMaterial(tex, land, false),
+    lawnBlades: bladeMaterial(tex, land, true),
+    road: mat('#8f9294', { map: tex.asphalt, normalMap: tex['asphalt-n'], roughness: 0.92, clippingPlanes: [cut] }),
+    kerb: mat('#dcd9d0', { map: tex.concrete, clippingPlanes: [kerbCut] }),
+    walk: mat('#d8c8b4', { map: tex.paver, clippingPlanes: [kerbCut] }),
+    paint: mat('#e9e7dd', { transparent: true, opacity: 0.86, clippingPlanes: [paintCut], polygonOffset: true, polygonOffsetFactor: -2 }),
+    chalk: mat('#f2efe6'),
+    yellow: mat('#e3a91f', { roughness: 0.5 }),
+    sandPile: mat('#e0c08e', { map: tex.dirt, bumpMap: tex.dirt, bumpScale: 2 }),
+    plaster: wall('#f0e9dc'),
+    white: wall('#fbf9f3'),
+    sand: wall('#d8c09a'),
+    clay: wall('#b4674a'),
+    slate: wall('#84908f'),
+    concrete: mat('#c9c6be', { map: tex.concrete, bumpMap: tex.concrete, bumpScale: 0.8 }),
+    brick: mat('#e8dcd2', { map: tex.brick, bumpMap: tex.brick, bumpScale: 1.5 }),
+    paver: mat('#d9cdbd', { map: tex.paver, bumpMap: tex.paver, bumpScale: 1 }),
+    timber: mat('#c98f5c', { map: tex.wood, roughness: 0.55 }),
+    alu: mat('#2a2d2f', { roughness: 0.42, metalness: 0.6 }),
+    steel: mat('#b9bdbf', { roughness: 0.32, metalness: 0.85 }),
+    rust: mat('#7d4a30', { metalness: 0.4 }),
+    glass: mat('#6d858f', { roughness: 0.05, metalness: 0.82, envMapIntensity: 1.25, emissive: new THREE.Color('#ffd9a0'), emissiveMap: room, emissiveIntensity: 0 }),
+    clearGlass: mat('#c9dde0', { roughness: 0.05, metalness: 0.3, transparent: true, opacity: 0.28, depthWrite: false }),
     lamp: mat('#fff3d0', { emissive: new THREE.Color('#ffd98a'), emissiveIntensity: 0 }),
-    inside: new THREE.MeshBasicMaterial({ color: '#ffd27a', toneMapped: false }),
-    red: mat('#b3261e', { roughness: 0.35 }),
-    silver: mat('#dfe4e6', { roughness: 0.35 }),
+    hall: new THREE.MeshBasicMaterial({ map: hallTexture(), toneMapped: false }),
+    bark: mat('#a08a76', { map: tex.bark, bumpMap: tex.bark, bumpScale: 2 }),
+    palmBark: mat('#b8a894', { map: tex['palm-bark'], bumpMap: tex['palm-bark'], bumpScale: 2 }),
+    frond: keepNormals(new THREE.MeshStandardMaterial({ vertexColors: true, side: THREE.DoubleSide, roughness: 0.55 })),
+    leaf: leaf(tex.leaves, 1.35, 1.75, 0.95),
+    leaf2: leaf(tex.leaves, 1.75, 1.85, 0.85),
+    flower: leaf(tex.flowers, 1.5, 1.3, 1.4),
+    nut: mat('#6d7a2c', { roughness: 0.6 }),
+    crane: mat('#e8ab16', { roughness: 0.45, metalness: 0.2 }),
+    dark: mat('#25282a', { roughness: 0.7 }),
+    rubber: mat('#17181a', { roughness: 0.9 }),
+    red: mat('#8e1712', { roughness: 0.22, metalness: 0.35, envMapIntensity: 1.3 }),
+    silver: mat('#c3c8cb', { roughness: 0.24, metalness: 0.6, envMapIntensity: 1.2 }),
+    blue: mat('#1f3f63', { roughness: 0.22, metalness: 0.4, envMapIntensity: 1.3 }),
+    cabin: mat('#1b2226', { roughness: 0.06, metalness: 0.6, envMapIntensity: 1.4 }),
+    tail: mat('#7c0d0a', { emissive: new THREE.Color('#ff2a1a'), emissiveIntensity: 0.1 }),
+    shade: new THREE.MeshBasicMaterial({ map: shadeTexture(true), color: '#0d0a05', transparent: true, opacity: 0.55, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
+    boxShade: new THREE.MeshBasicMaterial({ map: shadeTexture(false), color: '#0d0a05', transparent: true, opacity: 0.6, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 }),
+    under: new THREE.MeshBasicMaterial({ map: shadeTexture(false), color: '#2a1c0c', transparent: true, opacity: 0.42, depthWrite: false }),
   };
 
   const geometries = new Set<THREE.BufferGeometry>();
@@ -105,268 +133,301 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
     geometries.add(g);
     return g;
   };
-  const unit = geo(new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0));
   const parts: Part[] = [];
-  const flat = new Set<THREE.Material>([M.inside, M.lamp, M.red, M.silver, M.glass, M.kerb, M.stone, M.paint, M.lawn, M.timber, M.road]);
-
-  /** Box standing on y; origin at its base so it can grow upward. */
-  const box = (parent: THREE.Object3D, m: THREE.Material, w: number, h: number, d: number, x: number, y: number, z: number) => {
-    const inner = new THREE.Mesh(unit, m);
-    inner.scale.set(w, h, d);
-    inner.receiveShadow = true;
-    inner.castShadow = !flat.has(m); // thin trim casts no visible shadow; skipping it halves the draw calls
+  const world = new THREE.Group();
+  scene.add(world);
+  const mesh = (parent: THREE.Object3D, g: THREE.BufferGeometry, m: THREE.Material, cast = true) => {
+    const o = new THREE.Mesh(geo(g), m);
+    o.castShadow = cast;
+    o.receiveShadow = true;
+    parent.add(o);
+    return o;
+  };
+  const group = (parent: THREE.Object3D, x = 0, y = 0, z = 0) => {
     const g = new THREE.Group();
-    g.add(inner);
     g.position.set(x, y, z);
     parent.add(g);
     return g;
   };
-  const animate = (obj: THREE.Object3D, from: number, to: number, mode: Mode, until = 2) => {
+  const animate = <T extends THREE.Object3D>(obj: T, from: number, to: number, mode: Mode, until = 9) => {
     parts.push({ obj, from, to, mode, until, y: obj.position.y });
     return obj;
   };
-
-  const world = new THREE.Group();
-  scene.add(world);
+  const flat = geo(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2));
+  const shade = (parent: THREE.Object3D, m: THREE.Material, w: number, d: number, x = 0, z = 0, y = 0.006) => {
+    const o = new THREE.Mesh(flat, m);
+    o.scale.set(w, 1, d);
+    o.position.set(x, y, z);
+    o.renderOrder = 1;
+    parent.add(o);
+    return o;
+  };
 
   /* ── The land ── */
-  const W = 21;
-  const D = 13.6;
-  const soil = new THREE.Mesh(geo(new RoundedBoxGeometry(W, 1.1, D, 4, 0.35)), M.soil);
-  soil.position.y = -0.62;
-  soil.castShadow = soil.receiveShadow = true;
-  const turf = new THREE.Mesh(geo(new RoundedBoxGeometry(W, 0.34, D, 4, 0.16)), M.grass);
-  turf.position.y = -0.17;
-  turf.receiveShadow = true;
-  world.add(soil, turf);
-
-  const shadowPlane = new THREE.Mesh(geo(new THREE.PlaneGeometry(80, 80)), new THREE.ShadowMaterial({ opacity: 0.14 }));
-  shadowPlane.rotation.x = -Math.PI / 2;
-  shadowPlane.position.y = -1.18;
-  shadowPlane.receiveShadow = true;
-  world.add(shadowPlane);
+  mesh(world, earthGeometry(), M.earth);
+  mesh(world, topGeometry(), M.ground, false);
+  shade(world, M.under, W + 4.2, D + 4.2, 0.7, 0.5, -1.45);
 
   const rnd = seeded(11);
-  const blob = geo(new THREE.IcosahedronGeometry(1, 2));
-  const trunkGeo = geo(new THREE.CylinderGeometry(0.05, 0.08, 1, 7).translate(0, 0.5, 0));
-
+  const trees = [3, 17, 29].map((s) => treeGeometry(s));
+  const shrubs = [5, 23].map((s) => geo(shrubGeometry(s)));
   const tree = (x: number, z: number, s: number) => {
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(trunkGeo, M.trunk);
-    trunk.scale.set(s, 0.8 * s, s);
-    trunk.castShadow = true;
-    g.add(trunk);
-    for (const [dx, dy, dz, r] of [[0, 1.12, 0, 0.5], [0.28, 0.92, 0.12, 0.34], [-0.26, 0.96, -0.1, 0.36]]) {
-      const b = new THREE.Mesh(blob, rnd() > 0.45 ? M.leaf : M.leaf2);
-      b.position.set(dx * s, dy * s, dz * s);
-      b.scale.setScalar(r * s);
-      b.castShadow = b.receiveShadow = true;
-      g.add(b);
-    }
-    g.position.set(x, 0, z);
-    world.add(g);
-    return g;
+    const g = group(world, x, 0, z);
+    const kind = trees[Math.floor(rnd() * 3)];
+    mesh(g, kind.wood, M.bark);
+    mesh(g, kind.leaves, rnd() > 0.4 ? M.leaf : M.leaf2);
+    shade(g, M.shade, 1.5, 1.5);
+    g.rotation.y = rnd() * 6.28;
+    g.scale.setScalar(s);
+    const holder = group(world);
+    holder.position.copy(g.position);
+    g.position.set(0, 0, 0);
+    holder.add(g);
+    return holder;
   };
-  const frond = geo(new THREE.ConeGeometry(0.13, 1.15, 4).rotateX(Math.PI / 2).translate(0, 0, 0.55));
-  const palm = (x: number, z: number, s: number) => {
-    const g = new THREE.Group();
-    const trunk = new THREE.Mesh(trunkGeo, M.trunk);
-    trunk.scale.set(1.1 * s, 2.5 * s, 1.1 * s);
-    trunk.castShadow = true;
-    g.add(trunk);
-    for (let i = 0; i < 9; i++) {
-      const f = new THREE.Mesh(frond, i % 2 ? M.leaf : M.leaf2);
-      f.position.y = 2.5 * s;
-      f.scale.set(s, 0.35 * s, s);
-      f.rotation.order = 'YXZ';
-      f.rotation.set(0.15 + (i % 3) * 0.22, (i / 9) * Math.PI * 2, 0);
-      f.castShadow = true;
-      g.add(f);
-    }
-    g.position.set(x, 0, z);
-    world.add(g);
-    return g;
+  const palm = (x: number, z: number, height: number, seed: number, turn: number) => {
+    const g = group(world, x, 0, z);
+    const p = palmGeometry(seed, height);
+    mesh(g, p.trunk, M.palmBark);
+    mesh(g, p.leaves, M.frond);
+    mesh(g, p.nuts, M.nut);
+    shade(g, M.shade, 0.7, 0.7);
+    g.rotation.y = turn;
   };
-
   // Palms and trees that stay for good, at the edges of the site
-  palm(-9.6, -5.9, 1.05);
-  palm(-8.8, -6.2, 0.8);
-  palm(9.5, -5.8, 1);
-  tree(9.7, 5.9, 0.85);
-  tree(-9.7, 6, 0.8);
-  // Scrub that is cleared when the layout is marked out
-  for (let i = 0; i < 46; i++) {
-    const b = new THREE.Mesh(blob, rnd() > 0.5 ? M.leaf2 : M.leaf);
+  palm(-9.75, -5.9, 3, 7, 2.6);
+  palm(-8.9, -6.25, 2.35, 13, 0.6);
+  palm(9.7, -5.95, 2.8, 19, 2.2);
+  tree(9.75, 6.05, 0.95);
+  tree(-9.75, 6.05, 0.9);
+  tree(-10, -4.6, 0.7);
+
+  // Grass blades. Wild ones are cleared with the land; the lawns come with the homes
+  const spin = new THREE.Object3D();
+  const tint = new THREE.Color();
+  const tuft = geo(tuftGeometry());
+  const scatter = (m: THREE.Material, spots: [number, number, number][]) => {
+    const o = new THREE.InstancedMesh(tuft, m, spots.length);
+    spots.forEach(([x, z, s], i) => {
+      spin.position.set(x, 0, z);
+      spin.rotation.y = rnd() * 6.28;
+      spin.scale.set(s, s * (0.7 + rnd() * 0.5), s);
+      spin.updateMatrix();
+      o.setMatrixAt(i, spin.matrix);
+      const k = 0.75 + rnd() * 0.45;
+      o.setColorAt(i, tint.setRGB(k * (0.9 + rnd() * 0.35), k, k * 0.9));
+    });
+    o.receiveShadow = true;
+    o.frustumCulled = false;
+    world.add(o);
+  };
+  const wild: [number, number, number][] = [];
+  for (let i = 0; i < (small ? 1500 : 3200); i++) wild.push([(rnd() - 0.5) * (W - 0.3), (rnd() - 0.5) * (D - 0.3), 0.1 + rnd() * rnd() * 0.24]);
+  // Overhanging the edges, so the block looks cut from a field
+  for (let i = 0; i < 420; i++) {
+    const side = rnd() * (W + D);
+    wild.push(side < W ? [(rnd() - 0.5) * (W - 0.8), (D / 2 - 0.03) * (rnd() > 0.5 ? 1 : -1), 0.1 + rnd() * 0.1] : [(W / 2 - 0.03) * (rnd() > 0.5 ? 1 : -1), (rnd() - 0.5) * (D - 0.8), 0.1 + rnd() * 0.1]);
+  }
+  scatter(M.wildBlades, wild);
+
+  // Scrub that goes when the layout is marked out
+  for (let i = 0; i < 44; i++) {
     const s = 0.12 + rnd() * 0.24;
-    b.scale.set(s * 1.3, s, s * 1.2);
-    b.position.set((rnd() - 0.5) * (W - 3), s * 0.35, (rnd() - 0.5) * (D - 3));
-    b.castShadow = true;
-    world.add(b);
-    const at = 0.14 + ((b.position.x + W / 2) / W) * 0.12;
-    const g = new THREE.Group();
-    world.add(g);
-    g.add(b);
-    animate(g, at, at + 0.05, 'fadeOut');
+    const x = (rnd() - 0.5) * (W - 3);
+    const g = group(world, x, 0, (rnd() - 0.5) * (D - 3));
+    const o = mesh(g, shrubs[i % 2], rnd() > 0.5 ? M.leaf2 : M.leaf);
+    o.scale.set(s * 1.25, s * 1.05, s * 1.2);
+    o.rotation.y = rnd() * 6.28;
+    shade(g, M.shade, s * 3, s * 3);
+    const at = 0.13 + ((x + W / 2) / W) * 0.13;
+    animate(g, at, at + 0.04, 'shrink');
   }
 
   /* ── The layout ── */
-  const road = box(world, M.road, W - 0.5, 0.05, 1.7, -(W - 0.5) / 2, 0, 0);
-  road.children[0].position.x = (W - 0.5) / 2;
-  animate(road, 0.16, 0.32, 'growX');
-  for (const z of [-0.98, 0.98]) {
-    const k = box(world, M.kerb, W - 0.5, 0.11, 0.2, -(W - 0.5) / 2, 0, z);
-    k.children[0].position.x = (W - 0.5) / 2;
-    animate(k, 0.18, 0.34, 'growX');
-  }
-  for (let i = 0; i < 12; i++) animate(box(world, M.paint, 0.75, 0.02, 0.07, -9.2 + i * 1.68, 0.05, 0), 0.26 + i * 0.006, 0.31 + i * 0.006, 'pop');
+  const long = W - 0.06;
+  mesh(world, box(long, 0.035, 1.8, 0, 0, 0, 2.2), M.road, false);
+  mesh(world, merge([-1, 1].map((s) => box(long, 0.085, 0.09, 0, 0, s * 0.945, 1, 0.75, 1))), M.kerb, false);
+  mesh(world, merge([-1, 1].map((s) => box(long, 0.07, 0.3, 0, 0, s * 1.14, 0.62))), M.walk, false);
+  const marks: THREE.BufferGeometry[] = [-1, 1].map((s) => box(long, 0.002, 0.03, 0, 0.0355, s * 0.82));
+  for (let i = 0; i < 14; i++) marks.push(box(0.7, 0.002, 0.05, -9.75 + i * 1.5, 0.0355, 0));
+  mesh(world, merge(marks), M.paint, false);
 
   const PW = 3.7;
   const PD = 4.6;
   const plots: { x: number; z: number; dir: number; i: number }[] = [];
-  for (let c = 0; c < 5; c++) for (const dir of [-1, 1]) plots.push({ x: (c - 2) * 3.95, z: dir * 3.65, dir, i: plots.length });
+  for (let c = 0; c < 5; c++) for (const dir of [-1, 1]) plots.push({ x: (c - 2) * 3.95, z: dir * 3.72, dir, i: plots.length });
+  const flipOf = (i: number) => (i % 4 < 2 ? 1 : -1);
+  const h0Of = (i: number) => 0.7 + ((i * 3) % 10) * 0.014;
+  const HOME = 4; // the villa in the middle of the far row
 
-  plots.forEach(({ x, z, i }) => {
+  plots.forEach(({ x, z, dir, i }) => {
     const t0 = 0.27 + i * 0.011;
-    animate(box(world, M.lawn, PW, 0.05, PD, x, 0, z), t0, t0 + 0.05, 'pop');
-    for (const s of [-1, 1]) {
-      animate(box(world, M.kerb, PW, 0.12, 0.07, x, 0, z + (s * PD) / 2), t0 + 0.02, t0 + 0.07, 'pop');
-      animate(box(world, M.kerb, 0.07, 0.12, PD, x + (s * PW) / 2, 0, z), t0 + 0.02, t0 + 0.07, 'pop');
-      for (const q of [-1, 1]) animate(box(world, M.stone, 0.17, 0.42, 0.17, x + (s * PW) / 2, 0, z + (q * PD) / 2), t0 + 0.04, t0 + 0.09, 'drop');
-    }
+    // Chalk lines and painted survey stones mark the plot...
+    const lines = group(world, x, 0, z);
+    mesh(lines, merge([-1, 1].flatMap((s) => [box(PW, 0.012, 0.045, 0, 0, (s * PD) / 2), box(0.045, 0.012, PD, (s * PW) / 2, 0, 0)])), M.chalk, false);
+    animate(lines, t0, t0 + 0.03, 'rise', h0Of(i) + 0.1);
+    const stones = group(world, x, 0, z);
+    const at = [-1, 1].flatMap((s) => [-1, 1].map((q) => [(s * PW) / 2, (q * PD) / 2]));
+    mesh(stones, merge(at.map(([a, b]) => box(0.09, 0.24, 0.09, a, 0, b, 1, 0.6, 1))), M.chalk);
+    mesh(stones, merge(at.map(([a, b]) => box(0.094, 0.08, 0.094, a, 0.162, b))), M.yellow);
+    animate(stones, t0 + 0.02, t0 + 0.06, 'rise', h0Of(i) + 0.1);
+    // ...until each home gets its boundary wall, open at the gate
+    const b = h0Of(i) + 0.07;
+    const front = (-dir * PD) / 2;
+    const gate = (dir < 0 ? 1 : -1) * flipOf(i) * 0.5;
+    const span = (from: number, to: number, h: number): THREE.BufferGeometry[] => [box(to - from, h, 0.06, (from + to) / 2, 0, front, 1.6, 0.65, 1)];
+    const walls = [
+      box(PW, 0.34, 0.06, 0, 0, -front, 1.6, 0.65, 1),
+      box(0.06, 0.3, PD, -PW / 2, 0, 0, 1.6, 0.65, 1),
+      box(0.06, 0.3, PD, PW / 2, 0, 0, 1.6, 0.65, 1),
+      ...span(-PW / 2, gate - 0.42, 0.2),
+      ...span(gate + 0.42, PW / 2, 0.2),
+      ...[-1, 1].map((s) => box(0.12, 0.36, 0.12, gate + s * 0.44, 0, front, 1.6, 0.65, 1)),
+    ];
+    const fence = group(world, x, 0, z);
+    mesh(fence, merge(walls), M.plaster);
+    mesh(fence, merge([...[-1, 1].map((s) => box(0.16, 0.03, 0.16, gate + s * 0.44, 0.36, front)), box(gate - 0.42 + PW / 2, 0.022, 0.09, (gate - 0.42 - PW / 2) / 2, 0.2, front), box(PW / 2 - gate - 0.42, 0.022, 0.09, (gate + 0.42 + PW / 2) / 2, 0.2, front)]), M.white);
+    animate(fence, b, b + 0.05, 'rise');
   });
 
-  /* ── Foundations, frames and villas ── */
-  const HOME = 4; // the villa in the middle of the far row
+  /* ── The homes ── */
   let frontDoor: THREE.Object3D | null = null;
+  const accents = ['white', 'sand', 'white', 'clay', 'slate'] as const;
+  // The villas come in mirrored pairs, so the ten of them share three sets of walls
+  const kinds = new Map<string, ReturnType<typeof villaStages>>();
+  const kind = (flip: number, home: boolean) => {
+    const key = `${flip}${home}`;
+    if (!kinds.has(key)) kinds.set(key, villaStages(flip, home));
+    return kinds.get(key)!;
+  };
+  // Planting under the window, one piece for each kind of leaf
+  const beds = [1, -1].map((flip) => {
+    const at: [number, number, 'leaf' | 'leaf2' | 'flower'][] = [[-1.22, 0.24, 'leaf'], [-0.86, 0.2, 'flower'], [-0.5, 0.21, 'leaf2'], [-0.13, 0.16, 'leaf'], [1.18, 0.2, 'flower']];
+    const place = new THREE.Matrix4();
+    const turn = new THREE.Quaternion();
+    return (['leaf', 'leaf2', 'flower'] as const).map((skin) => {
+      const pieces = at.flatMap(([x, s, m], k) => (m === skin ? [shrubs[k % 2].clone().applyMatrix4(place.compose(new THREE.Vector3(x * flip, 0, VD / 2 + 0.24), turn.setFromAxisAngle(new THREE.Vector3(0, 1, 0), 1 + k * 2), new THREE.Vector3(s * 1.05, s * 1.1, s)))] : []));
+      return [skin, merge(pieces)] as const;
+    });
+  });
+  const quiet = new Set<Skin>(['clearGlass', 'lamp', 'glass', 'paver', 'rust']); // cast no shadow worth its cost
   const villa = (x: number, z: number, dir: number, i: number) => {
-    const g = new THREE.Group();
-    g.position.set(x, 0.05, z + dir * 0.35);
+    const g = group(world, x, 0.01, z + dir * 0.35);
     g.rotation.y = dir < 0 ? 0 : Math.PI; // front faces the road
-    world.add(g);
-    const flip = i % 4 < 2 ? 1 : -1;
+    const flip = flipOf(i);
     const f0 = 0.46 + ((i * 7) % 10) * 0.012; // foundation
-    const h0 = 0.7 + ((i * 3) % 10) * 0.014; // finished house
-    const upper = [M.white, M.sand, M.white, M.clay, M.slate][(i * 2 + (i > 4 ? 1 : 0)) % 5];
-    const w = 2.75;
-    const d = 2.7;
-
-    animate(box(g, M.concrete, w + 0.15, 0.14, d + 0.15, 0, 0, 0), f0, f0 + 0.05, 'drop');
-    // Frame: columns, first slab, upper columns, roof slab
-    for (const cx of [-1, 0, 1]) for (const cz of [-1, 1]) {
-      animate(box(g, M.concrete, 0.13, 1.0, 0.13, cx * (w / 2 - 0.12), 0.14, cz * (d / 2 - 0.12)), f0 + 0.05, f0 + 0.1, 'rise', h0 + 0.06);
-      if (cx * flip <= 0) animate(box(g, M.concrete, 0.13, 0.95, 0.13, cx * (w / 2 - 0.12), 1.24, cz * (d / 2 - 0.12)), f0 + 0.11, f0 + 0.15, 'rise', h0 + 0.09);
+    const h0 = h0Of(i); // finished house
+    const accent = accents[(i * 2 + (i > 4 ? 1 : 0)) % 5];
+    for (const s of kind(flip, i === HOME)) {
+      const start = s.after === 'f' ? f0 : h0;
+      const stage = group(g, 0, s.y);
+      for (const [skin, [piece]] of Object.entries(s.skins) as [Skin, THREE.BufferGeometry[]][]) mesh(stage, piece, skin === 'accent' ? M[accent] : M[skin], !quiet.has(skin));
+      animate(stage, start + s.from, start + s.to, s.mode, s.until === undefined ? 9 : h0 + s.until);
     }
-    animate(box(g, M.concrete, w, 0.1, d, 0, 1.14, 0), f0 + 0.09, f0 + 0.13, 'drop');
-
-    // Ground floor
-    animate(box(g, M.wall, w - 0.05, 1.02, d - 0.05, 0, 0.13, -0.02), h0, h0 + 0.06, 'rise');
-    const up = w * 0.66;
-    const ux = (-flip * (w - up)) / 2;
-    // Upper floor steps out over the entrance
-    animate(box(g, upper, up + 0.1, 1.02, d + 0.25, ux, 1.23, 0.1), h0 + 0.04, h0 + 0.09, 'rise');
-    animate(box(g, M.white, up + 0.4, 0.12, d + 0.6, ux, 2.25, 0.12), h0 + 0.08, h0 + 0.12, 'drop');
-    animate(box(g, M.timber, 0.55, 1.02, 0.06, ux - flip * (up / 2 - 0.34), 1.23, d / 2 + 0.25), h0 + 0.08, h0 + 0.12, 'pop');
-    // Terrace rail
-    animate(box(g, M.glass, w - up - 0.08, 0.32, 0.04, flip * (up / 2 + 0.03), 1.24, d / 2 - 0.06), h0 + 0.1, h0 + 0.13, 'pop');
-    // Windows and door
-    animate(box(g, M.glass, up * 0.55, 0.62, 0.05, ux + flip * 0.2, 1.42, d / 2 + 0.23), h0 + 0.09, h0 + 0.13, 'pop');
-    animate(box(g, M.glass, 1.15, 0.68, 0.05, -flip * 0.62, 0.3, d / 2 - 0.03), h0 + 0.09, h0 + 0.13, 'pop');
+    const dim = group(g);
+    shade(dim, M.boxShade, 3.7, 3.7);
+    animate(dim, f0, f0 + 0.05, 'grow');
     if (i === HOME) {
       // The door the finale walks up to: hinged, with a lit hallway behind it
-      const at = d / 2 - 0.02;
-      animate(box(g, M.inside, 0.44, 0.8, 0.02, 0.5, 0.14, at), h0 + 0.1, h0 + 0.13, 'pop');
-      const hinge = new THREE.Group();
-      hinge.position.set(0.28, 0.14, at + 0.03);
-      g.add(hinge);
-      box(hinge, M.timber, 0.44, 0.8, 0.04, 0.22, 0, 0);
-      box(hinge, M.stone, 0.03, 0.2, 0.05, 0.38, 0.3, 0.02);
-      animate(hinge, h0 + 0.1, h0 + 0.13, 'pop');
+      const at = VD / 2 - 0.03;
+      const hall = group(g, 0.5, 0.13, at);
+      mesh(hall, new THREE.PlaneGeometry(0.45, 0.82).translate(0, 0.41, 0), M.hall, false);
+      animate(hall, h0 + 0.1, h0 + 0.13, 'rise');
+      const hinge = group(g, 0.28, 0.13, at + 0.03);
+      const leafParts = [box(0.44, 0.8, 0.03, 0.22, 0, 0, 0.5)];
+      for (const [px, py, pw, ph] of [[0.12, 0.08, 0.14, 0.28], [0.32, 0.08, 0.14, 0.28], [0.12, 0.42, 0.14, 0.32], [0.32, 0.42, 0.14, 0.32]]) leafParts.push(box(pw, ph, 0.012, px, py, 0.018, 0.4, 0.8, 0.9));
+      mesh(hinge, merge(leafParts), M.timber);
+      mesh(hinge, merge([bar([0.395, 0.3, 0.05], [0.395, 0.56, 0.05], 0.014), box(0.014, 0.014, 0.04, 0.395, 0.32, 0.03), box(0.014, 0.014, 0.04, 0.395, 0.53, 0.03)]), M.steel);
+      animate(hinge, h0 + 0.1, h0 + 0.13, 'rise');
       frontDoor = hinge;
-      for (const [fw, fh, fx, fy] of [[0.56, 0.05, 0.5, 0.95], [0.05, 0.86, 0.25, 0.14], [0.05, 0.86, 0.75, 0.14]]) animate(box(g, M.dark, fw, fh, 0.08, fx, fy, at + 0.02), h0 + 0.1, h0 + 0.13, 'pop');
-      animate(box(g, M.dark, 1.0, 0.05, 0.5, 0.5, 1.1, at + 0.22), h0 + 0.1, h0 + 0.13, 'pop');
-      animate(box(g, M.kerb, 0.8, 0.07, 0.3, 0.5, 0, d / 2 + 0.2), h0 + 0.1, h0 + 0.13, 'pop');
-      // Window bars, seen up close
-      for (const k of [-0.33, 0, 0.33]) animate(box(g, M.dark, 0.03, 0.62, 0.07, ux + 0.2 + k * up * 0.55, 1.42, d / 2 + 0.24), h0 + 0.1, h0 + 0.13, 'pop');
-      for (const k of [-0.19, 0.19]) animate(box(g, M.dark, 0.03, 0.68, 0.07, -0.62 + k * 1.15, 0.3, d / 2 - 0.02), h0 + 0.1, h0 + 0.13, 'pop');
-    } else {
-      animate(box(g, M.timber, 0.42, 0.78, 0.06, flip * 0.5, 0.14, d / 2 - 0.03), h0 + 0.09, h0 + 0.13, 'pop');
     }
-    for (const s of [-1, 1]) animate(box(g, M.glass, 0.05, 0.5, 0.9, s * (w / 2 - 0.01), 0.42, -0.2), h0 + 0.09, h0 + 0.13, 'pop');
-    // Garden side: bedroom windows above, sliding doors below, balcony with rail
-    animate(box(g, M.glass, 0.5, 0.6, 0.05, ux - 0.45, 1.44, -d / 2 - 0.02), h0 + 0.09, h0 + 0.13, 'pop');
-    animate(box(g, M.glass, 0.72, 0.8, 0.05, ux + 0.38, 1.3, -d / 2 - 0.02), h0 + 0.09, h0 + 0.13, 'pop');
-    animate(box(g, M.white, 1.1, 0.08, 0.42, ux + 0.36, 1.16, -d / 2 - 0.2), h0 + 0.09, h0 + 0.13, 'pop');
-    animate(box(g, M.glass, 1.1, 0.3, 0.03, ux + 0.36, 1.24, -d / 2 - 0.4), h0 + 0.1, h0 + 0.14, 'pop');
-    animate(box(g, M.glass, 1.3, 0.72, 0.05, -flip * 0.5, 0.2, -d / 2 - 0.01), h0 + 0.09, h0 + 0.13, 'pop');
-    animate(box(g, M.timber, 0.4, 0.76, 0.05, flip * 0.75, 0.15, -d / 2 - 0.01), h0 + 0.09, h0 + 0.13, 'pop');
-    // Path and flower bed
-    animate(box(g, M.kerb, 0.6, 0.03, 0.95, flip * 0.5, 0, d / 2 + 0.6), h0 + 0.1, h0 + 0.14, 'pop');
-    for (const [hx, mt] of [[-flip * 1.15, M.leaf], [-flip * 0.75, M.flower], [-flip * 0.38, M.leaf]] as const) {
-      const b = new THREE.Mesh(blob, mt);
-      b.scale.set(0.22, 0.18, 0.18);
-      b.castShadow = true;
-      const h = new THREE.Group();
-      h.add(b);
-      h.position.set(hx, 0.1, d / 2 + 0.55);
-      g.add(h);
-      animate(h, h0 + 0.1, h0 + 0.14, 'pop');
-    }
+    // Paved path from the gate, and planting under the window
+    const garden = group(g);
+    mesh(garden, box(0.74, 0.02, 1.02, flip * 0.5, 0, VD / 2 + 0.88, 0.62), M.paver, false);
+    animate(garden, h0 + 0.09, h0 + 0.13, 'rise');
+    const bed = group(g);
+    for (const [skin, piece] of beds[flip > 0 ? 0 : 1]) mesh(bed, piece, M[skin]);
+    shade(bed, M.boxShade, 1.7, 0.75, -0.7 * flip, VD / 2 + 0.24);
+    animate(bed, h0 + 0.1, h0 + 0.16, 'rise');
+    // Building materials wait in the front yard
+    const yard = group(g, -flip * 1.05, 0, VD / 2 + 0.62);
+    if (i % 3 !== 1) mesh(yard, new THREE.ConeGeometry(0.36, 0.26, 18, 4).translate(0.1, 0.12, 0), M.sandPile).geometry.setAttribute('color', new THREE.BufferAttribute(new Float32Array(3 * 200).fill(1), 3));
+    if (i % 2 === 0) mesh(yard, merge([0, 1, 2].map((k) => box(0.34 - k * 0.06, 0.09, 0.2, 0.62, k * 0.09, 0, 0.5, 0.8, 1))), M.brick);
+    animate(yard, f0, f0 + 0.04, 'grow', h0 + 0.09);
   };
   plots.forEach((p) => villa(p.x, p.z, p.dir, p.i));
+
+  // Lawns, thickest where the finale comes close
+  const lawn: [number, number, number][] = [];
+  const blades = small ? 2600 : 6500;
+  for (let i = 0; i < blades; i++) {
+    const near = i < blades * 0.45;
+    const p = near ? plots[HOME] : plots[Math.floor(rnd() * 10)];
+    const x = p.x + (rnd() - 0.5) * (PW - 0.2);
+    const z = near ? -1.52 - rnd() * 1.0 : p.z + (rnd() - 0.5) * (PD - 0.2);
+    const lz = (z - (p.z + p.dir * 0.35)) * -p.dir;
+    const lx = (x - p.x) * -p.dir * flipOf(p.i);
+    if (Math.abs(lz) < VD / 2 + 0.1 && Math.abs(x - p.x) < 1.5) continue; // under the house
+    if (lz > 0 && Math.abs(lx - 0.5) < 0.42) continue; // on the path
+    lawn.push([x, z, near ? 0.05 + rnd() * 0.035 : 0.06 + rnd() * 0.05]);
+  }
+  scatter(M.lawnBlades, lawn);
 
   // Avenue trees and street lights
   const bulbs: THREE.PointLight[] = [];
   for (let i = 0; i < 6; i++) {
     for (const s of [-1, 1]) {
       const x = -9.875 + i * 3.95;
-      if (i > 0 && i < 5) animate(tree(x, s * 1.5, 0.62), 0.82 + i * 0.012, 0.88 + i * 0.012, 'pop');
+      if (i > 0 && i < 5) animate(tree(x, s * 1.62, 0.7 + rnd() * 0.12), 0.82 + i * 0.012, 0.88 + i * 0.012, 'grow');
       if (i % 2 === 0 && s === 1) {
-        const l = new THREE.Group();
-        box(l, M.dark, 0.06, 1.9, 0.06, 0, 0, 0);
-        box(l, M.dark, 0.06, 0.05, 0.6, 0, 1.88, -0.27);
-        box(l, M.lamp, 0.12, 0.04, 0.28, 0, 1.84, -0.45);
-        l.position.set(x + (i === 0 ? 0.5 : -1.4), 0, s * 1.16);
+        const l = group(world, x + (i === 0 ? 0.5 : -1.4), 0, 1.03);
+        mesh(l, merge([pipe(0.026, 1.95, 0, 0.05, 0, 10, 0.016), pipe(0.045, 0.16, 0, 0.05, 0), bar([0, 1.9, 0], [0, 2.02, -0.22], 0.022), bar([0, 2.02, -0.22], [0, 2.03, -0.5], 0.022), box(0.085, 0.03, 0.26, 0, 2.01, -0.55)]), M.alu);
+        mesh(l, box(0.06, 0.012, 0.2, 0, 2.0, -0.55), M.lamp, false);
+        // Kept out of the lamp post, which starts hidden: a change in the number of lights rebuilds every shader
         const bulb = new THREE.PointLight('#ffc76a', 0, 6, 1.8);
-        bulb.position.set(0, 1.7, -0.5);
-        l.add(bulb);
+        bulb.position.set(l.position.x, 1.85, 0.48);
+        world.add(bulb);
         bulbs.push(bulb);
-        world.add(l);
         animate(l, 0.8 + i * 0.01, 0.86 + i * 0.01, 'rise');
       }
     }
   }
 
   const porch = new THREE.PointLight('#ffbf5e', 0, 5, 1.6);
-  porch.position.set(0.5, 1.0, -2.1);
+  porch.position.set(0.5, 0.95, -2.2);
   world.add(porch);
 
   /* ── Life on the street: cars and birds, moving on their own clock ── */
-  const car = (body: THREE.Material, z: number, dir: number) => {
-    const c = new THREE.Group();
-    box(c, body, 0.95, 0.2, 0.44, 0, 0.09, 0);
-    box(c, M.dark, 0.52, 0.17, 0.38, -0.04, 0.28, 0);
-    box(c, body, 0.46, 0.03, 0.38, -0.04, 0.44, 0);
-    for (const a of [-0.29, 0.29]) for (const b of [-0.2, 0.2]) box(c, M.dark, 0.17, 0.16, 0.06, a, 0.02, b);
-    for (const b of [-0.14, 0.14]) box(c, M.lamp, 0.03, 0.06, 0.1, 0.475, 0.17, b);
-    c.position.set(0, 0.05, z);
-    c.rotation.y = dir > 0 ? 0 : Math.PI;
-    world.add(c);
+  const carGeo = carParts();
+  const car = (body: THREE.Material, x: number, z: number, turn: number) => {
+    const c = group(world, x, 0.035, z);
+    mesh(c, carGeo.paint, body, false);
+    mesh(c, carGeo.cabin, M.cabin, false);
+    mesh(c, carGeo.dark, M.rubber, false);
+    mesh(c, carGeo.hubs, M.steel, false);
+    mesh(c, carGeo.lamps, M.lamp, false);
+    mesh(c, carGeo.tail, M.tail, false);
+    shade(c, M.boxShade, 1.35, 0.78, 0, 0, 0.004);
+    c.rotation.y = turn;
     return c;
   };
   const cars = [
-    { o: car(M.red, 0.42, 1), dir: 1, speed: 2.1, at: 3 },
-    { o: car(M.silver, -0.42, -1), dir: -1, speed: 1.6, at: 12 },
+    { o: car(M.red, 0, 0.42, 0), dir: 1, speed: 2.1, at: 3 },
+    { o: car(M.silver, 0, -0.42, Math.PI), dir: -1, speed: 1.6, at: 12 },
   ];
-  const wing = geo(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.07, 0, 0, 0.09, 0.42, 0, -0.03], 3)));
+  // Two more, parked at the kerb
+  for (const [m, x, z, turn] of [[M.blue, -5.9, 0.68, 0], [M.silver, 5.7, 0.68, 0.02]] as const) animate(car(m, x, z, turn), 0.92, 0.95, 'grow');
+
+  const wing = geo(new THREE.BufferGeometry().setAttribute('position', new THREE.Float32BufferAttribute([0, 0, -0.05, 0, 0, 0.07, 0.17, 0.045, -0.01, 0.17, 0.045, -0.01, 0, 0, 0.07, 0.17, 0.04, 0.05, 0.17, 0.045, -0.01, 0.17, 0.04, 0.05, 0.36, -0.01, 0.06], 3)));
   wing.computeVertexNormals();
-  const birdMat = new THREE.MeshBasicMaterial({ color: '#38413d', side: THREE.DoubleSide });
+  const birdMat = new THREE.MeshBasicMaterial({ color: '#2b2f2d', side: THREE.DoubleSide });
   const birds = [0, 1, 2, 3, 4].map((i) => {
-    const b = new THREE.Group();
+    const b = group(world);
     const l = new THREE.Mesh(wing, birdMat);
     const r = new THREE.Mesh(wing, birdMat);
     r.scale.x = -1;
     b.add(l, r);
-    world.add(b);
+    b.scale.setScalar(0.72);
     return { b, l, r, i };
   });
   function live(t: number) {
@@ -375,7 +436,7 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
       const k = ((t * c.speed + c.at) % run) / run;
       c.o.position.x = (k - 0.5) * run * c.dir;
       // Ease in and out of existence at the ends of the road
-      c.o.scale.setScalar(Math.max(0.001, clamp(k * 14) * clamp((1 - k) * 14)) * 0.9);
+      c.o.scale.setScalar(Math.max(0.001, clamp(k * 14) * clamp((1 - k) * 14)));
     }
     for (const { b, l, r, i } of birds) {
       const a = t * 0.28 + i * 0.13;
@@ -390,24 +451,25 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
   }
 
   /* ── Tower crane, on site only while the frames go up ── */
-  const crane = new THREE.Group();
-  crane.position.set(1.97, 0, -1.35);
-  box(crane, M.concrete, 0.8, 0.15, 0.8, 0, 0, 0);
-  for (const a of [-1, 1]) for (const b of [-1, 1]) box(crane, M.crane, 0.05, 6, 0.05, a * 0.15, 0.1, b * 0.15);
-  for (let y = 0.4; y < 6; y += 0.42) box(crane, M.crane, 0.34, 0.04, 0.34, 0, y, 0);
-  const slew = new THREE.Group();
-  slew.position.y = 6.1;
-  crane.add(slew);
-  box(slew, M.crane, 0.4, 0.4, 0.4, 0, 0, 0);
-  box(slew, M.crane, 6.4, 0.07, 0.07, 1.9, 0.12, -0.13);
-  box(slew, M.crane, 6.4, 0.07, 0.07, 1.9, 0.12, 0.13);
-  box(slew, M.crane, 6.4, 0.05, 0.05, 1.9, 0.42, 0);
-  for (let i = 0; i < 16; i++) box(slew, M.crane, 0.04, 0.32, 0.28, -1.2 + i * 0.4, 0.12, 0);
-  box(slew, M.dark, 0.6, 0.45, 0.5, -1.1, -0.28, 0);
-  const cable = box(slew, M.dark, 0.025, 1, 0.025, 4, -2.4, 0);
-  cable.scale.y = 2.5;
-  box(slew, M.concrete, 1.1, 0.12, 0.3, 4, -2.5, 0);
-  world.add(crane);
+  const craneGeo = craneParts(6);
+  const crane = group(world, 1.97, 0, -1.55);
+  mesh(crane, box(0.7, 0.16, 0.7, 0, 0, 0, 1, 0.6, 1), M.concrete);
+  mesh(crane, craneGeo.mast, M.crane);
+  const slew = group(crane, 0, 6.02, 0);
+  mesh(slew, craneGeo.jib, M.crane);
+  mesh(slew, craneGeo.dark, M.dark, false);
+  mesh(slew, craneGeo.cab, M.glass, false);
+  mesh(slew, craneGeo.weight, M.concrete);
+  mesh(slew, merge([bar([3.6, 0.15, 0], [3.6, -2.3, 0], 0.012), bar([3.6, -2.3, 0], [3.2, -2.5, 0], 0.01), bar([3.6, -2.3, 0], [4, -2.5, 0], 0.01)]), M.dark, false);
+  mesh(slew, merge([0, 1, 2, 3].map((k) => box(1.1, 0.03, 0.05, 3.6, -2.53, -0.09 + k * 0.06))), M.rust);
+
+  /* ── Road roller, following the tar as it goes down ── */
+  const rollerGeo = rollerParts();
+  const roller = group(world, 0, 0.035, 0.36);
+  mesh(roller, rollerGeo.body, M.yellow);
+  mesh(roller, rollerGeo.dark, M.rubber);
+  mesh(roller, rollerGeo.drum, M.steel);
+  shade(roller, M.boxShade, 1.3, 0.75, 0, 0, 0.004);
 
   /* ── Timeline ── */
   const warm = new THREE.Color('#ffc487');
@@ -418,18 +480,26 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
   function pose(p: number) {
     for (const { obj, from, to, mode, y, until } of parts) {
       const t = clamp((p - from) / (to - from));
-      if (mode === 'fadeOut') {
+      if (mode === 'shrink') {
         obj.visible = t < 1;
-        obj.position.y = y - t * 0.7;
+        obj.scale.setScalar(Math.max(0.001, 1 - t));
         continue;
       }
       obj.visible = t > 0 && p < until;
       if (!obj.visible) continue;
       if (mode === 'rise') obj.scale.y = Math.max(0.001, easeOut(t));
-      else if (mode === 'growX') obj.scale.x = Math.max(0.001, easeOut(t));
-      else if (mode === 'pop') obj.scale.setScalar(Math.max(0.001, backOut(t)));
-      else obj.position.y = y + (1 - easeOut(t)) * 2.2;
+      else if (mode === 'grow') obj.scale.setScalar(Math.max(0.001, easeOut(t)));
+      else obj.position.y = y + (1 - easeOut(t)) * 1.6;
     }
+    land.uClear.value = span(p, 0.13, 0.3);
+    land.uLawn.value = span(p, 0.8, 0.93);
+    const end = W / 2 + 0.1;
+    cut.constant = lerp(-end, end, easeInOut(span(p, 0.16, 0.32)));
+    roller.position.x = cut.constant - 0.75;
+    roller.visible = p > 0.18 && p < 0.33;
+    roller.scale.setScalar(Math.max(0.001, Math.min(span(p, 0.18, 0.2), 1 - span(p, 0.305, 0.33))));
+    kerbCut.constant = lerp(-end, end, easeInOut(span(p, 0.19, 0.35)));
+    paintCut.constant = lerp(-end, end, span(p, 0.27, 0.37));
     const craneIn = easeOut(clamp((p - 0.4) / 0.08));
     const craneOut = easeOut(clamp((p - 0.8) / 0.09));
     crane.visible = craneIn > 0 && craneOut < 1;
@@ -438,15 +508,19 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
     // Evening, then night: the sun warms and sinks, windows and street lamps come on
     const dusk = span(p, 0.86, 0.98);
     const night = span(p, 1.0, 1.2);
-    M.glass.emissiveIntensity = dusk * 0.55 + night * 0.75;
+    M.glass.emissiveIntensity = dusk * 0.5 + night * 1.15;
+    M.glass.envMapIntensity = lerp(1.25, 0.5, night);
+    M.tail.emissiveIntensity = lerp(0.1, 1.6, night);
+    scene.environmentIntensity = lerp(0.72, 0.09, night);
+    M.under.opacity = lerp(0.42, 0.75, night);
     M.lamp.emissiveIntensity = night * 3;
     bulbs.forEach((b) => (b.intensity = night * 9));
     porch.intensity = night * 5;
     sun.color.set('#fff0d2').lerp(warm, dusk).lerp(moon, night);
-    sun.intensity = lerp(3.4, 0.75, night);
-    sun.position.y = lerp(19, 13, dusk);
-    sky.intensity = lerp(1.7, 0.55, night);
-    sky.color.set('#ffffff').lerp(moon, night);
+    sun.intensity = lerp(3.6, 0.6, night);
+    sun.position.y = lerp(15, 11.5, dusk);
+    sky.intensity = lerp(0.5, 0.42, night);
+    sky.color.set('#dfeaf5').lerp(moon, night);
     birds.forEach(({ b }) => (b.visible = night < 0.5));
 
     const angle = lerp(-0.62, 0.42, Math.min(1, p));
@@ -480,15 +554,30 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
   let last = 0;
   let odd = false;
   let posed = -1;
+  let ratio = Math.min(window.devicePixelRatio, small ? 1.5 : 1.75);
+  let slow = 0;
+  let seen = 0;
+  let primed = false;
   const draw = () => {
+    if (!primed) return;
     if (posed !== current) pose(current);
-    renderer.shadowMap.needsUpdate = posed !== current || crane.visible;
+    renderer.shadowMap.needsUpdate = posed !== current || (crane.visible && !small);
     posed = current;
     live(clock);
     renderer.render(scene, camera);
   };
   const tick = (now: number) => {
     raf = requestAnimationFrame(tick);
+    // A device that cannot keep up gets fewer pixels to fill
+    slow += now - seen > 34 && now - seen < 250 ? 1 : -0.5;
+    seen = now;
+    slow = Math.max(0, slow);
+    if (slow > 24 && ratio > 1) {
+      ratio = Math.max(1, ratio * 0.8);
+      slow = 0;
+      renderer.setPixelRatio(ratio);
+      posed = -1;
+    }
     const gap = target - current;
     // With nothing being scrolled, half the frame rate is plenty for cars and birds
     odd = !odd;
@@ -501,7 +590,7 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
   };
   const run = () => {
     cancelAnimationFrame(raf);
-    if (!active || still || document.hidden) return;
+    if (!primed || !active || still || document.hidden) return;
     last = performance.now();
     raf = requestAnimationFrame(tick);
   };
@@ -511,7 +600,7 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, small ? 1.5 : 1.75));
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     // Shift the picture so the model sits in the middle of the focus area
@@ -525,9 +614,18 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
     draw();
   };
   resize();
-  run();
+  // Shaders are built off the main thread, so the page keeps scrolling; the first picture follows
+  const compiled = Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 5000))]);
+  let gone = false;
+  const ready = compiled.then(() => {
+    if (gone) return;
+    primed = true;
+    resize();
+    run();
+  });
 
   return {
+    ready,
     setProgress(p) {
       target = Math.min(END, Math.max(0, p));
     },
@@ -537,11 +635,15 @@ export function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, i
     },
     resize,
     dispose() {
+      gone = true;
       cancelAnimationFrame(raf);
       document.removeEventListener('visibilitychange', run);
       birdMat.dispose();
       geometries.forEach((g) => g.dispose());
       Object.values(M).forEach((m) => m.dispose());
+      [...Object.values(tex), skyMap, room, M.hall.map, M.shade.map, M.boxShade.map, M.under.map].forEach((x) => x?.dispose());
+      scene.environment?.dispose();
+      sun.shadow.dispose();
       release(renderer);
     },
   };
