@@ -1,4 +1,4 @@
-import { ArrowUpRight, Instagram, MessageCircle } from 'lucide-react';
+import { ArrowUpRight, Facebook, Instagram, MessageCircle } from 'lucide-react';
 import { useState, type FormEvent } from 'react';
 import { useSearchParams } from 'react-router';
 import PageHero from '@/components/motion/PageHero';
@@ -146,6 +146,7 @@ export default function ContactPage() {
             <div className="mt-7 flex flex-wrap gap-3">
               <a href={`https://wa.me/${site.whatsapp.replace(/\D/g, '')}`} target="_blank" rel="noopener noreferrer" className="kf-btn kf-btn-gold"><MessageCircle size={18} /> {contact.whatsapp_label}</a>
               <a href={site.instagram_url} target="_blank" rel="noopener noreferrer" className="kf-btn kf-btn-line-dark"><Instagram size={18} /> Instagram</a>
+              {site.facebook_url && <a href={site.facebook_url} target="_blank" rel="noopener noreferrer" className="kf-btn kf-btn-line-dark"><Facebook size={18} /> Facebook</a>}
             </div>
             <h3 className="font-semibold text-ink text-lg mt-12 mb-2">Our office</h3>
             <address className="not-italic text-lg text-ink/75 leading-relaxed">

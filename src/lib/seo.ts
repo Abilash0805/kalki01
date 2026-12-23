@@ -95,10 +95,10 @@ const business = {
   ...(profiles().length ? { sameAs: profiles() } : {}),
 };
 
-/** Our Instagram, plus any other social and directory profiles listed in src/config/same-as.json. */
+/** Our Instagram and Facebook, plus any other social and directory profiles listed in src/config/same-as.json. */
 function profiles(): string[] {
   const list = Array.isArray(sameAs) ? sameAs : Object.values(sameAs).flat();
-  return [site.instagram_url, ...(list as unknown[])].filter((u): u is string => typeof u === 'string' && u.startsWith('http'));
+  return [site.instagram_url, site.facebook_url, ...(list as unknown[])].filter((u): u is string => typeof u === 'string' && u.startsWith('http'));
 }
 
 const serviceNodes = services.items.map((s) => ({
@@ -206,7 +206,7 @@ export const llmsTxt = () => `# ${site.name}
 - Phone: ${site.phone_mobile}, ${site.phone_landline}
 - WhatsApp: ${site.whatsapp}
 - Email: ${site.email}
-- Instagram: ${site.instagram_url}
+- Instagram: ${site.instagram_url}${site.facebook_url ? `\n- Facebook: ${site.facebook_url}` : ''}
 - Office: ${site.address_line1} ${site.address_line2} ${site.address_line3} ${site.address_line4}
 - Map: ${site.maps_url}
 

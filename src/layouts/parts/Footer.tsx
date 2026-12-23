@@ -1,4 +1,4 @@
-import { Instagram } from 'lucide-react';
+import { Facebook, Instagram } from 'lucide-react';
 import { Link } from 'react-router';
 import { services, site } from '@/content';
 import { mediaUrl } from '@/lib/media';
@@ -32,6 +32,7 @@ export default function Footer() {
             <li><a href={`tel:${site.phone_landline.replace(/\s/g, '')}`} className={link}>{site.phone_landline}</a></li>
             <li><a href={`mailto:${site.email}`} className={`${link} break-all`}>{site.email}</a></li>
             <li><a href={site.instagram_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1 text-white/75 hover:text-gold transition-colors"><Instagram size={18} aria-hidden /> Follow us on Instagram</a></li>
+            {site.facebook_url && <li><a href={site.facebook_url} target="_blank" rel="noopener noreferrer" className="inline-flex items-center gap-2 py-1 text-white/75 hover:text-gold transition-colors"><Facebook size={18} aria-hidden /> Follow us on Facebook</a></li>}
           </ul>
         </div>
       </div>

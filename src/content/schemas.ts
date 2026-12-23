@@ -137,6 +137,7 @@ export const schemas = {
     "phone_landline": z.string(),
     "whatsapp": z.string(),
     "instagram_url": z.string(),
+    "facebook_url": z.string(), // links stay hidden while empty
     "email": z.string(),
     "address_line1": z.string(),
     "address_line2": z.string(),
