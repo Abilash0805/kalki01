@@ -1,6 +1,7 @@
 import { lazy, Suspense } from 'react';
 import { Outlet, createBrowserRouter, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
+import { Analytics } from '@vercel/analytics/react';
 
 import CookieBannerErrorBoundary from '@/components/CookieBannerErrorBoundary';
 import RootLayout from './layouts/RootLayout';
@@ -54,6 +55,8 @@ export default function App() {
           <CookieBanner />
         </Suspense>
       </CookieBannerErrorBoundary>
+      {/* Counts visits without cookies, so it needs no consent; described on the privacy page */}
+      <Analytics />
     </>
   );
 }
