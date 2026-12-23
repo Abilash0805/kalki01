@@ -6,6 +6,7 @@ import Footer from '@/layouts/parts/Footer';
 import Header from '@/layouts/parts/Header';
 import Website from '@/layouts/Website';
 import { MotionConfig } from 'motion/react';
+import PageMusic from '@/components/PageMusic';
 import SmoothScroll from '@/components/motion/SmoothScroll';
 import ScrollProgress from '@/components/motion/ScrollProgress';
 import PageTransition from '@/components/motion/PageTransition';
@@ -34,6 +35,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <Header />
       <PageTransition>{children}</PageTransition>
       <Footer />
+      <PageMusic />
     </Website>
     </MotionConfig>
   );
