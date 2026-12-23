@@ -38,6 +38,30 @@ function letter(paths: string[]) {
   return s;
 }
 
+/** Polished gold from top to bottom of the mark and KALKI: [height in the artwork, colour].
+ *  Flat faces reflect evenly, so without this shading the metal looks like paint. */
+const POLISH: [number, string][] = [
+  [0, '#ffe59a'], [110, '#fbc34d'], [235, '#d68f22'], [300, '#ffdc80'], [385, '#f2b03a'], [445, '#c98222'],
+  [458, '#ffe59a'], [535, '#fbc04a'], [566, '#cb8424'], [592, '#f0ae3c'], [674, '#bf7820'],
+];
+function polish() {
+  const last = POLISH[POLISH.length - 1][0];
+  const c = document.createElement('canvas');
+  c.width = 2;
+  c.height = 512;
+  const g = c.getContext('2d')!;
+  const fill = g.createLinearGradient(0, 0, 0, c.height);
+  POLISH.forEach(([y, colour]) => fill.addColorStop(y / last, colour));
+  g.fillStyle = fill;
+  g.fillRect(0, 0, c.width, c.height);
+  const t = new THREE.CanvasTexture(c);
+  t.colorSpace = THREE.SRGBColorSpace;
+  // The front faces carry their x, y position as texture coordinates
+  t.repeat.set(0.05, 1 / (Y(0) - Y(last)));
+  t.offset.set(0.5, -Y(last) / (Y(0) - Y(last)));
+  return t;
+}
+
 /** Middle of the whole logo, which it turns around; the drawing is 14.1 units wide. */
 const MID = new THREE.Vector2(X(768), Y(387));
 const WIDTH = 14.1;
@@ -115,8 +139,8 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
   sweep.position.set(0, 2.5, 5);
   scene.add(key, rim, sweep, group);
 
-  const gold = new THREE.MeshStandardMaterial({ color: '#ffb52b', metalness: 1, roughness: 0.17 });
-  const side = new THREE.MeshStandardMaterial({ color: '#d2952a', metalness: 1, roughness: 0.26 });
+  const gold = new THREE.MeshStandardMaterial({ map: polish(), metalness: 1, roughness: 0.2, envMapIntensity: 1.3 });
+  const side = new THREE.MeshStandardMaterial({ color: '#c98529', metalness: 1, roughness: 0.22 });
   const paneMat = new THREE.MeshStandardMaterial({ color: '#f0b93a', metalness: 0.6, roughness: 0.3, emissive: '#ffc04d', emissiveIntensity: 0 });
   const extrude = (s: THREE.Shape, depth: number) =>
     new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.03, bevelOffset: -0.03, bevelSegments: 3 }).translate(0, 0, -depth / 2);
@@ -142,7 +166,7 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
     });
   word(kalki, 0.5, [gold, side], 0.95, (i) => [(i - 2) * 2.5, -6, 5]);
   word(foundations, 0.2, [cream, side], 1.35, (i) => [(i - 5) * 0.8, -5, 6]);
-  word(dashes, 0.16, [gold, side], 1.9, (i) => [i ? 7 : -7, 0, 0]);
+  word(dashes, 0.16, [side, side], 1.9, (i) => [i ? 7 : -7, 0, 0]);
 
   const white = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide });
   const door = new THREE.Mesh(new THREE.ShapeGeometry(shape(portal)), white);
