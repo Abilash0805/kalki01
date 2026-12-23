@@ -3,10 +3,10 @@ import { useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { mediaUrl } from '@/lib/media';
 
-/** Set on <html> by the script in index.html, before anything is drawn, when this visit should open with the welcome. */
+/** Set on <html> by the script in index.html, before anything is drawn, when the page should open with the welcome. */
 const FLAG = 'kf-welcome';
 
-/** Opening screen, shown once per visit. Browsers allow sound only after a click or tap, and this asks for it. */
+/** Opening screen, shown each time the site is opened or refreshed, not when moving between pages. Browsers allow sound only after a click or tap, and this asks for it. */
 export default function Welcome({ onEnter }: { onEnter: (music: boolean) => void }) {
   const [open, setOpen] = useState(false);
   const enterButton = useRef<HTMLButtonElement>(null);
@@ -27,7 +27,6 @@ export default function Welcome({ onEnter }: { onEnter: (music: boolean) => void
 
   if (typeof document === 'undefined') return null;
   const enter = (music: boolean) => {
-    try { sessionStorage.setItem(FLAG, 'seen'); } catch { /* private browsing: it may show again */ }
     document.documentElement.classList.remove(FLAG);
     setOpen(false);
     onEnter(music);
