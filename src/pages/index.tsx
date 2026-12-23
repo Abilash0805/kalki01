@@ -32,7 +32,7 @@ function Hero() {
   const white = useTransform(scrollYProgress, [0.86, 0.97], [0, fly ? 1 : 0]);
 
   // Stands in for the 3D mark wherever that cannot be drawn
-  const flatMark = <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[16%] h-auto w-[82%] -translate-x-1/2 lg:left-auto lg:right-[4vw] lg:top-[18%] lg:w-[42%] lg:translate-x-0" />;
+  const flatMark = <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[18%] h-auto w-[62%] -translate-x-1/2 lg:left-auto lg:right-[10vw] lg:top-[22%] lg:w-[32%] lg:translate-x-0" />;
 
   return (
     <section ref={ref} className={cn('relative text-white', fly ? 'h-[210vh] lg:h-[250vh]' : 'h-[100svh] min-h-[34rem]')}>

@@ -83,7 +83,7 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
 
       // Start beside the headline on wide screens, above it on phones; end dead centre
       const wide = width > 1023;
-      const across = wide ? 0.46 : 0.86;
+      const across = wide ? 0.34 : 0.64; // share of the screen width the logo spans
       const start = WIDTH / across / (2 * Math.tan((35 * Math.PI) / 360) * camera.aspect);
       const z = Math.exp(lerp(Math.log(start), Math.log(0.42), fly));
       // Aim at the middle of the logo, then swing up to the centre tower early in the flight
