@@ -9,9 +9,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <script>
       // Each time the site is opened or refreshed: hold a dark cover until the welcome screen (src/components/Welcome.tsx) is ready.
-      // Skipped on pages without music.
+      // Visitors arriving from a search engine go straight to the page, as Google asks of sites.
       try {
-        if (/^\/(about|services|projects|why-us|contact)?\/?$/.test(location.pathname)) {
+        if (/^\/(about|services|projects|why-us|contact)?\/?$/.test(location.pathname) && !/^https?:\/\/([a-z0-9-]+\.)*(google|bing|duckduckgo|yahoo|ecosia)\.[a-z.]+(\/|$)/.test(document.referrer)) {
           var root = document.documentElement;
           root.classList.add('kf-welcome');
           setTimeout(function () { root.classList.add('kf-welcome-late'); }, 6000); // never leave the cover up if the code fails to load

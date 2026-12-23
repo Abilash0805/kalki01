@@ -63,7 +63,7 @@ export const notFound: PageSeo = { path: '/404', name: 'Page not found', title: 
 
 export const findPage = (pathname: string) => pages.find((p) => p.path === (pathname.replace(/\/+$/, '') || '/')) ?? notFound;
 
-const areas = ['Chennai', 'Tambaram', 'Gowrivakkam', 'Sembakkam', 'Chrompet', 'Hasthinapuram', 'Padappai', 'Guduvanchery'];
+const areas = ['Chennai', 'Tambaram', 'Gowrivakkam', 'Sembakkam', 'Chrompet', 'Hasthinapuram', 'Padappai', 'Nedungundram', 'Guduvanchery'];
 const intl = (phone: string) => `+91${phone.replace(/\D/g, '').replace(/^(91(?=\d{10})|0)/, '')}`;
 
 const business = {
