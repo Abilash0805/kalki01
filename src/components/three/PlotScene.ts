@@ -40,10 +40,21 @@ export interface PlotScene {
 /** Lets the page draw and scroll between two pieces of work. */
 const breathe = () => new Promise<void>((r) => setTimeout(r));
 
+/** Waits, without holding up the page, until the graphics chip has done everything asked of it so far. */
+async function caughtUp(gl: WebGL2RenderingContext) {
+  const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  if (!mark) return breathe(); // the context is gone
+  gl.flush();
+  const giveUp = performance.now() + 3000;
+  do await new Promise<void>((r) => setTimeout(r, 4));
+  while (gl.getSyncParameter(mark, gl.SYNC_STATUS) === gl.UNSIGNALED && performance.now() < giveUp);
+  gl.deleteSync(mark);
+}
+
 /** Resolves once the first picture is on the canvas. It is built in small steps, so the page stays smooth meanwhile.
- *  Once `waitedFor` says the section is on screen, the preparation is cut short to show it at once.
+ *  It is never rushed, which would freeze the page: a still picture stands in until then.
  *  `focus` is the part of the canvas the model should be centred in and fit inside. */
-export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, { tex, sky: skyMap }: PlotAssets, initial = 0, level: MotionLevel = 'full', waitedFor: () => boolean = () => false): Promise<PlotScene> {
+export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElement, { tex, sky: skyMap }: PlotAssets, initial = 0, level: MotionLevel = 'full'): Promise<PlotScene> {
   const calm = level === 'calm';
   const still = level === 'still';
   const small = window.innerWidth < 768;
@@ -619,16 +630,19 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
     draw();
   };
   resize();
+  const gl = renderer.getContext() as WebGL2RenderingContext;
   // Shaders are built off the main thread where the browser can. Then every piece is drawn once, very small and a few at a
   // time, on the still hidden canvas: otherwise each would stall the scroll when it first appears
-  if (!waitedFor() && renderer.extensions.has('KHR_parallel_shader_compile')) for (const lit of [true, false]) {
-    lamps.visible = lit;
-    await Promise.race([renderer.compileAsync(scene, camera), new Promise((r) => setTimeout(r, 5000))]);
+  if (renderer.extensions.has('KHR_parallel_shader_compile')) {
+    const sets = [true, false].map((lit) => {
+      lamps.visible = lit;
+      return renderer.compileAsync(scene, camera);
+    });
+    await Promise.race([Promise.all(sets), new Promise((r) => setTimeout(r, 12000))]);
   }
   for (const t of [skyMap, ...Object.values(tex)]) {
-    if (waitedFor()) break;
     renderer.initTexture(t);
-    await breathe();
+    await caughtUp(gl);
   }
   const shown: [THREE.Object3D, boolean][] = [];
   const first = new Map<string, THREE.Mesh>(); // one thing for each material: these carry the shader work
@@ -645,7 +659,6 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
   pose(0.6);
   camera.layers.set(WARM);
   const prepare = async (some: THREE.Mesh[], lit: boolean) => {
-    if (waitedFor()) return;
     shown.forEach(([o]) => (o.visible = true));
     lamps.visible = lit;
     some.forEach((o) => o.layers.set(WARM));
@@ -653,7 +666,7 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
     renderer.shadowMap.needsUpdate = lit && some.some((o) => o.castShadow);
     renderer.render(scene, camera);
     some.forEach((o) => o.layers.set(0));
-    await breathe();
+    await caughtUp(gl);
   };
   for (const lit of [true, false]) for (const o of first.values()) await prepare([o], lit);
   for (let i = 0; i < rest.length; i += 40) await prepare(rest.slice(i, i + 40), true);
@@ -662,6 +675,7 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
   posed = -1;
   primed = true;
   resize();
+  await caughtUp(gl); // the first full picture is the heaviest
   run();
 
   return {

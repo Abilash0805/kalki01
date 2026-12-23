@@ -2,7 +2,6 @@ import { ArrowDown } from 'lucide-react';
 import { useMotionValueEvent, useScroll } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
 import { cn } from '@/lib/utils';
-import { mediaUrl } from '@/lib/media';
 import { useMotionLevel } from '@/lib/motionLevel';
 import { onContextLost } from '@/lib/webgl';
 import type { PlotScene } from '@/components/three/PlotScene';
@@ -19,6 +18,9 @@ const END = 1.45; // both match PlotScene: past 1, night falls and the camera go
 const CALM_END = 1.2; // when calm, it ends at night with the camera still outside
 const stepAt = (p: number) => (p < 0.15 ? 0 : p < 0.45 ? 1 : p < 0.7 ? 2 : 3);
 
+/** Pictures of the model at each step, shown until the live one is ready, or in its place where 3D cannot run. */
+const stills = ['land', 'layout', 'foundation', 'home', 'night'];
+
 /** Pinned section in which scrolling turns bare land into a finished layout, in 3D. */
 export default function LandToHome() {
   const section = useRef<HTMLElement>(null);
@@ -32,10 +34,12 @@ export default function LandToHome() {
   const [step, setStep] = useState(0);
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [soon, setSoon] = useState(false); // time to fetch the stills: the opening comes first
   const [restarts, setRestarts] = useState(0); // each restart gets a fresh canvas
   const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
 
   const [night, setNight] = useState(false);
+  const shot = still ? 3 : night ? 4 : step;
   const [done, setDone] = useState(false); // the model is finished: nothing left to scroll for
 
   // Hold the open door for the last stretch before the section releases.
@@ -64,14 +68,14 @@ export default function LandToHome() {
       Promise.all([import('@/components/three/PlotScene'), import('@/components/three/plot/assets').then((m) => m.loadPlotAssets())])
         .then(async ([{ createPlotScene }, assets]) => {
           if (disposed) return;
-          const made = await createPlotScene(cv, fo, assets, still ? 1 : toModel(scrollYProgress.get()), level, () => onScreen);
+          const made = await createPlotScene(cv, fo, assets, still ? 1 : toModel(scrollYProgress.get()), level);
           if (disposed) return made.dispose();
           scene.current = made;
           if (!still) made.setProgress(toModel(scrollYProgress.get())); // the page may have moved meanwhile
           made.setActive(onScreen);
           setReady(true);
         })
-        .catch(() => !disposed && setFailed(true)); // no WebGL: the photo below stands in
+        .catch(() => !disposed && setFailed(true)); // no WebGL: the stills stay
     };
     const stopWatching = onContextLost(
       cv,
@@ -83,8 +87,13 @@ export default function LandToHome() {
       () => setFailed(true),
     );
     // Built once the opening has settled, or sooner if the visitor scrolls down to it; paused off screen.
-    const idle = window.setTimeout(start, 4500);
-    const near = new IntersectionObserver(([e]) => e.isIntersecting && start(), { rootMargin: '120% 0px' });
+    const fetchStills = window.setTimeout(() => setSoon(true), 1200);
+    const idle = window.setTimeout(start, 3000);
+    const near = new IntersectionObserver(([e]) => {
+      if (!e.isIntersecting) return;
+      setSoon(true);
+      start();
+    }, { rootMargin: '120% 0px' });
     const seen = new IntersectionObserver(([e]) => {
       onScreen = e.isIntersecting;
       scene.current?.setActive(onScreen);
@@ -95,6 +104,7 @@ export default function LandToHome() {
     size.observe(cv);
     return () => {
       disposed = true;
+      clearTimeout(fetchStills);
       clearTimeout(idle);
       stopWatching();
       near.disconnect();
@@ -115,9 +125,7 @@ export default function LandToHome() {
   return (
     <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#17120e]' : 'bg-cream', !still && (calm ? 'h-[500vh]' : 'h-[620vh]'))}>
       <div className={cn('grid grid-rows-[minmax(0,1fr)_auto_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', still ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
-        {failed ? (
-          <img src={mediaUrl('pages/home/hero-small')} alt="Aerial view of a residential layout" className="absolute right-0 top-0 h-1/2 w-full lg:h-full lg:w-3/5 object-cover" />
-        ) : (
+        {!failed && (
           <canvas
             key={restarts}
             ref={canvas}
@@ -164,8 +172,22 @@ export default function LandToHome() {
           Scroll down
           <span className="kf-nudge grid h-11 w-11 place-items-center rounded-full bg-gold text-ink"><ArrowDown aria-hidden size={20} /></span>
         </button>}
-        {/* Empty: marks out where the model should sit on the full-width canvas */}
-        <div ref={focus} aria-hidden className="min-h-[40svh] mt-20 lg:my-24 lg:mr-6" />
+        {/* Marks out where the model sits on the full-width canvas. The stills are sized to land exactly on it */}
+        <div ref={focus} aria-hidden className="pointer-events-none relative min-h-[40svh] mt-20 lg:my-24 lg:mr-6">
+          <div className={cn('absolute inset-0 [container-type:size] transition-opacity duration-500', ready && !failed && 'opacity-0 delay-300')}>
+            {soon && stills.map((name, i) => (
+              <img
+                key={name}
+                src={`/images/home3d/still-${name}.webp`}
+                alt=""
+                width={1152}
+                height={778}
+                decoding="async"
+                className={cn('absolute left-1/2 top-1/2 h-auto w-[calc(min(100cqw,188.4cqh)*1.0435)] max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500', shot === i ? 'opacity-100' : 'opacity-0')}
+              />
+            ))}
+          </div>
+        </div>
       </div>
     </section>
   );
