@@ -2,9 +2,9 @@ import { Volume2, VolumeX } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 import { useLocation } from 'react-router';
 
-/** One track for each page. */
+/** One track for each page. A replaced track needs a new file name: browsers keep the old one for days. */
 const tracks: Record<string, string> = {
-  '/': '/audio/home.mp3',
+  '/': '/audio/home-2.mp3',
   '/about': '/audio/about.mp3',
   '/services': '/audio/services.mp3',
   '/projects': '/audio/projects.mp3',
