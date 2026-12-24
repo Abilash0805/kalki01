@@ -1,6 +1,8 @@
-import { motion, useScroll, useSpring, useTransform } from 'motion/react';
+import { useSpring, useTransform } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useRef } from 'react';
 import { useMotionLevel } from '@/lib/motionLevel';
+import { useScrollProgress } from '@/lib/scroll';
 
 /** Roofline of a street: villas, apartment blocks and a crane, 1200 wide. */
 export const SKYLINE =
@@ -12,12 +14,12 @@ export const SKYLINE_FILL =
 export default function Skyline({ className }: { className?: string }) {
   const ref = useRef<HTMLDivElement>(null);
   const still = useMotionLevel() === 'still';
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end 0.75'] });
-  const drawn = useSpring(useTransform(scrollYProgress, [0, 1], [still ? 1 : 0, 1]), { stiffness: 90, damping: 26 });
+  const progress = useScrollProgress(ref, [0, 1], [1, 0.75]);
+  const drawn = useSpring(useTransform(progress, [0, 1], [still ? 1 : 0, 1]), { stiffness: 90, damping: 26 });
   return (
     <div ref={ref} aria-hidden className={className}>
       <svg viewBox="0 0 1200 162" preserveAspectRatio="xMidYMax slice" fill="none" className="block h-full w-full">
-        <motion.path d={SKYLINE} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" style={{ pathLength: drawn }} />
+        <m.path d={SKYLINE} stroke="currentColor" strokeWidth={2} strokeLinejoin="round" style={{ pathLength: drawn }} />
       </svg>
     </div>
   );

@@ -1,7 +1,7 @@
 import { Facebook, Instagram } from 'lucide-react';
 import { Link } from 'react-router';
 import { services, site } from '@/content';
-import { mediaUrl } from '@/lib/media';
+import Photo from '@/components/Photo';
 
 const link = 'inline-block py-1 text-white/75 hover:text-gold transition-colors';
 
@@ -10,7 +10,7 @@ export default function Footer() {
     <footer className="bg-umber text-white">
       <div className="kf-gutter pt-20 pb-14 grid gap-x-6 gap-y-12 grid-cols-[minmax(0,2fr)_minmax(0,3fr)] md:grid-cols-2 lg:grid-cols-[minmax(0,4fr)_minmax(0,2fr)_minmax(0,3fr)_minmax(0,3fr)]">
         <div className="col-span-2 md:col-span-1">
-          <img src={mediaUrl('logo/full-on-dark')} alt="Kalki Foundations. Building trust, creating legacy." width={900} height={593} loading="lazy" className="w-72 max-w-full h-auto mb-7" />
+          <Photo slot="logo/full-on-dark" sizes="288px" alt="Kalki Foundations. Building trust, creating legacy." width={900} height={593} loading="lazy" className="w-72 max-w-full h-auto mb-7" />
           <p className="text-white/75 leading-relaxed max-w-sm">{site.description}</p>
         </div>
         <nav aria-label="Footer navigation">

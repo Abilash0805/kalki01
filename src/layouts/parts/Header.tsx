@@ -1,9 +1,11 @@
 import { useEffect, useState } from 'react';
-import { AnimatePresence, motion, useMotionValueEvent, useScroll } from 'motion/react';
+import { AnimatePresence, useMotionValueEvent } from 'motion/react';
+import * as m from 'motion/react-m';
 import { Link, NavLink, useLocation } from 'react-router';
 import { Menu, MessageCircle, X } from 'lucide-react';
 import { site } from '@/content';
-import { mediaUrl } from '@/lib/media';
+import Photo from '@/components/Photo';
+import { usePageScroll } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 
 const EASE = [0.16, 1, 0.3, 1] as const;
@@ -13,7 +15,7 @@ export default function Header() {
   const [menuOpen, setMenuOpen] = useState(false);
   const [hidden, setHidden] = useState(false);
   const { pathname } = useLocation();
-  const { scrollY } = useScroll();
+  const { y: scrollY } = usePageScroll();
 
   // Slide the bar away while scrolling down, bring it back on any scroll up.
   useMotionValueEvent(scrollY, 'change', (y) => {
@@ -43,17 +45,17 @@ export default function Header() {
 
   return (
     <>
-      <motion.header
+      <m.header
         initial={false}
         animate={{ y: hidden && !menuOpen ? '-105%' : '0%' }}
         transition={{ duration: 0.5, ease: EASE }}
         className={cn('fixed inset-x-0 top-0 z-50 transition-colors duration-300', light ? 'bg-white text-ink border-b border-ink/10' : 'text-white')}
       >
-        <div className={cn('kf-gutter flex items-center justify-between gap-6 transition-[height] duration-300', light ? 'h-20 md:h-24' : 'h-24 md:h-32')}>
+        <div className={cn('kf-gutter flex items-center justify-between gap-6 transition-[height] duration-300 short:!h-16', light ? 'h-20 md:h-24' : 'h-24 md:h-32')}>
           <Link to="/" aria-label="Kalki Foundations, home" className="shrink-0">
             {/* Both are loaded from the start, so the logo never blinks when the bar turns white */}
             {(['dark', 'light'] as const).map((on) => (
-              <img key={on} src={mediaUrl(`logo/mark-on-${on}-small`)} alt="Kalki Foundations" width={400} height={217} className={cn('w-auto transition-[height] duration-300', light ? 'h-16 md:h-20' : 'h-[4.5rem] md:h-24', (on === 'light') !== light && 'hidden')} />
+              <Photo key={on} slot={`logo/mark-on-${on}-small`} sizes="200px" fetchPriority={on === 'dark' ? undefined : 'low'} alt="Kalki Foundations" width={400} height={217} className={cn('w-auto transition-[height] duration-300 short:!h-14', light ? 'h-16 md:h-20' : 'h-[4.5rem] md:h-24', (on === 'light') !== light && 'hidden')} />
             ))}
           </Link>
 
@@ -78,11 +80,11 @@ export default function Header() {
             </button>
           </div>
         </div>
-      </motion.header>
+      </m.header>
 
       <AnimatePresence>
         {menuOpen && (
-          <motion.div
+          <m.div
             initial={{ clipPath: 'inset(0 0 100% 0)' }}
             animate={{ clipPath: 'inset(0 0 0% 0)' }}
             exit={{ clipPath: 'inset(0 0 100% 0)' }}
@@ -92,16 +94,16 @@ export default function Header() {
           >
             <nav aria-label="Mobile navigation" className="flex flex-col">
               {site.nav.map((n, i) => (
-                <motion.div key={n.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 + i * 0.05, ease: EASE }}>
+                <m.div key={n.id} initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 + i * 0.05, ease: EASE }}>
                   <Link to={n.href} onClick={() => setMenuOpen(false)} aria-current={pathname === n.href ? 'page' : undefined} className={cn('block py-2.5 kf-h2 !text-[clamp(1.9rem,8vw,3rem)]', pathname === n.href ? 'text-gold' : '')}>{n.label}</Link>
-                </motion.div>
+                </m.div>
               ))}
             </nav>
             <div className="mt-auto pt-10 flex flex-col gap-2 text-white/80">
               <a href={`tel:${site.phone_mobile.replace(/\s/g, '')}`} className="py-1 text-lg">{site.phone_mobile}</a>
               <a href={`mailto:${site.email}`} className="py-1 break-all">{site.email}</a>
             </div>
-          </motion.div>
+          </m.div>
         )}
       </AnimatePresence>
     </>

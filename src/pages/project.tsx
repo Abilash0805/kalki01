@@ -5,7 +5,8 @@ import Faqs from '@/components/Faqs';
 import PageHero from '@/components/motion/PageHero';
 import { projects, site } from '@/content';
 import { projectPages } from '@/content/project-pages';
-import { mediaSize, mediaUrl } from '@/lib/media';
+import Photo from '@/components/Photo';
+import { mediaSize } from '@/lib/media';
 
 type Project = (typeof projects)['items'][number];
 
@@ -27,7 +28,7 @@ export default function ProjectPage({ project: p }: { project: Project }) {
           </ol>
         </nav>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20 items-start">
-          <img src={mediaUrl(p.image_slot)} alt={`${p.name} project poster, ${p.location}`} width={width} height={height} loading="lazy" className="lg:sticky lg:top-28 h-auto w-full rounded-3xl" />
+          <Photo slot={p.image_slot} sizes="(min-width: 1024px) 46vw, 92vw" alt={`${p.name} project poster, ${p.location}`} width={width} height={height} loading="lazy" className="lg:sticky lg:top-28 h-auto w-full rounded-3xl" />
           <div>
             <h2 id="details" className="kf-h2 text-ink">{p.name} at a glance</h2>
             <p className="text-lg text-ink/75 leading-relaxed mt-6 mb-9 max-w-xl">{text.summary}</p>

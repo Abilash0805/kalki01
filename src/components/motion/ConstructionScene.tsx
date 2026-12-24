@@ -1,4 +1,5 @@
-import { motion, useReducedMotion, type Variants } from 'motion/react';
+import { useReducedMotion, type Variants } from 'motion/react';
+import * as m from 'motion/react-m';
 
 /**
  * Gold blueprint-style line drawing of a site under construction: a tower crane
@@ -79,7 +80,7 @@ export default function ConstructionScene({ className }: { className?: string })
   const jibBottom = JIB_Y + JIB_H;
 
   return (
-    <motion.svg
+    <m.svg
       viewBox="0 0 420 380"
       fill="none"
       className={className}
@@ -89,11 +90,11 @@ export default function ConstructionScene({ className }: { className?: string })
       focusable="false"
     >
       {/* Blueprint ground line + dimension marks */}
-      <motion.path d={`M0 ${GROUND} H420`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={0} />
+      <m.path d={`M0 ${GROUND} H420`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={0} />
       {Array.from({ length: 15 }, (_, i) => (
-        <motion.path key={i} d={`M${i * 30} ${GROUND} l-8 10`} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={0.1 + i * 0.03} />
+        <m.path key={i} d={`M${i * 30} ${GROUND} l-8 10`} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={0.1 + i * 0.03} />
       ))}
-      <motion.path
+      <m.path
         d={`M${BX + BW + 22} ${GROUND} V${TOP} M${BX + BW + 16} ${GROUND} h12 M${BX + BW + 16} ${TOP} h12`}
         stroke={GOLD_SOFT}
         strokeWidth={1}
@@ -101,7 +102,7 @@ export default function ConstructionScene({ className }: { className?: string })
         variants={draw}
         custom={1.4}
       />
-      <motion.text
+      <m.text
         x={BX + BW + 30}
         y={(GROUND + TOP) / 2}
         fill={GOLD_SOFT}
@@ -115,13 +116,13 @@ export default function ConstructionScene({ className }: { className?: string })
         transition={{ delay: 2.6, duration: 0.8 }}
       >
         G + 5 FLOORS
-      </motion.text>
+      </m.text>
 
       {/* Building rising floor by floor */}
       {Array.from({ length: FLOORS }, (_, i) => {
         const y = GROUND - FLOOR_H * (i + 1);
         return (
-          <motion.g
+          <m.g
             key={i}
             initial={{ opacity: 0, y: 14 }}
             animate={{ opacity: 1, y: 0 }}
@@ -129,7 +130,7 @@ export default function ConstructionScene({ className }: { className?: string })
           >
             <rect x={BX} y={y} width={BW} height={FLOOR_H} stroke={GOLD} strokeWidth={1.2} fill="rgba(232,193,13,0.03)" />
             {Array.from({ length: 4 }, (_, w) => (
-              <motion.rect
+              <m.rect
                 key={w}
                 x={BX + 12 + w * 30}
                 y={y + 9}
@@ -143,11 +144,11 @@ export default function ConstructionScene({ className }: { className?: string })
                 transition={{ duration: 6, delay: 2 + ((i * 7 + w * 3) % 9) * 0.6, repeat: Infinity, repeatDelay: 3 + (w % 3) }}
               />
             ))}
-          </motion.g>
+          </m.g>
         );
       })}
       {/* Scaffolding on the open top floor */}
-      <motion.path
+      <m.path
         d={`M${BX} ${TOP} V${TOP - 26} M${BX + BW} ${TOP} V${TOP - 26} M${BX} ${TOP - 26} H${BX + BW} M${BX} ${TOP - 13} H${BX + BW} M${BX} ${TOP} L${BX + 26} ${TOP - 26} M${BX + BW} ${TOP} L${BX + BW - 26} ${TOP - 26}`}
         stroke={GOLD_FAINT}
         strokeWidth={1}
@@ -157,7 +158,7 @@ export default function ConstructionScene({ className }: { className?: string })
 
       {/* Stack of beams waiting on the ground */}
       {[0, 1, 2].map((k) => (
-        <motion.rect
+        <m.rect
           key={k}
           x={PICK_X - 22 + k * 2}
           y={GROUND - 7 - k * 7}
@@ -173,23 +174,23 @@ export default function ConstructionScene({ className }: { className?: string })
       ))}
 
       {/* Tower crane: mast, apex, jib, counter-jib, ties, counterweight */}
-      <motion.path d={`M${MAST_X} ${GROUND} V${jibBottom} M${MAST_X + MAST_W} ${GROUND} V${jibBottom}`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={0.2} />
-      <motion.path d={lattice(MAST_X, MAST_X + MAST_W, jibBottom, GROUND, 16)} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={0.4} />
-      <motion.path d={`M${MAST_X} ${JIB_Y} L${MAST_X + MAST_W / 2} 8 L${MAST_X + MAST_W} ${JIB_Y}`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={0.9} />
-      <motion.path d={`M${JIB_L} ${JIB_Y} H${JIB_R} M${JIB_L} ${jibBottom} H${JIB_R} M${JIB_R} ${JIB_Y} V${jibBottom}`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={1} />
-      <motion.path d={truss(JIB_L, JIB_R, JIB_Y, jibBottom, 12)} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={1.2} />
-      <motion.path d={`M${MAST_X + MAST_W / 2} 8 L${JIB_R - 60} ${JIB_Y} M${MAST_X + MAST_W / 2} 8 L${JIB_L + 6} ${JIB_Y}`} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={1.4} />
-      <motion.rect x={JIB_L + 4} y={jibBottom} width={30} height={20} stroke={GOLD} strokeWidth={1.2} fill="rgba(232,193,13,0.1)" variants={draw} custom={1.5} />
-      <motion.rect x={MAST_X + MAST_W} y={jibBottom} width={14} height={14} stroke={GOLD} strokeWidth={1.2} variants={draw} custom={1.5} />
+      <m.path d={`M${MAST_X} ${GROUND} V${jibBottom} M${MAST_X + MAST_W} ${GROUND} V${jibBottom}`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={0.2} />
+      <m.path d={lattice(MAST_X, MAST_X + MAST_W, jibBottom, GROUND, 16)} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={0.4} />
+      <m.path d={`M${MAST_X} ${JIB_Y} L${MAST_X + MAST_W / 2} 8 L${MAST_X + MAST_W} ${JIB_Y}`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={0.9} />
+      <m.path d={`M${JIB_L} ${JIB_Y} H${JIB_R} M${JIB_L} ${jibBottom} H${JIB_R} M${JIB_R} ${JIB_Y} V${jibBottom}`} stroke={GOLD} strokeWidth={1.5} variants={draw} custom={1} />
+      <m.path d={truss(JIB_L, JIB_R, JIB_Y, jibBottom, 12)} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={1.2} />
+      <m.path d={`M${MAST_X + MAST_W / 2} 8 L${JIB_R - 60} ${JIB_Y} M${MAST_X + MAST_W / 2} 8 L${JIB_L + 6} ${JIB_Y}`} stroke={GOLD_SOFT} strokeWidth={1} variants={draw} custom={1.4} />
+      <m.rect x={JIB_L + 4} y={jibBottom} width={30} height={20} stroke={GOLD} strokeWidth={1.2} fill="rgba(232,193,13,0.1)" variants={draw} custom={1.5} />
+      <m.rect x={MAST_X + MAST_W} y={jibBottom} width={14} height={14} stroke={GOLD} strokeWidth={1.2} variants={draw} custom={1.5} />
 
       {/* Trolley + cable + hook + beam, running the pick-and-place cycle */}
-      <motion.g
+      <m.g
         initial={{ x: PICK_X, opacity: 0 }}
         animate={{ x: reduce ? PICK_X : trolleyX, opacity: 1 }}
         transition={{ x: loop, opacity: { delay: 2, duration: 0.6 } }}
       >
         <rect x={-8} y={jibBottom} width={16} height={6} stroke={GOLD} strokeWidth={1.2} fill="rgba(232,193,13,0.2)" />
-        <motion.line
+        <m.line
           x1={0}
           y1={jibBottom + 6}
           x2={0}
@@ -199,17 +200,17 @@ export default function ConstructionScene({ className }: { className?: string })
           animate={{ y2: reduce ? jibBottom + 6 + HOOK_UP : hookLen.map((l) => jibBottom + 6 + l) }}
           transition={loop}
         />
-        <motion.g initial={{ y: HOOK_UP }} animate={{ y: reduce ? HOOK_UP : hookLen }} transition={loop}>
+        <m.g initial={{ y: HOOK_UP }} animate={{ y: reduce ? HOOK_UP : hookLen }} transition={loop}>
           <path d={`M-4 ${jibBottom + 6} h8 l-1 6 a3 3 0 1 1 -3 3`} stroke={GOLD} strokeWidth={1.4} />
-          <motion.g initial={{ opacity: 0 }} animate={{ opacity: reduce ? 0 : beamOn }} transition={{ ...loop, ease: 'linear' }}>
+          <m.g initial={{ opacity: 0 }} animate={{ opacity: reduce ? 0 : beamOn }} transition={{ ...loop, ease: 'linear' }}>
             <path d={`M0 ${jibBottom + 14} L-18 ${jibBottom + 24} M0 ${jibBottom + 14} L18 ${jibBottom + 24}`} stroke={GOLD_SOFT} strokeWidth={1} />
             <rect x={-24} y={jibBottom + 24} width={48} height={7} stroke={GOLD} strokeWidth={1.2} fill="rgba(232,193,13,0.2)" />
-          </motion.g>
-        </motion.g>
-      </motion.g>
+          </m.g>
+        </m.g>
+      </m.g>
 
       {/* Warning light on the apex */}
-      <motion.circle
+      <m.circle
         cx={MAST_X + MAST_W / 2}
         cy={6}
         r={2.5}
@@ -218,6 +219,6 @@ export default function ConstructionScene({ className }: { className?: string })
         animate={reduce ? { opacity: 1 } : { opacity: [0.2, 1, 0.2] }}
         transition={{ duration: 1.6, repeat: Infinity, delay: 2 }}
       />
-    </motion.svg>
+    </m.svg>
   );
 }

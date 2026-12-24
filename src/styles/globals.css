@@ -233,11 +233,6 @@
   }
 }
 
-/* Unless told otherwise, keep it for smooth scrolling */
-html {
-  scroll-behavior: smooth;
-}
-
 /* ───────────── Kalki design system ───────────── */
 
 @layer components {
@@ -253,7 +248,7 @@ html {
     font-weight: 600;
     text-wrap: balance;
   }
-  .kf-display { font-size: clamp(2.6rem, min(7.4vw, 13vh), 7rem); line-height: 0.98; letter-spacing: -0.045em; }
+  .kf-display { font-size: clamp(min(2.6rem, 11.8vw), min(7.4vw, 13vh), 7rem); line-height: 0.98; letter-spacing: -0.045em; }
   .kf-h2 { font-size: clamp(2rem, 4vw, 3.75rem); line-height: 1.04; letter-spacing: -0.035em; }
   .kf-h3 { font-size: clamp(1.5rem, 2.3vw, 2.25rem); line-height: 1.1; letter-spacing: -0.025em; }
 
@@ -272,6 +267,14 @@ html {
     transition: background-size 0.45s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .kf-link:hover { background-size: 0 1px; background-position: 100% 100%; }
+
+  /* Entrances of what is on screen first. In CSS, they start with the first paint and stay smooth while code loads */
+  .kf-word { display: inline-block; transform-origin: bottom; animation: kf-word 1.1s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes kf-word { from { transform: translateY(105%) rotateX(-75deg); } }
+  .kf-rise { animation: kf-rise 0.8s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes kf-rise { from { transform: translateY(24px); } }
+  .kf-zoom { animation: kf-zoom 2.4s cubic-bezier(0.16, 1, 0.3, 1) both; }
+  @keyframes kf-zoom { from { transform: scale(1.22); } }
 
   /* Words of a service panel: wait for the panel to finish opening */
   .kf-panel-text { animation: kf-appear 0.5s 0.2s ease-out both; }
@@ -295,5 +298,11 @@ html.lenis, html.lenis body { height: auto; }
 .lenis.lenis-stopped { overflow: hidden; }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  .kf-word, .kf-rise, .kf-zoom { animation: none; }
+  /* iPhones and iPads get the calm version (src/lib/motionLevel.ts): words fade in where they stand */
+  @supports (-webkit-touch-callout: none) {
+    .kf-word { animation: kf-appear 0.9s ease-out both; }
+  }
 }
+/* Set for a moment when the page is drawn a second time (src/main.tsx), so its entrance does not repeat */
+[data-entered] :is(.kf-word, .kf-rise, .kf-zoom) { animation: none; }

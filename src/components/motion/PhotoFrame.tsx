@@ -1,6 +1,8 @@
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useReducedMotion, useTransform } from 'motion/react';
 import { useRef } from 'react';
-import { mediaSize, mediaUrl } from '@/lib/media';
+import Photo from '@/components/Photo';
+import { mediaSize } from '@/lib/media';
+import { useScrollProgress } from '@/lib/scroll';
 
 interface Props {
   /** Image slot from src/lib/media.ts. */
@@ -14,12 +16,12 @@ interface Props {
 export default function PhotoFrame({ slot, alt, className }: Props) {
   const ref = useRef<HTMLDivElement>(null);
   const reduce = useReducedMotion();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end start'] });
-  const y = useTransform(scrollYProgress, [0, 1], reduce ? [0, 0] : [24, -24]);
+  const progress = useScrollProgress(ref, [0, 1], [1, 0]);
+  const y = useTransform(progress, [0, 1], reduce ? [0, 0] : [24, -24]);
   const [width, height] = mediaSize(slot);
   return (
     <div ref={ref} className={className}>
-      <motion.img src={mediaUrl(slot)} alt={alt} width={width} height={height} loading="lazy" style={{ y }} className="block h-auto w-full rounded-3xl bg-cream" />
+      <Photo slot={slot} sizes="(min-width: 1024px) 46vw, 92vw" alt={alt} width={width} height={height} loading="lazy" style={{ y }} className="block h-auto w-full rounded-3xl bg-cream" />
     </div>
   );
 }

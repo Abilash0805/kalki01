@@ -1,11 +1,10 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { Outlet, createBrowserRouter, type RouteObject } from 'react-router';
 import { RouterProvider } from 'react-router/dom';
 import { Analytics } from '@vercel/analytics/react';
 
 import CookieBannerErrorBoundary from '@/components/CookieBannerErrorBoundary';
 import RootLayout from './layouts/RootLayout';
-import Spinner from './components/Spinner';
 import { routes } from './routes';
 
 const CookieBanner = lazy(() =>
@@ -15,18 +14,11 @@ const CookieBanner = lazy(() =>
   })
 );
 
-const SpinnerFallback = () => (
-  <div className="flex justify-center py-8 h-screen items-center">
-    <Spinner />
-  </div>
-);
-
+// The same tree as in entry-server.tsx, so React can take over the HTML written by the build
 const rootElement = (
-  <Suspense fallback={<SpinnerFallback />}>
-    <RootLayout>
-      <Outlet />
-    </RootLayout>
-  </Suspense>
+  <RootLayout>
+    <Outlet />
+  </RootLayout>
 );
 
 // Wrap the flat `routes` array in a layout route so ScrollRestoration
@@ -42,19 +34,20 @@ const router = createBrowserRouter(routeTree);
 
 
 export default function App() {
+  const [started, setStarted] = useState(false);
+  useEffect(() => setStarted(true), []);
   return (
     <>
       <RouterProvider router={router} />
       {/*
         CookieBanner reads document.cookie and subscribes to browser events.
-        App.tsx is client-only (entry-server.tsx renders the route tree
-        directly without importing App), so no SSR gate is needed here.
+        It is not in the HTML from the build, so it joins once the page has started.
       */}
-      <CookieBannerErrorBoundary>
+      {started && <CookieBannerErrorBoundary>
         <Suspense fallback={null}>
           <CookieBanner />
         </Suspense>
-      </CookieBannerErrorBoundary>
+      </CookieBannerErrorBoundary>}
       {/* Counts visits without cookies, so it needs no consent; described on the privacy page */}
       <Analytics />
     </>

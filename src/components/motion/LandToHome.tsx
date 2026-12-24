@@ -1,8 +1,10 @@
 import { ArrowDown } from 'lucide-react';
-import { useMotionValueEvent, useScroll } from 'motion/react';
+import { useMotionValueEvent } from 'motion/react';
 import { useEffect, useRef, useState } from 'react';
+import Photo from '@/components/Photo';
 import { cn } from '@/lib/utils';
 import { useMotionLevel } from '@/lib/motionLevel';
+import { useScrollProgress } from '@/lib/scroll';
 import { onContextLost } from '@/lib/webgl';
 import type { PlotScene } from '@/components/three/PlotScene';
 
@@ -36,7 +38,7 @@ export default function LandToHome() {
   const [ready, setReady] = useState(false);
   const [soon, setSoon] = useState(false); // time to fetch the stills: the opening comes first
   const [restarts, setRestarts] = useState(0); // each restart gets a fresh canvas
-  const { scrollYProgress } = useScroll({ target: section, offset: ['start start', 'end end'] });
+  const progress = useScrollProgress(section, [0, 0], [1, 1]);
 
   const [night, setNight] = useState(false);
   const shot = still ? 3 : night ? 4 : step;
@@ -45,7 +47,7 @@ export default function LandToHome() {
   // Hold the open door for the last stretch before the section releases.
   const toModel = (v: number) => Math.min(end, (v / 0.96) * end);
 
-  useMotionValueEvent(scrollYProgress, 'change', (v) => {
+  useMotionValueEvent(progress, 'change', (v) => {
     if (still) return;
     const p = toModel(v);
     scene.current?.setProgress(p);
@@ -68,10 +70,10 @@ export default function LandToHome() {
       Promise.all([import('@/components/three/PlotScene'), import('@/components/three/plot/assets').then((m) => m.loadPlotAssets())])
         .then(async ([{ createPlotScene }, assets]) => {
           if (disposed) return;
-          const made = await createPlotScene(cv, fo, assets, still ? 1 : toModel(scrollYProgress.get()), level);
+          const made = await createPlotScene(cv, fo, assets, still ? 1 : toModel(progress.get()), level);
           if (disposed) return made.dispose();
           scene.current = made;
-          if (!still) made.setProgress(toModel(scrollYProgress.get())); // the page may have moved meanwhile
+          if (!still) made.setProgress(toModel(progress.get())); // the page may have moved meanwhile
           made.setActive(onScreen);
           setReady(true);
         })
@@ -88,7 +90,11 @@ export default function LandToHome() {
     );
     // Built once the opening has settled, or sooner if the visitor scrolls down to it; paused off screen.
     const fetchStills = window.setTimeout(() => setSoon(true), 1200);
-    const idle = window.setTimeout(start, 3000);
+    let idle = 0;
+    const settled = window.setTimeout(() => {
+      if ('requestIdleCallback' in window) idle = window.requestIdleCallback(start, { timeout: 2500 }); // not while the page is busy
+      else start();
+    }, 3000);
     const near = new IntersectionObserver(([e]) => {
       if (!e.isIntersecting) return;
       setSoon(true);
@@ -105,7 +111,8 @@ export default function LandToHome() {
     return () => {
       disposed = true;
       clearTimeout(fetchStills);
-      clearTimeout(idle);
+      clearTimeout(settled);
+      if (idle) window.cancelIdleCallback(idle);
       stopWatching();
       near.disconnect();
       seen.disconnect();
@@ -113,7 +120,7 @@ export default function LandToHome() {
       scene.current?.dispose();
       scene.current = null;
     };
-  }, [level, scrollYProgress, restarts]);
+  }, [level, progress, restarts]);
 
   const goTo = (i: number) => {
     const el = section.current;
@@ -124,7 +131,7 @@ export default function LandToHome() {
 
   return (
     <section ref={section} className={cn('relative transition-colors duration-1000', night ? 'bg-[#17120e]' : 'bg-cream', !still && (calm ? 'h-[500vh]' : 'h-[620vh]'))}>
-      <div className={cn('grid grid-rows-[minmax(0,1fr)_auto_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', still ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
+      <div className={cn('grid grid-rows-[minmax(0,1fr)_auto_auto] lg:grid-rows-none lg:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] short:!grid-rows-1 short:!grid-cols-[minmax(0,2fr)_minmax(0,3fr)] overflow-hidden', still ? 'relative min-h-[100svh]' : 'sticky top-0 h-[100svh]')}>
         {!failed && (
           <canvas
             key={restarts}
@@ -135,9 +142,9 @@ export default function LandToHome() {
           />
         )}
         {/* Keeps the words readable once the street fills the screen */}
-        <div aria-hidden className={cn('absolute inset-0 transition-opacity duration-1000 bg-[linear-gradient(to_top,#17120e_18%,rgba(23,18,14,0.85)_32%,transparent_52%)] lg:bg-[linear-gradient(to_right,#17120e_12%,rgba(23,18,14,0.82)_32%,transparent_58%)]', night ? 'opacity-100' : 'opacity-0')} />
-        <div className={cn('relative z-10 order-2 lg:order-none flex flex-col justify-center kf-gutter lg:!pr-0 pb-5 lg:py-28 transition-colors duration-700', night ? 'text-white' : 'text-ink')}>
-          <h2 className="kf-h2 mb-5 lg:mb-10">From bare land to&nbsp;your front door</h2>
+        <div aria-hidden className={cn('absolute inset-0 transition-opacity duration-1000 bg-[linear-gradient(to_top,#17120e_18%,rgba(23,18,14,0.85)_32%,transparent_52%)] short:!bg-[linear-gradient(to_right,#17120e_12%,rgba(23,18,14,0.82)_32%,transparent_58%)] lg:bg-[linear-gradient(to_right,#17120e_12%,rgba(23,18,14,0.82)_32%,transparent_58%)]', night ? 'opacity-100' : 'opacity-0')} />
+        <div className={cn('relative z-10 order-2 lg:order-none short:!order-none flex flex-col justify-center kf-gutter lg:!pr-0 short:!pr-0 pb-5 short:!pb-14 short:pt-4 lg:py-28 transition-colors duration-700', night ? 'text-white' : 'text-ink')}>
+          <h2 className="kf-h2 mb-5 lg:mb-10 short:!mb-3 short:!text-2xl">From bare land to&nbsp;your front door</h2>
           <ol className="lg:border-t border-[color-mix(in_srgb,currentColor_18%,transparent)]">
             {steps.map((s, i) => {
               const on = still || step === i;
@@ -164,7 +171,7 @@ export default function LandToHome() {
           onClick={() => goTo(Math.min(step + 1, steps.length - 1))}
           tabIndex={done ? -1 : 0}
           className={cn(
-            'relative z-10 order-3 mb-5 flex items-center gap-3 justify-self-center font-semibold transition-[opacity,color] duration-500 lg:absolute lg:bottom-7 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2',
+            'relative z-10 order-3 mb-5 ml-5 flex items-center gap-3 justify-self-start font-semibold sm:ml-0 sm:justify-self-center short:!absolute short:bottom-0 short:left-1/2 short:!mb-2 short:-translate-x-1/2 transition-[opacity,color] duration-500 lg:absolute lg:bottom-7 lg:left-1/2 lg:mb-0 lg:-translate-x-1/2',
             night ? 'text-white' : 'text-ink',
             done && 'pointer-events-none opacity-0',
           )}
@@ -173,16 +180,16 @@ export default function LandToHome() {
           <span className="kf-nudge grid h-11 w-11 place-items-center rounded-full bg-gold text-ink"><ArrowDown aria-hidden size={20} /></span>
         </button>}
         {/* Marks out where the model sits on the full-width canvas. The stills are sized to land exactly on it */}
-        <div ref={focus} aria-hidden className="pointer-events-none relative min-h-[40svh] mt-20 lg:my-24 lg:mr-6">
+        <div ref={focus} aria-hidden className="pointer-events-none relative min-h-[40svh] mt-20 short:!mb-10 short:!mt-14 short:!min-h-0 lg:my-24 lg:mr-6">
           <div className={cn('absolute inset-0 [container-type:size] transition-opacity duration-500', ready && !failed && 'opacity-0 delay-300')}>
             {soon && stills.map((name, i) => (
-              <img
+              <Photo
                 key={name}
-                src={`/images/home3d/still-${name}.webp`}
+                slot={`home3d/still-${name}`}
+                sizes="(min-width: 1024px) 60vw, 104vw"
                 alt=""
                 width={1152}
                 height={778}
-                decoding="async"
                 className={cn('absolute left-1/2 top-1/2 h-auto w-[calc(min(100cqw,188.4cqh)*1.0435)] max-w-none -translate-x-1/2 -translate-y-1/2 transition-opacity duration-500', shot === i ? 'opacity-100' : 'opacity-0')}
               />
             ))}
