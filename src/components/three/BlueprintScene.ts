@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { MotionLevel } from '@/lib/motionLevel';
 import { GOPURAM_HEIGHT, gopuramGeometry } from './gopuram';
-import { createStage, easeInOut, easeOut, span } from './stage';
+import { breathe, createStage, easeInOut, easeOut, span } from './stage';
 
 export type Blueprint = 'tower' | 'villa' | 'plots' | 'gopuram' | 'pin';
 
@@ -9,7 +9,7 @@ const GOLD = '#f0c04a';
 
 /** Glowing line drawing of a structure in 3D. A scan plane rises and draws it, then
  *  the drawing turns slowly and leans toward the pointer. When calm, it only sways. */
-export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint, level: MotionLevel) {
+export async function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint, level: MotionLevel) {
   const calm = level === 'calm';
   const clip = new THREE.Plane(new THREE.Vector3(0, -1, 0), 0);
   const line = new THREE.LineBasicMaterial({ color: GOLD, clippingPlanes: [clip], transparent: true, opacity: 0.95 });
@@ -47,6 +47,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
   });
   const { renderer, scene, camera } = stage;
   renderer.localClippingEnabled = true;
+  await breathe();
   scene.add(model);
 
   const wire = (parent: THREE.Object3D, g: THREE.BufferGeometry, x: number, y: number, z: number, m: THREE.LineBasicMaterial = line, solid = true) => {
@@ -132,7 +133,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
     }
   } else if (kind === 'gopuram') {
     top = GOPURAM_HEIGHT;
-    const g = gopuramGeometry();
+    const g = await gopuramGeometry();
     const carving = thin.clone();
     carving.clippingPlanes = [clip]; // clone() copies the plane, and this one moves
     carving.opacity = 0.55;
@@ -177,6 +178,7 @@ export function createBlueprintScene(canvas: HTMLCanvasElement, kind: Blueprint,
   scan.add(ring);
   model.add(scan);
 
-  stage.start();
+  await breathe();
+  await stage.start();
   return stage;
 }

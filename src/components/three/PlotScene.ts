@@ -5,7 +5,7 @@ import { bladeMaterial, D, earthGeometry, groundMaterial, keepNormals, topGeomet
 import { bar, box, merge, pipe, seeded } from './plot/kit';
 import { palmGeometry, shrubGeometry, treeGeometry, tuftGeometry } from './plot/plants';
 import { carParts, craneParts, rollerParts, VD, villaStages, type Skin } from './plot/villa';
-import { clamp, easeInOut, easeOut, lerp, release, sharpness, span } from './stage';
+import { breathe, clamp, easeInOut, easeOut, lerp, release, sharpness, span } from './stage';
 
 /**
  * Architect's model of a residential layout that builds itself: bare land, then a
@@ -37,9 +37,6 @@ export interface PlotScene {
   dispose: () => void;
 }
 
-/** Lets the page draw and scroll between two pieces of work. */
-const breathe = () => new Promise<void>((r) => setTimeout(r));
-
 /** Waits, without holding up the page, until the graphics chip has done everything asked of it so far. */
 async function caughtUp(gl: WebGL2RenderingContext) {
   const mark = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
@@ -67,6 +64,7 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
   renderer.debug.checkShaderErrors = import.meta.env.DEV; // asking makes the page wait for each shader
   renderer.localClippingEnabled = true; // the road is laid by moving a cut along it
 
+  await breathe();
   const scene = new THREE.Scene();
   const camera = new THREE.PerspectiveCamera(26, 1, 0.25, 320);
 
@@ -74,6 +72,7 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromEquirectangular(skyMap).texture;
   pmrem.dispose();
+  await breathe();
   const sky = new THREE.HemisphereLight('#dfeaf5', '#8a7a5c', 0.5);
   scene.add(sky);
   const sun = new THREE.DirectionalLight('#fff0d2', 3.4);
@@ -178,12 +177,18 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
   };
 
   /* ── The land ── */
+  await breathe();
   mesh(world, earthGeometry(), M.earth);
+  await breathe();
   mesh(world, topGeometry(), M.ground, false);
   shade(world, M.under, W + 4.2, D + 4.2, 0.7, 0.5, -1.45);
 
   const rnd = seeded(11);
-  const trees = [3, 17, 29].map((s) => treeGeometry(s));
+  const trees: ReturnType<typeof treeGeometry>[] = [];
+  for (const s of [3, 17, 29]) {
+    await breathe();
+    trees.push(treeGeometry(s));
+  }
   const shrubs = [5, 23].map((s) => geo(shrubGeometry(s)));
   const tree = (x: number, z: number, s: number) => {
     const g = group(world, x, 0, z);
@@ -209,9 +214,13 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
     g.rotation.y = turn;
   };
   // Palms and trees that stay for good, at the edges of the site
+  await breathe();
   palm(-9.75, -5.9, 3, 7, 2.6);
+  await breathe();
   palm(-8.9, -6.25, 2.35, 13, 0.6);
+  await breathe();
   palm(9.7, -5.95, 2.8, 19, 2.2);
+  await breathe();
   tree(9.75, 6.05, 0.95);
   tree(-9.75, 6.05, 0.9);
   tree(-10, -4.6, 0.7);
@@ -474,7 +483,9 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
   }
 
   /* ── Tower crane, on site only while the frames go up ── */
+  await breathe();
   const craneGeo = craneParts(6);
+  await breathe();
   const crane = group(world, 1.97, 0, -1.55);
   mesh(crane, box(0.7, 0.16, 0.7, 0, 0, 0, 1, 0.6, 1), M.concrete);
   mesh(crane, craneGeo.mast, M.crane);
@@ -487,6 +498,7 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
   mesh(slew, merge([0, 1, 2, 3].map((k) => box(1.1, 0.03, 0.05, 3.6, -2.53, -0.09 + k * 0.06))), M.rust);
 
   /* ── Road roller, following the tar as it goes down ── */
+  await breathe();
   const rollerGeo = rollerParts();
   const roller = group(world, 0, 0.035, 0.36);
   mesh(roller, rollerGeo.body, M.yellow);
@@ -585,9 +597,9 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
     if (!primed) return;
     const moved = posed !== current;
     if (moved) pose(current);
-    // Shadows follow every other frame while things move, and settle with the last one
+    // Shadows follow every other frame while things move (every third on phones), and settle with the last one
     turn++;
-    renderer.shadowMap.needsUpdate = posed < 0 || (moved && (turn % 2 === 0 || current === target)) || (crane.visible && !small && turn % 2 === 0);
+    renderer.shadowMap.needsUpdate = posed < 0 || (moved && (turn % (small ? 3 : 2) === 0 || current === target)) || (crane.visible && !small && turn % 2 === 0);
     posed = current;
     live(clock);
     renderer.render(scene, camera);
@@ -629,6 +641,7 @@ export async function createPlotScene(canvas: HTMLCanvasElement, focus: HTMLElem
     camera.updateProjectionMatrix();
     draw();
   };
+  await breathe();
   resize();
   const gl = renderer.getContext() as WebGL2RenderingContext;
   // Shaders are built off the main thread where the browser can. Then every piece is drawn once, very small and a few at a

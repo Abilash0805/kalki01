@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
+import { breathe } from './stage';
 
 /** Height of the finished tower, tips included. */
 export const GOPURAM_HEIGHT = 7.75;
@@ -16,7 +17,7 @@ function arch(w: number, h: number) {
  * inward with rows of small shrines on their ledges, a barrel-vaulted crown and seven
  * kalasams. Its hundreds of parts are merged so the whole tower is only four draws.
  */
-export function gopuramGeometry() {
+export async function gopuramGeometry() {
   const faces: THREE.BufferGeometry[] = [];
   const strong: THREE.BufferGeometry[] = [];
   const fine: THREE.BufferGeometry[] = [];
@@ -79,11 +80,13 @@ export function gopuramGeometry() {
 
   // Five storeys, each smaller than the one below
   const storeys = [[5.35, 3.15, 0.86], [4.72, 2.74, 0.79], [4.15, 2.38, 0.72], [3.65, 2.06, 0.65], [3.2, 1.78, 0.58]];
-  storeys.forEach(([w, d, h], i) => {
+  for (const [i, [w, d, h]] of storeys.entries()) {
+    await breathe();
     const s = 0.4 - i * 0.035; // size of the shrines on this ledge
     const [iw, id] = [w - s * 1.7, d - s * 1.7];
     box(iw, h - 0.13, id, 0, y, 0);
     for (const f of [-1, 1]) {
+      await breathe();
       const z = f * (d / 2 - s / 2);
       for (const e of [-1, 1]) {
         kuta(s, h * 0.95, e * (w / 2 - s / 2), y, z);
@@ -101,7 +104,8 @@ export function gopuramGeometry() {
     box(cw, 0.07, cd, 0, y, 0);
     box(cw - 0.12, 0.06, cd - 0.12, 0, y + 0.07, 0, fine);
     y += 0.13;
-  });
+  }
+  await breathe();
 
   // Crown: neck, ledge and barrel vault with a horseshoe gable at each end
   box(2.35, 0.26, 0.95, 0, y, 0);
@@ -122,6 +126,10 @@ export function gopuramGeometry() {
     glow(new THREE.LatheGeometry(pot, 10), i * 0.36, y + rise, 0);
   }
 
-  const parts = [faces, strong, fine, lights].map((list) => mergeGeometries(list));
+  const parts: THREE.BufferGeometry[] = [];
+  for (const list of [faces, strong, fine, lights]) {
+    await breathe();
+    parts.push(mergeGeometries(list));
+  }
   return { faces: parts[0], strong: parts[1], fine: parts[2], lights: parts[3] };
 }

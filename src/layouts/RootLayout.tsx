@@ -5,7 +5,7 @@ import Seo from '@/components/Seo';
 import Footer from '@/layouts/parts/Footer';
 import Header from '@/layouts/parts/Header';
 import Website from '@/layouts/Website';
-import { MotionConfig } from 'motion/react';
+import { domAnimation, LazyMotion, MotionConfig } from 'motion/react';
 import PageMusic from '@/components/PageMusic';
 import SmoothScroll from '@/components/motion/SmoothScroll';
 import ScrollProgress from '@/components/motion/ScrollProgress';
@@ -25,6 +25,8 @@ interface RootLayoutProps {
 
 export default function RootLayout({ children }: RootLayoutProps) {
   return (
+    // Only the parts of the animation library this site uses: use `m.div`, never `motion.div`
+    <LazyMotion features={domAnimation} strict>
     <MotionConfig reducedMotion="user">
     <Website>
       <Seo />
@@ -38,6 +40,7 @@ export default function RootLayout({ children }: RootLayoutProps) {
       <PageMusic />
     </Website>
     </MotionConfig>
+    </LazyMotion>
   );
 }
 
