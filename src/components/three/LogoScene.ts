@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { MotionLevel } from '@/lib/motionLevel';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { dashes, foundations, kalki } from './logoPaths';
-import { createStage, easeInOut, easeOut, lerp, span } from './stage';
+import { breathe, createStage, easeInOut, easeOut, lerp, span } from './stage';
 
 /* Outlines traced from the logo artwork (pixels in the 1536px-wide original). */
 type Pts = [number, number][];
@@ -72,7 +72,7 @@ const WIDTH = 14.1;
  * into a white field that becomes the next section. Below full motion the camera stays put;
  * when calm the pieces settle from close by.
  */
-export function createLogoScene(canvas: HTMLCanvasElement, progress: () => number, level: MotionLevel = 'full') {
+export async function createLogoScene(canvas: HTMLCanvasElement, progress: () => number, level: MotionLevel = 'full') {
   const calm = level === 'calm';
   const group = new THREE.Group();
   const logo = new THREE.Group();
@@ -106,7 +106,7 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
       group.position.set(MID.x, MID.y + Math.sin(time * 0.8) * 0.09 * (1 - face), 0);
 
       // Start beside the headline on wide screens, above it on phones; end dead centre
-      const wide = width > 1023;
+      const wide = width > 1023 || (height < 500 && width > height); // or on a phone held sideways
       const across = wide ? 0.34 : 0.64; // share of the screen width the logo spans
       const start = WIDTH / across / (2 * Math.tan((35 * Math.PI) / 360) * camera.aspect);
       const z = Math.exp(lerp(Math.log(start), Math.log(0.42), fly));
@@ -127,10 +127,12 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.1;
 
+  await breathe();
   const pmrem = new THREE.PMREMGenerator(renderer);
   scene.environment = pmrem.fromScene(new RoomEnvironment(), 0.03).texture;
   scene.environmentIntensity = 1.35;
   pmrem.dispose();
+  await breathe();
   const key = new THREE.DirectionalLight('#fff1cf', 3.2);
   key.position.set(-4, 7, 8);
   const rim = new THREE.DirectionalLight('#ffe2a6', 3);
@@ -146,6 +148,7 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
     new THREE.ExtrudeGeometry(s, { depth, bevelEnabled: true, bevelThickness: 0.045, bevelSize: 0.03, bevelOffset: -0.03, bevelSegments: 3 }).translate(0, 0, -depth / 2);
 
   for (const { pts, from, delay, depth } of pieces) {
+    await breathe();
     const m = new THREE.Mesh(extrude(shape(pts), depth), [gold, side]);
     logo.add(m);
     parts.push({ obj: m, from: new THREE.Vector3(...from), delay });
@@ -156,17 +159,23 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
     parts.push({ obj: m, from: new THREE.Vector3(i % 2 ? 2 : -2, i < 2 ? 2 : -2, 9), delay: 1.15 + i * 0.09 });
   });
 
+  await breathe();
+
   // Lettering: KALKI in the mark's gold, FOUNDATIONS in cream so it reads on the dark photo
   const cream = new THREE.MeshStandardMaterial({ color: '#fff6e0', metalness: 0.35, roughness: 0.35 });
-  const word = (letters: string[][], depth: number, mats: THREE.Material[], delay: number, from: (i: number) => [number, number, number]) =>
-    letters.forEach((paths, i) => {
+  const word = async (letters: string[][], depth: number, mats: THREE.Material[], delay: number, from: (i: number) => [number, number, number]) => {
+    for (const [i, paths] of letters.entries()) {
+      await breathe();
       const m = new THREE.Mesh(extrude(letter(paths), depth), mats);
       logo.add(m);
       parts.push({ obj: m, from: new THREE.Vector3(...from(i)), delay: delay + i * 0.07 });
-    });
-  word(kalki, 0.5, [gold, side], 0.95, (i) => [(i - 2) * 2.5, -6, 5]);
-  word(foundations, 0.2, [cream, side], 1.35, (i) => [(i - 5) * 0.8, -5, 6]);
-  word(dashes, 0.16, [side, side], 1.9, (i) => [i ? 7 : -7, 0, 0]);
+    }
+  };
+  await word(kalki, 0.5, [gold, side], 0.95, (i) => [(i - 2) * 2.5, -6, 5]);
+  await word(foundations, 0.2, [cream, side], 1.35, (i) => [(i - 5) * 0.8, -5, 6]);
+  await word(dashes, 0.16, [side, side], 1.9, (i) => [i ? 7 : -7, 0, 0]);
+
+  await breathe();
 
   const white = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: 0, toneMapped: false, side: THREE.DoubleSide });
   const door = new THREE.Mesh(new THREE.ShapeGeometry(shape(portal)), white);
@@ -185,6 +194,6 @@ export function createLogoScene(canvas: HTMLCanvasElement, progress: () => numbe
   const dust = new THREE.Points(new THREE.BufferGeometry().setAttribute('position', new THREE.BufferAttribute(pos, 3)), dustMat);
   scene.add(dust);
 
-  stage.start();
+  await stage.start();
   return stage;
 }

@@ -1,9 +1,11 @@
 import { ArrowUpRight, Plus } from 'lucide-react';
-import { motion, useReducedMotion, useScroll, useTransform } from 'motion/react';
+import { useReducedMotion, useTransform } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useRef, useState } from 'react';
 import { Link } from 'react-router';
 import CtaBand from '@/components/CtaBand';
 import Faqs from '@/components/Faqs';
+import Photo from '@/components/Photo';
 import ProjectCard from '@/components/ProjectCard';
 import LandToHome from '@/components/motion/LandToHome';
 import ScrollWords from '@/components/motion/ScrollWords';
@@ -11,10 +13,9 @@ import SplitText from '@/components/motion/SplitText';
 import Canvas3D from '@/components/three/Canvas3D';
 import { about, home, projects } from '@/content';
 import { mediaUrl, photoAlt } from '@/lib/media';
+import { useScrollProgress } from '@/lib/scroll';
 import { cn } from '@/lib/utils';
 import { supports3D } from '@/lib/webgl';
-
-const EASE = [0.16, 1, 0.3, 1] as const;
 
 /** Full-screen aerial with the company mark as a gold 3D sculpture. The section is
  *  pinned while scrolling flies the camera through the mark into the page below. */
@@ -23,65 +24,57 @@ function Hero() {
   const reduce = useReducedMotion();
   const [can3D] = useState(supports3D);
   const fly = can3D && !reduce;
-  const { scrollYProgress } = useScroll({ target: ref, offset: fly ? ['start start', 'end end'] : ['start start', 'end start'] });
-  const imgScale = useTransform(scrollYProgress, [0, 1], [1, fly ? 1.5 : 1]);
-  const copyY = useTransform(scrollYProgress, [0, 0.4], [0, reduce ? 0 : -90]);
-  const copyOpacity = useTransform(scrollYProgress, [0.05, 0.34], [1, fly ? 0 : 1]);
+  const progress = useScrollProgress(ref, [0, 0], [1, fly ? 1 : 0]);
+  const imgScale = useTransform(progress, [0, 1], [1, fly ? 1.5 : 1]);
+  const copyY = useTransform(progress, [0, 0.4], [0, reduce ? 0 : -90]);
+  const copyOpacity = useTransform(progress, [0.05, 0.34], [1, fly ? 0 : 1]);
   const copyHit = useTransform(copyOpacity, (o) => (o < 0.1 ? 'hidden' : 'visible'));
   // The mark's opening is already white by now; this makes sure the last frame is too
-  const white = useTransform(scrollYProgress, [0.86, 0.97], [0, fly ? 1 : 0]);
+  const white = useTransform(progress, [0.86, 0.97], [0, fly ? 1 : 0]);
 
   // Stands in for the 3D mark wherever that cannot be drawn
-  const flatMark = <img src={mediaUrl('logo/mark-on-dark')} alt="" width={900} height={488} className="absolute left-1/2 top-[18%] h-auto w-[62%] -translate-x-1/2 lg:left-auto lg:right-[10vw] lg:top-[22%] lg:w-[32%] lg:translate-x-0" />;
+  const flatMark = <Photo slot="logo/mark-on-dark" sizes="62vw" alt="" width={900} height={488} className="absolute left-1/2 top-[18%] h-auto w-[62%] -translate-x-1/2 lg:left-auto lg:right-[10vw] lg:top-[22%] lg:w-[32%] lg:translate-x-0" />;
 
   return (
     <section ref={ref} className={cn('relative text-white', fly ? 'h-[210vh] lg:h-[250vh]' : 'h-[100svh] min-h-[34rem]')}>
-      <div className={cn('overflow-hidden bg-umber', fly ? 'sticky top-0 h-[100svh] min-h-[34rem]' : 'relative h-full')}>
-        <motion.div style={{ scale: imgScale }} className="absolute inset-0">
-          <motion.img
-            src={mediaUrl('pages/home/hero')}
+      <div className={cn('overflow-hidden bg-umber', fly ? 'sticky top-0 h-[100svh] min-h-[34rem] short:min-h-0' : 'relative h-full')}>
+        <m.div style={{ scale: imgScale }} className="absolute inset-0">
+          <Photo
+            slot="pages/home/hero"
             srcSet={`${mediaUrl('pages/home/hero-small')} 1100w, ${mediaUrl('pages/home/hero-medium')} 1600w, ${mediaUrl('pages/home/hero')} 2000w`}
             sizes="100vw"
             alt="Aerial view of tree-lined homes in a planned residential community"
-            className="h-full w-full object-cover"
-            initial={{ scale: reduce ? 1 : 1.22 }}
-            animate={{ scale: 1 }}
-            transition={{ duration: 2.4, ease: EASE }}
+            className="kf-zoom h-full w-full object-cover"
             fetchPriority="high"
             width={2000}
             height={1498}
           />
-        </motion.div>
+        </m.div>
         <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(18,14,11,0.96)_0%,rgba(18,14,11,0.72)_45%,rgba(18,14,11,0.5)_100%)]" />
         {can3D && (
           <Canvas3D
-            create={(canvas, level) => import('@/components/three/LogoScene').then((m) => m.createLogoScene(canvas, () => scrollYProgress.get(), level))}
+            create={(canvas, level) => import('@/components/three/LogoScene').then((m) => m.createLogoScene(canvas, () => progress.get(), level))}
             className="absolute inset-0 h-full w-full"
             fallback={flatMark}
           />
         )}
         {!can3D && flatMark}
-        <motion.div aria-hidden style={{ opacity: white }} className="absolute inset-0 bg-white pointer-events-none" />
+        <m.div aria-hidden style={{ opacity: white }} className="absolute inset-0 bg-white pointer-events-none" />
 
-        <motion.div style={{ y: copyY, opacity: copyOpacity, visibility: copyHit }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12">
-          <h1 className="kf-display lg:max-w-[58%] lg:!text-[clamp(3rem,min(6vw,12vh),6.25rem)]">
+        <m.div style={{ y: copyY, opacity: copyOpacity, visibility: copyHit }} className="relative h-full kf-gutter flex flex-col justify-end pt-28 pb-8 md:pb-12 short:!pt-16 short:!pb-5">
+          <h1 className="kf-display short:!text-[min(2.6rem,11vh)] lg:max-w-[58%] lg:!text-[clamp(3rem,min(6vw,12vh),6.25rem)]">
             <SplitText text={home.hero.headline} delay={0.05} />
             <SplitText text={home.hero.headline2} delay={0.15} />
           </h1>
           {/* Slides but never fades: this is the page's main text, and it counts as loaded only once visible */}
-          <motion.div
-            initial={{ y: 24 }}
-            animate={{ y: 0 }}
-            transition={{ duration: 0.8, ease: EASE }}
-            className="mt-6 md:mt-9 flex flex-col lg:flex-row lg:items-end justify-between gap-7"
-          >
-            <p className="text-white/85 text-base md:text-lg leading-relaxed max-w-xl">{home.hero.subheadline}</p>
+          <div className="kf-rise mt-6 md:mt-9 short:!mt-3 flex flex-col lg:flex-row lg:items-end justify-between gap-7 short:gap-3">
+            <p className="text-white/85 text-base md:text-lg leading-relaxed max-w-xl short:!text-sm short:!max-w-[50vw]">{home.hero.subheadline}</p>
             <div className="flex flex-wrap gap-3 shrink-0">
               <Link to="/projects" className="kf-btn kf-btn-gold">{home.hero.cta_primary} <ArrowUpRight size={18} className="kf-arrow" /></Link>
               <Link to="/contact" className="kf-btn kf-btn-line-light">{home.hero.cta_secondary}</Link>
             </div>
-          </motion.div>
-        </motion.div>
+          </div>
+        </m.div>
       </div>
     </section>
   );
@@ -125,8 +118,9 @@ function Services() {
                   on ? 'flex-col md:flex-row md:items-center xl:w-[var(--wide)]' : 'items-center xl:w-[var(--shut)]',
                 )}
               >
-                <img
-                  src={mediaUrl(s.image_slot)}
+                <Photo
+                  slot={s.image_slot}
+                  sizes="(min-width: 1280px) min(38vw, 33rem), (min-width: 768px) 46vw, 92vw"
                   alt={photoAlt[s.image_slot]}
                   loading="lazy"
                   width={1254}

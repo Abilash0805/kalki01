@@ -1,5 +1,5 @@
 import { ArrowUpRight, Facebook, Instagram, MessageCircle } from 'lucide-react';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import PageHero from '@/components/motion/PageHero';
 import { track } from '@/lib/track';
@@ -25,7 +25,8 @@ function EnquiryForm() {
   // Links elsewhere on the site pass ?interest=… so the visitor's choice is already filled in.
   const [params] = useSearchParams();
   const asked = params.get('interest') ?? '';
-  const [interest, setInterest] = useState(interests.includes(asked) ? asked : '');
+  const [interest, setInterest] = useState('');
+  useEffect(() => setInterest(interests.includes(asked) ? asked : ''), [asked]); // after the page is taken over from the built HTML, which has no choice in it
   const [status, setStatus] = useState<FormStatus>('idle');
   const [errorMsg, setErrorMsg] = useState('');
 

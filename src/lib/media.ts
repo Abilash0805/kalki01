@@ -52,9 +52,38 @@ const sizes: Record<string, [number, number]> = {
 
 export const mediaSize = (slot: string): [number, number] => sizes[slot] ?? [1254, 1254];
 
+/** Widths of the AVIF copies of a picture, saved beside it as `<name>-<width>.avif`. When a picture is replaced, replace these too. */
+const avifWidths: Record<string, number[]> = {
+  'logo/mark-on-dark-small': [400],
+  'logo/mark-on-light-small': [400],
+  'logo/mark-on-dark': [900],
+  'logo/full-on-dark': [600],
+  'pages/about/team': [700, 1400],
+  'pages/home/hero': [800, 1100, 1600, 2000],
+  'pages/home/project-1': [768, 1536],
+  'pages/home/project-1-square': [640, 1020],
+  'pages/home/project-2': [640, 1254],
+  'pages/home/project-3': [640, 1254],
+  'pages/home/project-4': [640, 1254],
+  'pages/services/approved-plots': [640, 1254],
+  'pages/services/construction': [640, 1254],
+  'pages/services/consultation': [700, 1400],
+  'pages/services/joint-venture': [700, 1400],
+  'pages/services/land-development': [700, 1400],
+  'pages/services/residential-plots': [640, 1254],
+  'home3d/still-land': [768, 1152],
+  'home3d/still-layout': [768, 1152],
+  'home3d/still-foundation': [768, 1152],
+  'home3d/still-home': [768, 1152],
+  'home3d/still-night': [768, 1152],
+};
+
 /** A square version of a poster if it has one, for the row of project cards. */
 export const squareSlot = (slot: string) => (mediaSlots[`${slot}-square`] ? `${slot}-square` : slot);
 
 export function mediaUrl(slot: string): string {
-  return mediaSlots[slot] ?? `/images/${slot}`;
+  return mediaSlots[slot] ?? `/images/${slot}.webp`;
 }
+
+/** The AVIF copies of a picture, for `srcSet`. */
+export const avifSet = (slot: string) => avifWidths[slot]?.map((w) => `${mediaUrl(slot).replace(/\.\w+$/, '')}-${w}.avif ${w}w`).join(', ');

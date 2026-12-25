@@ -1,10 +1,13 @@
 import { ArrowUpRight } from 'lucide-react';
-import { motion, useScroll, useTransform } from 'motion/react';
+import { useTransform } from 'motion/react';
+import * as m from 'motion/react-m';
 import { useRef } from 'react';
 import { Link } from 'react-router';
+import Photo from '@/components/Photo';
 import type { projects } from '@/content';
-import { mediaUrl, squareSlot } from '@/lib/media';
+import { squareSlot } from '@/lib/media';
 import { useMotionLevel } from '@/lib/motionLevel';
+import { useScrollProgress } from '@/lib/scroll';
 
 type Project = (typeof projects)['items'][number];
 
@@ -13,17 +16,17 @@ type Project = (typeof projects)['items'][number];
 export default function ProjectCard({ project: p }: { project: Project }) {
   const ref = useRef<HTMLDivElement>(null);
   const level = useMotionLevel();
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start end', 'end 0.85'] });
-  const rotateX = useTransform(scrollYProgress, [0, 1], [level === 'full' ? -68 : 0, 0]);
-  const shade = useTransform(scrollYProgress, [0, 1], [level === 'still' ? 0 : 0.7, 0]);
+  const progress = useScrollProgress(ref, [0, 1], [1, 0.85]);
+  const rotateX = useTransform(progress, [0, 1], [level === 'full' ? -68 : 0, 0]);
+  const shade = useTransform(progress, [0, 1], [level === 'still' ? 0 : 0.7, 0]);
   return (
     <Link to={`/projects/${p.id}`} className="group flex flex-col">
       <div ref={ref} className="aspect-square [perspective:1100px]">
-      <motion.div style={{ rotateX }} className="relative h-full overflow-hidden rounded-3xl bg-white/5 origin-bottom">
+      <m.div style={{ rotateX }} className="relative h-full overflow-hidden rounded-3xl bg-white/5 origin-bottom">
         {/* Posters carry text up to their edges, so they must stay square and never zoom */}
-        <img src={mediaUrl(squareSlot(p.image_slot))} alt={`${p.name} project poster, ${p.location}`} loading="lazy" width={1254} height={1254} className="h-full w-full object-cover" />
-        <motion.div aria-hidden style={{ opacity: shade }} className="absolute inset-0 bg-[#120e0b]" />
-      </motion.div>
+        <Photo slot={squareSlot(p.image_slot)} sizes="(min-width: 1280px) 22vw, (min-width: 640px) 46vw, 92vw" alt={`${p.name} project poster, ${p.location}`} loading="lazy" width={1254} height={1254} className="h-full w-full object-cover" />
+        <m.div aria-hidden style={{ opacity: shade }} className="absolute inset-0 bg-[#120e0b]" />
+      </m.div>
       </div>
       <div className="flex items-start justify-between gap-4 mt-6">
         <div>

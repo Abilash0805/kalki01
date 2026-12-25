@@ -1,4 +1,5 @@
 /** @type {import('tailwindcss').Config} */
+import plugin from 'tailwindcss/plugin'
 import tailwindcssAnimate from 'tailwindcss-animate'
 
 export default {
@@ -162,5 +163,9 @@ export default {
   		}
   	}
   },
-  plugins: [tailwindcssAnimate],
+  plugins: [
+    tailwindcssAnimate,
+    // Phones held sideways: wide enough, but very little height
+    plugin(({ addVariant }) => addVariant('short', '@media (max-height: 500px) and (max-width: 1023px) and (orientation: landscape)')),
+  ],
 }

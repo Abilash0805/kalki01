@@ -7,6 +7,30 @@ export const lerp = (a: number, b: number, t: number) => a + (b - a) * t;
 export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 export const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2);
 
+let rested = 0;
+/** Lets the page draw and scroll between two pieces of work, if it has not been able to for a few milliseconds. */
+export async function breathe() {
+  if (performance.now() - rested < 5) return;
+  await new Promise<void>((r) => setTimeout(r));
+  rested = performance.now();
+}
+
+/** Has the graphics chip's programs built off the main thread where the browser can: otherwise the first picture
+ *  freezes the page until they are done. */
+export async function buildShaders(renderer: THREE.WebGLRenderer, scene: THREE.Scene, camera: THREE.Camera, longest: number) {
+  if (!renderer.extensions.has('KHR_parallel_shader_compile')) return;
+  const build = async () => {
+    await renderer.compileAsync(scene, camera);
+    if (!renderer.localClippingEnabled) return;
+    // three.js leaves out materials with a cut of their own here, and would stop to build those when first drawn
+    renderer.clippingPlanes = [new THREE.Plane()];
+    const cut = renderer.compileAsync(scene, camera);
+    renderer.clippingPlanes = [];
+    await cut;
+  };
+  await Promise.race([build(), new Promise((r) => setTimeout(r, longest))]);
+}
+
 export interface Frame {
   time: number; // seconds since the scene started, only counting time on screen
   px: number; // eased pointer position, -1..1
@@ -86,6 +110,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; stil
     last = performance.now();
     raf = requestAnimationFrame(tick);
   };
+  let ready = false;
   const resize = () => {
     f.width = canvas.clientWidth;
     f.height = canvas.clientHeight;
@@ -94,7 +119,7 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; stil
     camera.aspect = f.width / f.height;
     camera.updateProjectionMatrix();
     if (opts.still) f.time = 60;
-    draw();
+    if (ready) draw();
   };
   const onMove = (e: PointerEvent) => {
     if (e.pointerType === 'touch') return;
@@ -111,9 +136,13 @@ export function createStage(canvas: HTMLCanvasElement, opts: { fov: number; stil
     renderer,
     scene,
     camera,
-    /** Call once the scene is built. */
-    start() {
+    /** Call once the scene is built. Resolves when the first picture is on the canvas. */
+    async start() {
       resize();
+      opts.update(f);
+      await buildShaders(renderer, scene, camera, 6000);
+      ready = true;
+      draw();
       seen.observe(canvas);
       size.observe(canvas);
       window.addEventListener('pointermove', onMove, { passive: true });

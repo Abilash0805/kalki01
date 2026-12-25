@@ -38,7 +38,7 @@ for (const page of [...site.pages, site.notFound]) {
   const out = template
     .replace('<html lang="en">', '<html lang="en-IN">')
     .replace(/<title>.*?<\/title>/s, () => `${head}\n    ${hints(page === site.notFound ? null : page.path === '/' ? 'LogoScene' : 'BlueprintScene')}\n    ${noscript}`)
-    .replace('<div id="app"></div>', () => `<div id="app">${html}</div>`);
+    .replace('<div id="app"></div>', () => `<div id="app" data-page="${page === site.notFound ? '404' : page.path}">${html}</div>`);
   if (!out.includes('<h1') || !out.includes(page.title.replace(/&/g, '&amp;'))) throw new Error(`Prerendering ${page.path} went wrong`);
   // about/index.html is served at /about. The 404 page must be a plain file for the host to find it.
   const file = path.join(dist, page === site.notFound ? '404.html' : `${page.path.slice(1)}/index.html`);
