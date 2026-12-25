@@ -1,3 +1,5 @@
+import { photoSlot, projectPhotos } from '@/content/project-photos';
+
 /**
  * Image slots -> files in /public/images (formerly served by Airo at /airo-assets/images/<slot>).
  * The original slot registry (with alternatives) is kept in airo-media.json; extra
@@ -50,6 +52,8 @@ const sizes: Record<string, [number, number]> = {
   'pages/services/land-development': [1400, 1050],
 };
 
+const gallery = new Map(Object.values(projectPhotos).flat().map((p) => [photoSlot(p), p]));
+
 export const mediaSize = (slot: string): [number, number] => sizes[slot] ?? [1254, 1254];
 
 /** Widths of the AVIF copies of a picture, saved beside it as `<name>-<width>.avif`. When a picture is replaced, replace these too. */
@@ -85,5 +89,10 @@ export function mediaUrl(slot: string): string {
   return mediaSlots[slot] ?? `/images/${slot}.webp`;
 }
 
+const widths = (slot: string) => {
+  const p = gallery.get(slot);
+  return p ? [...new Set([Math.min(640, p.width), p.width])] : avifWidths[slot];
+};
+
 /** The AVIF copies of a picture, for `srcSet`. */
-export const avifSet = (slot: string) => avifWidths[slot]?.map((w) => `${mediaUrl(slot).replace(/\.\w+$/, '')}-${w}.avif ${w}w`).join(', ');
+export const avifSet = (slot: string) => widths(slot)?.map((w) => `${mediaUrl(slot).replace(/\.\w+$/, '')}-${w}.avif ${w}w`).join(', ');

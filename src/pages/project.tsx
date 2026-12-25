@@ -3,6 +3,7 @@ import { Link } from 'react-router';
 import CtaBand from '@/components/CtaBand';
 import Faqs from '@/components/Faqs';
 import PageHero from '@/components/motion/PageHero';
+import ProjectGallery from '@/components/ProjectGallery';
 import { projects, site } from '@/content';
 import { projectPages } from '@/content/project-pages';
 import Photo from '@/components/Photo';
@@ -55,6 +56,8 @@ export default function ProjectPage({ project: p }: { project: Project }) {
           </div>
         </div>
       </section>
+
+      <ProjectGallery id={p.id} name={p.name} />
 
       <Faqs items={text.questions} heading={`Questions about ${p.name}`} className="border-t border-ink/10" />
 

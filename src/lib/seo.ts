@@ -3,6 +3,7 @@
  * structured data, robots.txt, sitemap.xml and llms.txt. Nothing here is drawn on the
  * page. Facts come from src/content, so they always match what visitors see.
  */
+import { photoSlot, projectPhotos } from '@/content/project-photos';
 import sameAs from '@/config/same-as.json';
 import { SITE_URL } from '@/config/site-url';
 import { home, projects, services, site, whyus } from '@/content';
@@ -148,7 +149,7 @@ const projectNode = (p: (typeof projects)['items'][number]) => ({
   name: p.name,
   description: p.description,
   url: projectUrl(p),
-  image: imageUrl(p.image_slot),
+  image: [p.image_slot, ...(projectPhotos[p.id] ?? []).map(photoSlot)].map(imageUrl),
   address: { '@type': 'PostalAddress', addressLocality: p.location.replace(/, Chennai$/, ''), addressRegion: 'Tamil Nadu', addressCountry: 'IN' },
   additionalProperty: factsOf(p).map(([name, value]) => ({ '@type': 'PropertyValue', name, value })),
 });
@@ -175,7 +176,7 @@ const pageImages: Record<string, string[]> = {
   '/about': ['pages/about/team'],
   '/services': services.items.map((s) => s.image_slot),
   '/projects': projects.items.map((p) => p.image_slot),
-  ...Object.fromEntries(projects.items.map((p) => [`/projects/${p.id}`, [p.image_slot]])),
+  ...Object.fromEntries(projects.items.map((p) => [`/projects/${p.id}`, [p.image_slot, ...(projectPhotos[p.id] ?? []).map(photoSlot)]])),
 };
 
 /** Schema.org description of a page and the business behind it. */
