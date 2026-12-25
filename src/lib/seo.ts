@@ -30,7 +30,7 @@ export const pages: PageSeo[] = [
     path: '/',
     updated: '2026-12-23',
     name: 'Home',
-    title: 'Kalki Foundations | Construction Company in Chennai, Tamil Nadu',
+    title: 'Kalki Foundations | Construction Company in Chennai',
     description: `Real estate and construction company in Chennai: house construction, villas, apartments and CMDA/DTCP approved plots. Call ${site.phone_mobile}.`,
   },
   {
@@ -187,7 +187,7 @@ export function jsonLd(page: PageSeo): object {
     '@context': 'https://schema.org',
     '@graph': [
       business,
-      { '@type': 'WebSite', '@id': id('website'), url: url('/'), name: site.name, inLanguage: 'en-IN', publisher: { '@id': id('business') } },
+      { '@type': 'WebSite', '@id': id('website'), url: url('/'), name: site.name, alternateName: ['Kalki Foundations Chennai', 'kalkifoundations.co.in'], inLanguage: 'en-IN', publisher: { '@id': id('business') } },
       {
         '@type': type,
         '@id': `${url(page.path)}#page`,
