@@ -4,8 +4,7 @@ import CtaBand from '@/components/CtaBand';
 import Faqs from '@/components/Faqs';
 import PageHero from '@/components/motion/PageHero';
 import { projects } from '@/content';
-import Photo from '@/components/Photo';
-import { mediaSize } from '@/lib/media';
+import ProjectGallery from '@/components/ProjectGallery';
 import { useHashScroll } from '@/lib/useHashScroll';
 import { cn } from '@/lib/utils';
 
@@ -20,7 +19,7 @@ export default function ProjectsPage() {
         {projects.items.map((p, i) => (
           <section key={p.id} id={p.id} aria-labelledby={`${p.id}-name`} className={cn('kf-gutter kf-section', i % 2 && 'bg-cream')}>
             <div className="grid gap-10 lg:grid-cols-2 lg:gap-20 items-start">
-              <Photo slot={p.image_slot} sizes="(min-width: 1024px) 46vw, 92vw" alt={`${p.name} project poster, ${p.location}`} loading={i ? 'lazy' : 'eager'} width={mediaSize(p.image_slot)[0]} height={mediaSize(p.image_slot)[1]} className="lg:sticky lg:top-28 h-auto w-full rounded-3xl" />
+              <ProjectGallery project={p} eager={i === 0} />
               <div>
                 <h2 id={`${p.id}-name`} className="kf-h2 text-ink">{p.name}</h2>
                 <p className="text-xl text-ink/75 mt-3">{p.location}</p>

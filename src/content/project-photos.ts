@@ -1,6 +1,6 @@
 /**
- * Photos of each project, shown on its page (/projects/<id>) in this order. A project with none shows no photo section.
- * Files: /images/projects/<file>.webp, with AVIF copies <file>-640.avif and <file>-<width>.avif.
+ * Photos of each project, shown after its poster on /projects and /projects/<id>, in this order. With none, the poster stands alone.
+ * Files: /images/projects/<file>.webp, with AVIF copies <file>-160.avif, <file>-640.avif and <file>-<width>.avif.
  * Remove the camera's location data before adding a photo.
  */
 export interface ProjectPhoto {

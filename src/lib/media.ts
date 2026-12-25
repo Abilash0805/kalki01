@@ -91,7 +91,7 @@ export function mediaUrl(slot: string): string {
 
 const widths = (slot: string) => {
   const p = gallery.get(slot);
-  return p ? [...new Set([Math.min(640, p.width), p.width])] : avifWidths[slot];
+  return p ? [...new Set([160, Math.min(640, p.width), p.width])] : avifWidths[slot];
 };
 
 /** The AVIF copies of a picture, for `srcSet`. */

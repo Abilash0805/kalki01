@@ -6,8 +6,6 @@ import PageHero from '@/components/motion/PageHero';
 import ProjectGallery from '@/components/ProjectGallery';
 import { projects, site } from '@/content';
 import { projectPages } from '@/content/project-pages';
-import Photo from '@/components/Photo';
-import { mediaSize } from '@/lib/media';
 
 type Project = (typeof projects)['items'][number];
 
@@ -15,7 +13,6 @@ type Project = (typeof projects)['items'][number];
 export default function ProjectPage({ project: p }: { project: Project }) {
   const text = projectPages[p.id];
   const others = projects.items.filter((o) => o.id !== p.id);
-  const [width, height] = mediaSize(p.image_slot);
   return (
     <main>
       <PageHero heading={text.heading} subheading={p.description} scene="plots" />
@@ -29,7 +26,7 @@ export default function ProjectPage({ project: p }: { project: Project }) {
           </ol>
         </nav>
         <div className="grid gap-10 lg:grid-cols-2 lg:gap-20 items-start">
-          <Photo slot={p.image_slot} sizes="(min-width: 1024px) 46vw, 92vw" alt={`${p.name} project poster, ${p.location}`} width={width} height={height} loading="lazy" className="lg:sticky lg:top-28 h-auto w-full rounded-3xl" />
+          <ProjectGallery project={p} />
           <div>
             <h2 id="details" className="kf-h2 text-ink">{p.name} at a glance</h2>
             <p className="text-lg text-ink/75 leading-relaxed mt-6 mb-9 max-w-xl">{text.summary}</p>
@@ -56,8 +53,6 @@ export default function ProjectPage({ project: p }: { project: Project }) {
           </div>
         </div>
       </section>
-
-      <ProjectGallery id={p.id} name={p.name} />
 
       <Faqs items={text.questions} heading={`Questions about ${p.name}`} className="border-t border-ink/10" />
 
