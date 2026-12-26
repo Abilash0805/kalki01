@@ -31,7 +31,10 @@ export const projectPhotos: Record<string, ProjectPhoto[]> = {
     { file: 'kothari-nagar/visitor-area', alt: 'Table and chairs for visitors under a canopy at Kothari Nagar', width: 1254, height: 1254 },
     { file: 'kothari-nagar/visitor-table', alt: 'Visitor table on the grass at Kothari Nagar, with the road and street lights behind', width: 1254, height: 1254 },
   ],
-  'kalki-avenue-1': [],
+  'kalki-avenue-1': [
+    { file: 'kalki-avenue-1/internal-road', alt: 'Internal road at Kalki Avenue - 1 in Nedungundram, with green plots on one side and houses on the other', width: 1599, height: 901 },
+    { file: 'kalki-avenue-1/plots', alt: 'Plots marked with yellow stones at Kalki Avenue - 1, with neighbouring houses behind', width: 1216, height: 1348 },
+  ],
   'kalki-avenue-ii': [
     { file: 'kalki-avenue-ii/name-board', alt: 'Kalki Avenue II name board at the corner of the site, reading DTCP approved plots', width: 1254, height: 1254 },
     { file: 'kalki-avenue-ii/plots', alt: 'Open green plots at Kalki Avenue II beside the road, with yellow plot stones', width: 1600, height: 900 },
