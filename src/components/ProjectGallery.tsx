@@ -25,8 +25,12 @@ export default function ProjectGallery({ project: p, eager }: { project: Project
   const [width, height] = mediaSize(p.image_slot);
   const poster = { slot: p.image_slot, alt: `${p.name} project poster, ${p.location}`, width, height };
   const photos = [poster, ...(projectPhotos[p.id] ?? []).map((f) => ({ slot: photoSlot(f), alt: f.alt, width: f.width, height: f.height }))];
-  // A photo close to the poster's shape fills the frame, losing a sliver; others are shown whole. The full view never crops
-  const fills = (f: { width: number; height: number }) => Math.abs(Math.log(f.width / f.height / (width / height))) < 0.2;
+  // A photo close to the poster's shape fills the frame, losing a sliver; others are shown whole, with the page behind them.
+  // The full view never crops
+  const fit = (f: { width: number; height: number }) => {
+    const wider = Math.log(f.width / f.height / (width / height));
+    return Math.abs(wider) < 0.2 ? 'h-full w-full object-cover' : wider > 0 ? 'h-auto w-full' : 'h-full w-auto';
+  };
   const dialog = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLUListElement>(null);
   const full = useRef<HTMLUListElement>(null);
@@ -77,11 +81,11 @@ export default function ProjectGallery({ project: p, eager }: { project: Project
             </li>
           ))}
         </ul>
-        <button type="button" onClick={() => setOpen(true)} aria-label={`See photo ${at + 1} of ${photos.length} in full view`} className="block w-full cursor-zoom-in overflow-hidden rounded-3xl bg-umber" style={{ aspectRatio: `${width} / ${height}` }}>
+        <button type="button" onClick={() => setOpen(true)} aria-label={`See photo ${at + 1} of ${photos.length} in full view`} className="block w-full cursor-zoom-in overflow-hidden rounded-3xl" style={{ aspectRatio: `${width} / ${height}` }}>
           <ul ref={main} onScroll={(e) => setAt(shown(e.currentTarget))} className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
             {photos.map((f, i) => (
-              <li key={f.slot} className="h-full w-full shrink-0 snap-center snap-always">
-                <Photo {...f} sizes="(min-width: 1024px) 42vw, 92vw" loading={eager && !i ? 'eager' : 'lazy'} className={cn('h-full w-full', fills(f) ? 'object-cover' : 'object-contain')} />
+              <li key={f.slot} className="grid h-full w-full shrink-0 snap-center snap-always place-items-center">
+                <Photo {...f} sizes="(min-width: 1024px) 42vw, 92vw" loading={eager && !i ? 'eager' : 'lazy'} className={cn('min-h-0 rounded-3xl', fit(f))} />
               </li>
             ))}
           </ul>
