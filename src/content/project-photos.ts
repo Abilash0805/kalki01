@@ -32,7 +32,11 @@ export const projectPhotos: Record<string, ProjectPhoto[]> = {
     { file: 'kothari-nagar/visitor-table', alt: 'Visitor table on the grass at Kothari Nagar, with the road and street lights behind', width: 1254, height: 1254 },
   ],
   'kalki-avenue-1': [],
-  'kalki-avenue-ii': [],
+  'kalki-avenue-ii': [
+    { file: 'kalki-avenue-ii/name-board', alt: 'Kalki Avenue II name board at the corner of the site, reading DTCP approved plots', width: 1254, height: 1254 },
+    { file: 'kalki-avenue-ii/plots', alt: 'Open green plots at Kalki Avenue II beside the road, with yellow plot stones', width: 1600, height: 900 },
+    { file: 'kalki-avenue-ii/corner', alt: 'Corner of the Kalki Avenue II site between two roads, with neighbouring houses behind', width: 1600, height: 900 },
+  ],
 };
 
 export const photoSlot = (p: ProjectPhoto) => `projects/${p.file}`;
