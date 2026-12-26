@@ -106,7 +106,7 @@ export default function ProjectGallery({ project: p, eager }: { project: Project
           else return;
           e.preventDefault();
         }}
-        className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-[#120e0b] text-white overflow-hidden"
+        className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-white text-ink overflow-hidden"
       >
         {open && (
           <>
