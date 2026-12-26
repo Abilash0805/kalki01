@@ -8,6 +8,20 @@
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon-kf.png?v=3" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Kalki Foundations</title>
+    <script>
+      // A page that is opened or refreshed starts at its top. Only the Back and Forward buttons return to the old place.
+      // Runs before the page is drawn, so it never shows the old place first.
+      try {
+        var visit = performance.getEntriesByType('navigation')[0];
+        if (!visit || visit.type !== 'back_forward') {
+          history.scrollRestoration = 'manual';
+          var store = 'react-router-scroll-positions';
+          var places = JSON.parse(sessionStorage.getItem(store) || '{}');
+          delete places[(history.state && history.state.key) || location.pathname];
+          sessionStorage.setItem(store, JSON.stringify(places));
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

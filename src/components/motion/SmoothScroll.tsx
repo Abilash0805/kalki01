@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useLayoutEffect } from 'react';
 import { useLocation } from 'react-router';
 import type Lenis from 'lenis';
 import { cancelFrame, frame, type FrameData } from 'motion/react';
@@ -10,7 +10,7 @@ let lenisInstance: Lenis | null = null;
  *  sticky layouts keep working. Phones and tablets already scroll smoothly and never load it:
  *  its touch listeners would make every swipe wait for the page's code. */
 export default function SmoothScroll() {
-  const { pathname } = useLocation();
+  const { key } = useLocation();
 
   useEffect(() => {
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -41,11 +41,21 @@ export default function SmoothScroll() {
     };
   }, []);
 
-  useEffect(() => {
-    // The browser has already moved to the right place on the new page: carry on from there
-    lenisInstance?.resize();
-    lenisInstance?.scrollTo(window.scrollY, { immediate: true, force: true });
-  }, [pathname]);
+  // ScrollRestoration, just before this in RootLayout, has moved to the right place on the new page: carry on from there.
+  // At once, not in a later effect: a glide still running from the old page would first move the new one along.
+  // What is left of a trackpad swipe is ignored while the new page is being uncovered.
+  useLayoutEffect(() => {
+    const lenis = lenisInstance;
+    if (!lenis) return;
+    lenis.resize();
+    lenis.scrollTo(window.scrollY, { immediate: true, force: true });
+    lenis.stop();
+    const id = window.setTimeout(() => lenis.start(), 600);
+    return () => {
+      window.clearTimeout(id);
+      lenis.start();
+    };
+  }, [key]);
 
   return null;
 }
