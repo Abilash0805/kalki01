@@ -74,7 +74,7 @@ export const pages: PageSeo[] = [
     name: p.name,
     title: projectPages[p.id].title,
     description: projectPages[p.id].description,
-    updated: p.id === 'sri-ram-garden' ? '2026-12-26' : '2026-12-23',
+    updated: projectPhotos[p.id]?.length ? '2026-12-26' : '2026-12-23',
     project: p,
   })),
   {
