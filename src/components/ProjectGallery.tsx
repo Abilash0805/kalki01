@@ -25,6 +25,8 @@ export default function ProjectGallery({ project: p, eager }: { project: Project
   const [width, height] = mediaSize(p.image_slot);
   const poster = { slot: p.image_slot, alt: `${p.name} project poster, ${p.location}`, width, height };
   const photos = [poster, ...(projectPhotos[p.id] ?? []).map((f) => ({ slot: photoSlot(f), alt: f.alt, width: f.width, height: f.height }))];
+  // A photo close to the poster's shape fills the frame, losing a sliver; others are shown whole. The full view never crops
+  const fills = (f: { width: number; height: number }) => Math.abs(Math.log(f.width / f.height / (width / height))) < 0.2;
   const dialog = useRef<HTMLDialogElement>(null);
   const main = useRef<HTMLUListElement>(null);
   const full = useRef<HTMLUListElement>(null);
@@ -79,7 +81,7 @@ export default function ProjectGallery({ project: p, eager }: { project: Project
           <ul ref={main} onScroll={(e) => setAt(shown(e.currentTarget))} className="flex h-full snap-x snap-mandatory overflow-x-auto [scrollbar-width:none]">
             {photos.map((f, i) => (
               <li key={f.slot} className="h-full w-full shrink-0 snap-center snap-always">
-                <Photo {...f} sizes="(min-width: 1024px) 42vw, 92vw" loading={eager && !i ? 'eager' : 'lazy'} className="h-full w-full object-contain" />
+                <Photo {...f} sizes="(min-width: 1024px) 42vw, 92vw" loading={eager && !i ? 'eager' : 'lazy'} className={cn('h-full w-full', fills(f) ? 'object-cover' : 'object-contain')} />
               </li>
             ))}
           </ul>

@@ -50,7 +50,7 @@ export const pages: PageSeo[] = [
   },
   {
     path: '/projects',
-    updated: '2026-12-23',
+    updated: '2026-12-26',
     name: 'Our Projects',
     title: 'Plots & Villas for Sale in Chennai | Kalki Foundations',
     description: 'Plots and villas in Chennai: Padappai, Hasthinapuram near Chrompet, Puthur in Nedungundram, and Guduvanchery. See CMDA, DTCP and RERA approval details.',
@@ -74,7 +74,7 @@ export const pages: PageSeo[] = [
     name: p.name,
     title: projectPages[p.id].title,
     description: projectPages[p.id].description,
-    updated: '2026-12-23',
+    updated: p.id === 'sri-ram-garden' ? '2026-12-26' : '2026-12-23',
     project: p,
   })),
   {
