@@ -106,7 +106,7 @@ export default function ProjectGallery({ project: p, eager }: { project: Project
           else return;
           e.preventDefault();
         }}
-        className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-white text-ink overflow-hidden"
+        className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-white/25 backdrop-blur-lg backdrop:bg-transparent text-ink overflow-hidden"
       >
         {open && (
           <>
@@ -120,7 +120,7 @@ export default function ProjectGallery({ project: p, eager }: { project: Project
             <button type="button" autoFocus onClick={() => dialog.current?.close()} aria-label="Close photos" className={`${round} absolute top-4 right-4`}><X size={22} /></button>
             <div className="absolute inset-x-0 bottom-5 flex items-center justify-center gap-5">
               <button type="button" onClick={() => go(at - 1)} disabled={at === 0} aria-label="Previous photo" className={round}><ChevronLeft size={24} /></button>
-              <p aria-live="polite" className="min-w-16 text-center tabular-nums">{at + 1} of {photos.length}</p>
+              <p aria-live="polite" className="min-w-24 rounded-full bg-white/85 px-4 py-1.5 text-center tabular-nums">{at + 1} of {photos.length}</p>
               <button type="button" onClick={() => go(at + 1)} disabled={at === photos.length - 1} aria-label="Next photo" className={round}><ChevronRight size={24} /></button>
             </div>
           </>
